@@ -149,6 +149,8 @@ dd{margin:0; font-weight:700}
 .sp-logo{font-size:3.6rem;color:#ff8a1f;animation:spin 6s linear infinite}
 .sp-t{font-size:1.8rem;font-weight:800}.sp-s{color:#9fc3ee}
 .cv{display:grid;gap:1rem}
+.plbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);display:none;white-space:nowrap;margin-top:2px;font-size:.72rem;font-weight:800;color:#0d2340;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.map.lbl .plbl{display:block}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <script src="https://developer.eitaa.com/eitaa-web-app.js" defer></script>
@@ -464,7 +466,7 @@ const ML = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl';
 const RTL = 'https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js';
 let map = null, mlP = null, mapP = null, markers = [];
 let rasterMode = false, noMap = false, wd = 0, wd2 = 0, gotTiles = false;
-let lite = !!(navigator.deviceMemory && navigator.deviceMemory <= 2);   // گوشی ضعیف: حالت سبک
+let lite = false;   // پیش‌فرض: سه‌بعدی (حالت سبک را کاربر خودش می‌زند)
 const is3d = (p) => p.cc === 'IR' || p.capital === true;   // سه‌بعدی: همه‌ی شهرهای ایران + پایتخت کشورها
 let cur3d = false, poiFC = { type: 'FeatureCollection', features: [] };
 const flat = () => lite || !cur3d;
@@ -575,6 +577,7 @@ async function mapShow(p) {
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
     map.on('style.load', onStyle);
     map.on('idle', () => refreshCity());
+    map.on('zoom', () => $('#map').classList.toggle('lbl', map.getZoom() >= 14.3));
     gotTiles = false;
     map.on('data', (e) => { if (e.dataType === 'source' && e.sourceId === 'om' && e.tile) gotTiles = true; });
     map.on('error', (e) => console.warn('[شهرنما] map', e && e.error && e.error.message));
@@ -642,8 +645,10 @@ function renderMarkers() {
     const el = document.createElement('button');
     el.type = 'button'; el.className = 'pin'; el.textContent = CATS[o.c][0];
     el.style.borderColor = CATS[o.c][2]; el.setAttribute('aria-label', o.name);
+    const w = document.createElement('div'); w.className = 'pinw'; w.append(el);
+    if (o.name !== CATS[o.c][1]) { const lb = document.createElement('span'); lb.className = 'plbl'; lb.textContent = o.name; w.append(lb); }
     const pop = new maplibregl.Popup({ offset: 18 }).setDOMContent(popupNode(o));
-    markers.push(new maplibregl.Marker({ element: el }).setLngLat([o.lon, o.lat]).setPopup(pop).addTo(map));
+    markers.push(new maplibregl.Marker({ element: w }).setLngLat([o.lon, o.lat]).setPopup(pop).addTo(map));
   }
 }
 function renderChips() {
@@ -761,7 +766,7 @@ function building(b, kind) {
   const cx = r.reduce((a, p) => a + p[0], 0) / r.length, cy = r.reduce((a, p) => a + p[1], 0) / r.length;
   let h = b.h; const tall = h >= 28 && !kind;
   if (kind === 'hospital') h = Math.max(h, 16); else if (kind) h = Math.max(h, 11);
-  const wall = C(kind === 'hospital' ? '#f6f6f3' : kind === 'station' ? '#dfe7f2' : kind ? '#efdcb4' : tall ? pick(GLASS, hs) : pick(WALL, hs));
+  const wall = C(kind === 'hospital' ? '#f6f6f3' : kind === 'station' ? '#dfe7f2' : kind === 'mosque' ? '#f1e6cf' : kind === 'historic' ? '#d9b98a' : kind === 'museum' ? '#e9dcc6' : kind === 'education' ? '#f3e3b0' : kind ? '#efdcb4' : tall ? pick(GLASS, hs) : pick(WALL, hs));
   const g = (!tall && !kind && r.length <= 8) ? gable(r) : null, rh = g ? Math.min(g.w / 2 * 0.6, 4.5) : 0;
   const useG = g && h > rh + 2.5, top = useG ? h - rh : h;
   for (let i = 0; i < r.length; i++) {
@@ -782,12 +787,12 @@ function building(b, kind) {
   const sz = Math.sqrt(ar);
   if (kind === 'hospital') { const k = Math.max(6, Math.min(14, sz * 0.5)); box(cx, cy, top, k, 2.2, 0.9, C('#d64545')); box(cx, cy, top, 2.2, k, 0.9, C('#d64545')); }
   else if (kind === 'mosque') {
-    const rad = Math.min(sz * 0.4, 12), m = Math.min(sz * 0.5, 14);
+    const rad = Math.min(sz * 0.32, 11), m = Math.min(sz * 0.38, 9);
     cone(cx, cy, top, rad, rad * 0.9, 12, C('#1fb5a8')); cone(cx, cy, top + rad * 0.9, 0.4, 3.5, 4, C('#e6b422'));
-    for (const sx of [-1, 1]) { box(cx + sx * m, cy + m, 0, 1.6, 1.6, top + 14, C('#efe3c8')); cone(cx + sx * m, cy + m, top + 14, 1.4, 5, 6, C('#1fb5a8')); }
+    if (ar > 400) for (const sx of [-1, 1]) { box(cx + sx * m, cy + m, mh, 1.5, 1.5, top + 12, C('#efe3c8')); cone(cx + sx * m, cy + m, top + 12, 1.3, 4.5, 6, C('#1fb5a8')); }
   }
   else if (kind === 'museum' || kind === 'historic' || kind === 'tourism') {
-    const rad = Math.min(sz * 0.38, 11); cone(cx, cy, top, rad, rad * 0.95, 10, C('#23b5ad')); cone(cx, cy, top + rad * 0.95, 0.4, 3, 4, C('#e6b422'));
+    const k = Math.min(sz * 0.25, 7); box(cx, cy, top, k, k, 1.4, C(kind === 'historic' ? '#b98f55' : '#c9a24a'));
   }
 }
 
@@ -824,7 +829,14 @@ function refreshCity(force) {
       parkRings.push(r); const nm = f.properties['name:fa'] || f.properties.name;
       if (nm && !seen.has('p' + nm)) { seen.add('p' + nm); pl.push({ c: 'park', lat: ring[0][1], lon: ring[0][0], name: nm, t: {} }); }
     }
-    pois = pl.slice(0, 120); renderChips(); renderMarkers();
+    pl.sort((a, b) => (a.name === CATS[a.c][1]) - (b.name === CATS[b.c][1]));   // اول موردهای دارای نام
+    const kept = [];
+    for (const o of pl) {
+      const p = loc([o.lon, o.lat]);
+      if (kept.some((k) => k.c === o.c && Math.hypot(k.x - p[0], k.y - p[1]) < (k.name === o.name ? 250 : 45))) continue;   // تکراری‌ها و چسبیده‌ها
+      o.x = p[0]; o.y = p[1]; kept.push(o);
+    }
+    pois = kept.slice(0, 150); renderChips(); renderMarkers();
     $('#poi-note').textContent = (pois.length ? 'روی هر نشانه بزن تا اطلاعاتش را ببینی.' : '') +
       (cur3d ? '' : ' نمای سه‌بعدی فقط برای شهرهای ایران و پایتخت کشورها فعال است.');
     // ساختمان‌ها و درخت‌ها
@@ -842,7 +854,7 @@ function refreshCity(force) {
         if (o.c === 'park') continue;
         const p = loc([o.lon, o.lat]), hit = bl.find((b) => inside(p[0], p[1], b.r));
         if (hit) hit.kind = o.c;
-        else { const m = 8; bl.push({ r: [[p[0] - m, p[1] - m], [p[0] + m, p[1] - m], [p[0] + m, p[1] + m], [p[0] - m, p[1] + m]], h: 12, mh: 0, kind: o.c }); }
+        
       }
       MP = []; MC = []; MU = [];
       for (const b of bl) building(b, b.kind);
