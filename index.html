@@ -247,9 +247,11 @@ dd{margin:0; font-weight:700}
     <button class="chip" id="b-3d" type="button">نمای سه‌بعدی</button>
     <button class="chip" id="b-over" type="button">نمای کلی شهر</button>
     <button class="chip" id="b-lite" type="button" aria-pressed="false">حالت سبک</button>
+    <button class="chip" id="b-retry" type="button" hidden>دریافت دوباره‌ی نقشه سه‌بعدی</button>
   </div>
   <div id="chips" class="mapbar"></div>
   <p id="poi-note" class="small"></p>
+  <p id="diag" class="small"></p>
 </section>
 
   <section id="weather" class="card" hidden>
@@ -313,7 +315,7 @@ dd{margin:0; font-weight:700}
       <div class="ab-hero">
                 <div class="gl"><i class="o o2"></i><i class="o"></i><span class="gl-e">🌍</span></div>
         <h2 id="ab-title">شهرنما؛ اطلس سه‌بعدی شهرها</h2>
-        <p>نام یک شهر را بنویس یا موقعیت خودت را بده تا نقشه، آب‌وهوا، کیفیت هوا و ساعت محلی همان شهر را یک‌جا ببینی. برای همه‌ی شهرهای ایران و پایتخت کشورها، نقشه‌ی سه‌بعدی ساخته می‌شود.</p>
+        <p>هر شهری که دلت بخواهد، همین‌جا یک گشتی در آن بزن! اسمش را بنویس تا نقشه‌ی سه‌بعدی، هوای همین الان، کیفیت هوا و ساعت محلی‌اش جلوی چشمت باشد. برای شهرهای ایران و پایتخت کشورها، خیابان‌ها و ساختمان‌ها حتی سه‌بعدی ساخته می‌شوند. پس بگرد و کشف کن!</p>
         <div class="road"><span class="car">🚗</span></div>
       </div>
       <div class="ab-body">
@@ -562,13 +564,17 @@ function renderInfo(p) {
 const ML = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl';
 const RTL = 'https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js';
 let map = null, mlP = null, mapP = null, markers = [];
-let lite = !!(navigator.deviceMemory && navigator.deviceMemory <= 2);   // گوشی ضعیف: حالت سبک
+let lite = false;   // سه‌بعدی به‌صورت پیش‌فرض روشن است؛ حالت سبک فقط با انتخاب خود کاربر
 const is3d = (p) => p.cc === 'IR' || p.capital === true;   // سه‌بعدی: همه‌ی شهرهای ایران + پایتخت کشورها
 let cur3d = false, poiFC = { type: 'FeatureCollection', features: [] };
 let rasterMode = false;
+// تشخیص محافظه‌کارانه‌تر گوشی‌های کم‌توان؛ بعضی WebViewها deviceMemory را گزارش نمی‌کنند
+const weakDev = (navigator.deviceMemory || 4) <= 4 ||
+  (navigator.hardwareConcurrency || 4) <= 4 ||
+  (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const flat = () => lite || !cur3d || rasterMode;
 const camera = (p) => flat() ? { center: [p.lon, p.lat], zoom: 13.5, pitch: 0, bearing: 0 }
-                             : { center: [p.lon, p.lat], zoom: 14.8, pitch: 60, bearing: -17 };
+                             : { center: [p.lon, p.lat], zoom: 14.8, pitch: weakDev ? 50 : 60, bearing: -17 };
 
 // دانلود هم‌زمان از چند منبع: اگر منبع اول در ۲٫۵ ثانیه نرسید، منبع بعدی هم شروع می‌شود و هرکدام زودتر رسید برنده است
 function loadFirst(urls, css) {
@@ -644,7 +650,10 @@ function buildStyle() {
 }
 function styleLayers() {
   if (!map || !map.getLayer('b3d')) return;
-  map.setLayoutProperty('b3d', 'visibility', (flat() || city) ? 'none' : 'visible');
+  // روی گوشی از اکستروژن بومی MapLibre استفاده می‌کنیم؛ Three.js فقط برای دسکتاپ است.
+  // در دسکتاپ هم تا وقتی مش واقعی ساخته نشده، لایه‌ی بومی نباید مخفی شود.
+  const customRendererReady = !weakDev && !!(city && city.r && city.mesh);
+  map.setLayoutProperty('b3d', 'visibility', (flat() || customRendererReady) ? 'none' : 'visible');
 }
 function applyFilter() {
   const f = ['in', ['get', 'c'], ['literal', [...active]]];
@@ -674,8 +683,10 @@ function addPoiLayers() {
 }
 function onStyle() { styleLayers(); addPoiLayers(); ensureCity(); }
 function ensureCity() {
-  if (!cur3d || city || flat()) return;     // حالت سبک یا نقشه‌ی ساده: نیازی به کتابخانه‌ی ۳بعدی نیست
-  loadThree().then(() => { initCity(); styleLayers(); refreshCity(true); }).catch(() => { city = null; });
+  // گوشی‌ها: سه‌بعدی بومی MapLibre سبک‌تر و سازگارتر از رندر سفارشی Three.js است.
+  // دسکتاپ: مدل‌های اختصاصی شهر با Three.js ساخته می‌شوند.
+  if (weakDev || !cur3d || city || flat()) return;
+  loadThree().then(() => { initCity(); styleLayers(); refreshCity(true); }).catch(() => { city = null; styleLayers(); });
 }
 
 function fallbackMap(p) {
@@ -693,41 +704,70 @@ function mapNote(t) {
   const p = document.createElement('p'), s = document.createElement('span'); s.className = 'spin';
   p.append(s, t); el.append(p);
 }
-const RASTERS = [['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-  ['https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', 'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png']];
-const rasterStyle = (t) => ({ version: 8, sources: { om: { type: 'raster', tiles: t, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } }, layers: [{ id: 'rbg', type: 'raster', source: 'om' }] });
+function placeholderOn(m) {       // نقشه‌ی تصویری ساده، فقط تا رسیدن نقشه‌ی برداری
+  if (m.getSource('ph')) { m.setLayoutProperty('ph', 'visibility', 'visible'); return; }
+  m.addSource('ph', { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' });
+  m.addLayer({ id: 'ph', type: 'raster', source: 'ph', paint: { 'raster-fade-duration': 0 } }, 'landcover');
+}
+async function probe() {          // بررسی خودکار: مشکل از گرافیک گوشی است، از worker، یا از رسیدن سرور نقشه
+  const out = [];
+  try { const c = document.createElement('canvas'); out.push('گرافیک ' + (c.getContext('webgl2') ? 'WebGL2' : c.getContext('webgl') ? 'WebGL1' : 'ندارد')); } catch (e) { out.push('گرافیک خطا'); }
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['postMessage(1)'], { type: 'text/javascript' })));
+    await new Promise((res, rej) => { w.onmessage = res; w.onerror = rej; setTimeout(rej, 3000); }); w.terminate(); out.push('worker سالم');
+  } catch (e) { out.push('worker مسدود'); }
+  const t0 = performance.now();
+  try {
+    const j = await getJSON('https://tiles.openfreemap.org/planet', 8000);
+    out.push('توصیف کاشی ' + Math.round(performance.now() - t0) + 'ms');
+    const u = String((j.tiles && j.tiles[0]) || '').replace('{z}', '5').replace('{x}', '21').replace('{y}', '12');
+    if (u) { const t1 = performance.now(), r = await fetch(u), n = (await r.arrayBuffer()).byteLength; out.push('کاشی نمونه ' + r.status + ' ' + Math.round(n / 1024) + 'KB ' + Math.round(performance.now() - t1) + 'ms'); }
+  } catch (e) { out.push('سرور نقشه: ' + String(e.message).slice(0, 150)); }
+  return out.join(' | ');
+}
 function addMapLoader(el) {
-  // تا رسیدن اولین کاشی، پیام نشان بده. اگر سرور نقشه‌ی برداری جواب نداد، خودکار به نقشه‌ی ساده و سپس سرور دیگر برو
+  // نقشه‌ی برداری (سه‌بعدی) اگر تا ۴ ثانیه نرسید، نقشه‌ی ساده نشان داده می‌شود و نقشه‌ی سه‌بعدی همچنان در پس‌زمینه دریافت می‌شود؛ به محض رسیدن، سه‌بعدی روشن می‌شود
   rasterMode = false;
   const ov = document.createElement('div'); ov.className = 'maploading';
-  const s = document.createElement('span'); s.className = 'spin'; const tx = document.createElement('span');
-  tx.textContent = 'در حال دریافت نقشه…'; const row = document.createElement('div'); row.append(s, tx); ov.append(row); el.append(ov);
-  let got = false, stage = 0, wt;
-  const ok = () => { if (got) return; got = true; clearTimeout(wt); ov.remove(); };
-  const m = map;
-  m.on('sourcedata', (e) => { if (e.sourceId === 'om' && e.tile) ok(); });
-  m.once('load', ok);
-  m.on('error', (e) => console.warn('[شهرنما] نقشه:', e && e.error && e.error.message));
-  const watch = () => {
-    clearTimeout(wt);
-    wt = setTimeout(() => {
-      if (got || map !== m) return;
-      if (stage < RASTERS.length) {
-        tx.textContent = stage ? 'در حال تلاش با سرور دیگر…' : 'سرور نقشه‌ی سه‌بعدی جواب نداد؛ نقشه‌ی ساده بارگذاری می‌شود…';
-        rasterMode = true; $('#poi-note').textContent = 'نقشه‌ی سه‌بعدی در دسترس نبود؛ نقشه‌ی ساده نمایش داده شد.';
-        try { m.setStyle(rasterStyle(RASTERS[stage++])); m.easeTo({ pitch: 0, bearing: 0, duration: 0 }); } catch (e) { /* ادامه */ }
-        watch();
-      } else {
-        tx.textContent = 'نقشه دریافت نشد؛ اینترنت کند است یا سرویس نقشه فیلتر است.';
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'نمایش نقشه ساده';
-        b.addEventListener('click', () => { try { m.remove(); } catch (e) { /* رد شو */ } map = null; city = null; built = null; fallbackMap(place); });
-        ov.append(b);
-      }
-    }, 8000);
+  const sp = document.createElement('span'); sp.className = 'spin'; const tx = document.createElement('span');
+  tx.textContent = 'در حال دریافت نقشه…'; const row = document.createElement('div'); row.append(sp, tx); ov.append(row); el.append(ov);
+  const dg = $('#diag'); dg.textContent = '';
+  const m = map; let vec = false, ph = false, lastErr = '', t1;
+  const arrived = () => {
+    if (vec || map !== m) return; vec = true; ov.remove(); clearTimeout(t1);
+    rasterMode = false; $('#b-retry').hidden = true; dg.textContent = '';
+    // لایه‌ی تصویری فقط پوشش موقت است؛ به محض آماده‌شدن داده‌ی برداری، همان لحظه کنار برود.
+    try { if (m.getLayer('ph')) m.setLayoutProperty('ph', 'visibility', 'none'); } catch (e) { /* رد شو */ }
+    try {
+      styleLayers(); ensureCity(); refreshCity(true);
+      if (!flat() && place) m.easeTo({ pitch: camera(place).pitch, bearing: camera(place).bearing, duration: 650 });
+      m.triggerRepaint();
+    } catch (e) { console.warn('[شهرنما] فعال‌سازی نقشه‌ی برداری:', e); }
   };
-  watch();
+  // در بعضی نسخه‌های WebView رویداد sourcedata فیلد tile ندارد؛ چند مسیر مستقل بررسی می‌شوند.
+  const checkVector = () => {
+    if (vec || map !== m) return;
+    try { if (m.isStyleLoaded() && m.isSourceLoaded('om')) arrived(); } catch (e) { /* هنوز آماده نیست */ }
+  };
+  m.on('sourcedata', (e) => { if (e.sourceId === 'om' && (e.sourceDataType === 'content' || e.isSourceLoaded || e.tile)) checkVector(); });
+  m.on('render', checkVector);
+  m.on('idle', checkVector);
+  m.once('load', arrived);
+  m.on('error', (e) => { const x = e && e.error; lastErr = x ? ((x.status ? x.status + ' ' : '') + String(x.message).slice(0, 80)) : ''; console.warn('[شهرنما] نقشه:', lastErr); });
+  t1 = setTimeout(() => {
+    if (vec || map !== m) return;
+    try { placeholderOn(m); ph = true; rasterMode = true; m.easeTo({ pitch: 0, bearing: 0, duration: 0 }); } catch (e) { /* ادامه */ }
+    ov.remove(); $('#b-retry').hidden = false;
+    $('#poi-note').textContent = 'نقشه‌ی ساده نمایش داده شد؛ نقشه‌ی سه‌بعدی هنوز در حال دریافت است و به‌محض رسیدن خودکار روشن می‌شود.';
+    dg.textContent = 'در حال بررسی اتصال…';
+    probe().then((t) => { if (!vec) dg.textContent = 'گزارش فنی: ' + t + (lastErr ? ' | آخرین خطا: ' + lastErr : ''); });
+  }, 4000);
 }
-
+function resetMap() {
+  try { map && map.remove(); } catch (e) { /* رد شو */ }
+  map = null; city = null; built = null; rasterMode = false; $('#b-retry').hidden = true; $('#diag').textContent = '';
+  const el = $('#map'); el.classList.remove('live'); el.replaceChildren();
+}
 async function mapShow(p) {
   cur3d = is3d(p);
   $('#b-3d').hidden = $('#b-lite').hidden = !cur3d;
@@ -740,7 +780,7 @@ async function mapShow(p) {
     try { const r = maplibregl.setRTLTextPlugin(RTL, true); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ادامه */ }
     map = new maplibregl.Map({ container: 'map', style: buildStyle(),
       ...camera(p), maxPitch: 70, attributionControl: { compact: true },
-      pixelRatio: Math.min(window.devicePixelRatio || 1, lite ? 1.25 : (navigator.deviceMemory || 8) <= 4 ? 1.5 : 2), fadeDuration: 0, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: 120 });
+      pixelRatio: Math.min(window.devicePixelRatio || 1, lite || weakDev ? 1.25 : 2), fadeDuration: 0, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: 120 });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
     map.on('style.load', onStyle);
     let rt; map.on('moveend', () => { clearTimeout(rt); rt = setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => refreshCity()), 500); });
@@ -749,6 +789,7 @@ async function mapShow(p) {
   } catch (e) { map = null; if (place === p) fallbackMap(p); }
 }
 
+$('#b-retry').addEventListener('click', () => { if (place) { resetMap(); mapP = mapShow(place); } });
 $('#b-3d').addEventListener('click', () => { if (map && place) map.flyTo(camera(place)); });
 $('#b-over').addEventListener('click', () => { if (map && place) map.flyTo({ center: [place.lon, place.lat], zoom: 10.5, pitch: 0, bearing: 0 }); });
 $('#b-lite').addEventListener('click', (e) => {
@@ -847,7 +888,8 @@ function initCity() {
     onAdd(m, gl) {
       try {
         this.scene = new THREE.Scene(); this.cam = new THREE.Camera();
-        this.r = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); this.r.autoClear = false;
+        // از همان WebGL context نقشه استفاده می‌کنیم؛ antialias روی موبایل خاموش است تا حافظه‌ی GPU کمتر مصرف شود.
+        this.r = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: false, alpha: true, powerPreference: 'low-power' }); this.r.autoClear = false;
       } catch (e) { this.r = null; console.warn('three', e); }
     },
     render(gl, mat) {
@@ -855,7 +897,10 @@ function initCity() {
       const mc = maplibregl.MercatorCoordinate.fromLngLat(this.o, 0), k = mc.meterInMercatorCoordinateUnits();
       const l = new THREE.Matrix4().makeTranslation(mc.x, mc.y, mc.z).scale(new THREE.Vector3(k, -k, k));
       this.cam.projectionMatrix = new THREE.Matrix4().fromArray(mat).multiply(l);
-      try { this.r.resetState(); this.r.render(this.scene, this.cam); } catch (e) { this.mesh = null; }
+      try { this.r.resetState(); this.r.render(this.scene, this.cam); } catch (e) {
+        console.warn('[شهرنما] رندر سه‌بعدی سفارشی ناموفق بود؛ اکستروژن استاندارد نقشه فعال می‌شود.', e);
+        this.r = null; this.mesh = null; styleLayers();
+      }
     } };
   try { map.addLayer(city, 'lbl-road'); } catch (e) { city = null; }
 }
@@ -991,7 +1036,7 @@ function refreshCity(force) {
     if (dx * dx + dy * dy < 250000) return;
   }
   try {
-    const lon0 = c.lng, lat0 = c.lat, kx = 111320 * Math.cos(lat0 * Math.PI / 180), R = 1200;
+    const lon0 = c.lng, lat0 = c.lat, kx = 111320 * Math.cos(lat0 * Math.PI / 180), R = weakDev ? 800 : 1200;
     const loc = (g) => [(g[0] - lon0) * kx, (g[1] - lat0) * 111320], near = (p) => p[0] * p[0] + p[1] * p[1] < R * R;
     const q = (l) => map.querySourceFeatures('om', { sourceLayer: l });
     // مکان‌های مهم از همان داده‌ی نقشه؛ فقط موارد دارای نام (بدون نام = نشانه‌ی نادرست)
@@ -1025,7 +1070,7 @@ function refreshCity(force) {
         const pr = f.properties, h = Number(pr.render_height) || 7, mh = Number(pr.render_min_height) || 0;
         if (mh < h) bl.push({ r, h, mh, kind: null, d: r[0][0] * r[0][0] + r[0][1] * r[0][1] });
       }
-      bl.sort((a, b) => a.d - b.d); bl.length = Math.min(bl.length, 1200);
+      bl.sort((a, b) => a.d - b.d); bl.length = Math.min(bl.length, weakDev ? 350 : 1200);
       for (const o of pl) {
         if (o.c === 'park') continue;
         const p = loc([o.lon, o.lat]); let hit = bl.find((b) => inside(p[0], p[1], b.r)), bd = 25;
@@ -1038,7 +1083,7 @@ function refreshCity(force) {
       for (const [pi, r] of parkRings.entries()) {
         const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
         const want = Math.min(100, Math.floor(Math.abs(area2(r)) / 260));
-        for (let i = 0, got = 0; i < want * 4 && got < want && n < 600; i++) {
+        for (let i = 0, got = 0; i < want * 4 && got < want && n < (weakDev ? 250 : 600); i++) {
           const x = x0 + (x1 - x0) * hsh(pi * 31.7 + i * 1.3), y = y0 + (y1 - y0) * hsh(pi * 17.3 + i * 2.9 + 5);
           if (inside(x, y, r)) { tree(x, y, 0, pi * 1000 + i); got++; n++; }
         }
