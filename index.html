@@ -31,7 +31,7 @@ body{
 .logo::before{content:""; position:absolute; inset:0; border:3px solid var(--teal); border-radius:50%; box-shadow:0 0 14px #19c3c388, inset 0 0 10px #19c3c344}
 .logo i{position:absolute; inset:0; animation:rot 5s linear infinite}
 .logo i::after{content:""; position:absolute; top:-6px; left:50%; width:13px; height:13px; margin-left:-6px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ffd08a,#ff8a00 60%,#e45f00); box-shadow:0 0 12px #ff8a00}
-.hint{margin-inline-start:auto; align-self:flex-start; display:inline-flex; align-items:center; gap:.22rem; white-space:nowrap; flex:0 0 auto; font-size:.74rem; padding:.22rem .65rem; border-radius:999px; background:#ffffff1f; border:1px solid #ffffff3a; color:#e4f2ff; animation:hintp 2.6s ease-in-out infinite}
+.hint{margin-inline-start:auto; align-self:flex-start; font-size:.74rem; padding:.22rem .65rem; border-radius:999px; background:#ffffff1f; border:1px solid #ffffff3a; color:#e4f2ff; animation:hintp 2.6s ease-in-out infinite}
 @keyframes hintp{50%{background:#ff8a0044; border-color:#ffb25e}}
 .sky{position:absolute; inset:0; z-index:1; pointer-events:none}
 .stars{position:absolute; inset:0; background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 33% 12%,#cfe,transparent),radial-gradient(1px 1px at 48% 35%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 18%,#fff,transparent),radial-gradient(1px 1px at 81% 30%,#cfe,transparent),radial-gradient(1.5px 1.5px at 92% 14%,#fff,transparent),radial-gradient(1px 1px at 22% 48%,#fff,transparent),radial-gradient(1px 1px at 74% 52%,#fff,transparent); animation:tw 3.2s ease-in-out infinite}
@@ -108,7 +108,10 @@ dd{margin:0; font-weight:700}
 
 #map-wrap{display:grid; gap:.5rem}
 .map{height:min(58vh,440px); position:relative; overflow:hidden}
-.map.live{display:block; padding:0}
+.map.live{display:block; padding:0; background:#ece6d6}
+.map .maplibregl-canvas{transition:opacity .7s ease}
+.map.veil .maplibregl-canvas{opacity:0; transition-duration:.25s}
+#map-wrap.moving .aqb::after,#map-wrap.moving .aqb-ic path{animation-play-state:paused}
 .map iframe{width:100%; height:100%; border:0}
 .mapbar{display:flex; flex-wrap:wrap; gap:.4rem}
 .mapbar:empty{display:none}
@@ -205,7 +208,7 @@ dd{margin:0; font-weight:700}
 #map-wrap{position:relative}
 .aqb{position:absolute; top:.6rem; right:.6rem; z-index:7; display:flex; align-items:center; gap:.5rem; max-width:calc(100% - 4.4rem);
   border:0; font:inherit; color:#fff; cursor:pointer; padding:.4rem .8rem .55rem; border-radius:14px; text-align:start;
-  background:rgba(8,26,52,.84); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 4px 16px #0006;
+  background:rgba(8,26,52,.92); box-shadow:0 4px 16px #0006;
   animation:aqpop .7s cubic-bezier(.3,1.5,.5,1) backwards; --aq:#7aa7d6}
 .aqb[hidden]{display:none}
 @keyframes aqpop{from{opacity:0; transform:translateY(-14px) scale(.85)}}
@@ -233,6 +236,36 @@ dd{margin:0; font-weight:700}
 .foot-grid b{display:block; color:var(--navy); font-size:.92rem}
 .foot-grid span.t{color:var(--mute); font-size:.85rem; line-height:1.7}
 .foot .credit{margin:1rem 0 0; color:var(--mute); font-size:.78rem; line-height:1.8; text-align:center}
+/* ---------- دستیار هوشمند شهرنما ---------- */
+.ai-fab{position:fixed; left:.9rem; bottom:calc(.9rem + env(safe-area-inset-bottom)); z-index:40; display:flex; align-items:center; gap:.4rem; border:0; border-radius:999px; padding:.6rem 1rem; font:inherit; font-weight:800; color:#fff; background:linear-gradient(135deg,#0c2a55,#175089); box-shadow:0 6px 20px #0a1f4a66; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.ai-fab span{font-size:1.25rem; line-height:1}
+.ai-fab.off{display:none}
+.ai{position:fixed; left:0; right:0; bottom:0; z-index:55; height:min(74vh,580px); display:flex; flex-direction:column; background:var(--panel); border-radius:22px 22px 0 0; box-shadow:0 -10px 40px #0a1f4a55; transform:translateY(105%); transition:transform .38s cubic-bezier(.2,.8,.2,1); padding-bottom:env(safe-area-inset-bottom)}
+.ai[hidden]{display:none}
+.ai.open{transform:none}
+.ai.open.min{transform:translateY(calc(100% - 60px - env(safe-area-inset-bottom)))}
+.ai-h{display:flex; align-items:center; gap:.6rem; padding:.7rem .9rem; border-radius:22px 22px 0 0; color:#fff; background:linear-gradient(135deg,#0c2a55,#175089); cursor:pointer; flex:none}
+.ai-h .ai-ic{font-size:1.5rem}
+.ai-h div{flex:1; min-width:0}
+.ai-h strong{display:block; font-size:1rem}
+.ai-h small{display:block; font-size:.72rem; color:#bfe0ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ai-h button{flex:none; width:34px; height:34px; border:0; border-radius:50%; background:#ffffff26; color:#fff; font-size:1rem; cursor:pointer}
+.ai-log{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:.55rem; padding:.8rem .8rem .4rem; overscroll-behavior:contain}
+.ai-m{max-width:90%; padding:.55rem .8rem; border-radius:16px; white-space:pre-line; line-height:1.8; font-size:.92rem; animation:pop .25s ease-out}
+.ai-m.me{align-self:flex-start; background:#175089; color:#fff; border-end-start-radius:4px}
+.ai-m.bot{align-self:flex-end; background:var(--ice); color:var(--ink); border-end-end-radius:4px}
+.ai-m.typing{letter-spacing:.2em; color:var(--mute)}
+.ai-pts{display:grid; gap:.35rem; margin-top:.5rem}
+.ai-pt{display:flex; align-items:center; gap:.5rem; text-align:start; border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:12px; padding:.4rem .6rem; font:inherit; font-size:.88rem; cursor:pointer}
+.ai-pt i{flex:none; width:24px; height:24px; border-radius:50%; background:#ff8a00; color:#fff; font-style:normal; font-weight:800; display:grid; place-items:center; font-size:.8rem}
+.ai-pt small{display:block; color:var(--mute); font-size:.76rem}
+.ai-pt.all{justify-content:center; background:#0c2a55; color:#fff; border-color:#0c2a55; font-weight:700}
+.ai-sug{flex:none; display:flex; gap:.4rem; overflow-x:auto; padding:.3rem .8rem .5rem; scrollbar-width:none}
+.ai-sug::-webkit-scrollbar{display:none}
+.ai-sug button{flex:none; border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:.35rem .8rem; font:inherit; font-size:.82rem; cursor:pointer; white-space:nowrap}
+.ai-form{flex:none; display:flex; gap:.5rem; padding:.2rem .8rem .8rem}
+.ai-form input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:12px; padding:.6rem .8rem; font:inherit; background:#fff; color:var(--ink)}
+.ai-form button{flex:none; border:0; border-radius:12px; padding:0 1rem; font:inherit; font-weight:800; color:#fff; background:#ff8a00; cursor:pointer}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -264,7 +297,7 @@ dd{margin:0; font-weight:700}
   <div class="top-in">
     <div class="logo" aria-hidden="true"><i></i></div>
     <div class="ttl"><h1>شهرنما</h1><p>اطلس سه‌بعدی شهرها با ساختمان‌های داده‌محور</p></div>
-    <span class="hint"><span>درباره‌ی من</span><span aria-hidden="true">✨</span></span>
+    <span class="hint">درباره‌ی من ✨</span>
   </div>
 </header>
 
@@ -397,6 +430,14 @@ dd{margin:0; font-weight:700}
     </div>
   </section>
 </div>
+
+<button id="ai-fab" class="ai-fab" type="button" aria-label="دستیار هوشمند شهرنما"><span>🤖</span><b>دستیار</b></button>
+<section id="ai" class="ai" hidden role="dialog" aria-label="دستیار هوشمند شهرنما">
+  <header id="ai-h" class="ai-h"><span class="ai-ic">🤖</span><div><strong>دستیار شهرنما</strong><small>با داده‌های واقعی هوا، کیفیت هوا و مکان‌ها جواب می‌دهد و روی نقشه نشان می‌دهد</small></div><button id="ai-min" type="button" aria-label="کوچک‌کردن">▾</button><button id="ai-x" type="button" aria-label="بستن">✕</button></header>
+  <div id="ai-log" class="ai-log" aria-live="polite"></div>
+  <div id="ai-sug" class="ai-sug"></div>
+  <form id="ai-form" class="ai-form"><input id="ai-in" type="text" autocomplete="off" enterkeyhint="send" placeholder="بپرس: امروز در سمنان هوا چطوره؟"><button type="submit">ارسال</button></form>
+</section>
 
 <script>document.addEventListener('DOMContentLoaded', () => {
 /* شهرنما — مراحل ۱ تا ۴: رابط، جست‌وجوی شهر، GPS، آب‌وهوای واقعی */
@@ -681,7 +722,7 @@ let map = null, mlP = null, mapP = null, markers = [];
 let lite = false;   // سه‌بعدی به‌صورت پیش‌فرض روشن است؛ حالت سبک فقط با انتخاب خود کاربر
 const is3d = (p) => p.cc === 'IR' || p.capital === true;   // سه‌بعدی: همه‌ی شهرهای ایران + پایتخت کشورها
 let cur3d = false, poiFC = { type: 'FeatureCollection', features: [] };
-let rasterMode = false;
+let rasterMode = false, lowFx = false, pendingFocus = null;
 // تشخیص محافظه‌کارانه‌تر گوشی‌های کم‌توان؛ بعضی WebViewها deviceMemory را گزارش نمی‌کنند
 const weakDev = (navigator.deviceMemory || 4) <= 4 ||
   (navigator.hardwareConcurrency || 4) <= 4 ||
@@ -741,31 +782,32 @@ function buildStyle() {
              [['primary'], 1.3, 8, 27], [['trunk', 'motorway'], 1.8, 10, 34]];
   const ln = { 'line-cap': 'round', 'line-join': 'round' };
   G.forEach(([c, a, b, d], i) => L.push(src('rc' + i, 'transportation', 'line', { filter: road(c), layout: ln, paint: { 'line-color': '#bdb7a8', 'line-width': wd(a + 0.8, b + 1.8, d + 3) } })));
-  G.forEach(([c, a, b, d], i) => L.push(src('rf' + i, 'transportation', 'line', { filter: road(c), layout: ln, paint: { 'line-color': '#4d525a', 'line-opacity-transition': { duration: 280, delay: 0 }, 'line-width': wd(a, b, d) } })));
+  G.forEach(([c, a, b, d], i) => L.push(src('rf' + i, 'transportation', 'line', { filter: road(c), layout: ln, paint: { 'line-color': '#4d525a', 'line-width': wd(a, b, d) } })));
   L.push(src('lane', 'transportation', 'line', { minzoom: 15, filter: road(['primary', 'secondary', 'tertiary', 'trunk', 'motorway']),
-    paint: { 'line-color': '#f6f3e8', 'line-width': wd(0, 0.8, 1.8), 'line-dasharray': [5, 6] } }));
+    paint: { 'line-color': '#f6f3e8', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0, 15.8, 1], 'line-width': wd(0, 0.8, 1.8), 'line-dasharray': [5, 6] } }));
   L.push(src('lane2', 'transportation', 'line', { minzoom: 17, filter: road(['minor']),
-    paint: { 'line-color': '#f6f3e8', 'line-opacity': 0.8, 'line-width': wd(0, 0.6, 1.4), 'line-dasharray': [4, 6] } }));
+    paint: { 'line-color': '#f6f3e8', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 17, 0, 17.7, 0.8], 'line-width': wd(0, 0.6, 1.4), 'line-dasharray': [4, 6] } }));
   L.push(src('path', 'transportation', 'line', { minzoom: 14, filter: road(['path', 'pedestrian']),
-    paint: { 'line-color': '#c9b98f', 'line-width': wd(0.3, 1, 3), 'line-dasharray': [2, 1.5] } }));
+    paint: { 'line-color': '#c9b98f', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 14.8, 1], 'line-width': wd(0.3, 1, 3), 'line-dasharray': [2, 1.5] } }));
   L.push(src('rail', 'transportation', 'line', { filter: road(['rail']), paint: { 'line-color': '#8a8f98', 'line-width': wd(0.5, 1.5, 3), 'line-dasharray': [4, 3] } }));
   // ساختمان‌ها از footprint واقعی OSM می‌آیند؛ ارتفاع و رنگ ثبت‌شده حفظ می‌شود.
   // hide_3d برای خطوط/outlineهایی است که نباید به حجم مستقل تبدیل شوند.
-  L.push(src('b2d', 'building', 'fill', { minzoom: 13, paint: { 'fill-color': '#d9bd9b', 'fill-outline-color': '#c3a37c' } }));
+  L.push(src('b2d', 'building', 'fill', { minzoom: 13, paint: { 'fill-color': '#d9bd9b', 'fill-outline-color': '#c3a37c', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.8, 1] } }));
   const fallbackBuildingColor = ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 5],
     0, '#eadfce', 8, '#e5d4bd', 18, '#d5bda3', 35, '#c4b5a5', 65, '#aeb8c2', 120, '#91a5ba'];
-  L.push(src('b3d', 'building', 'fill-extrusion', { minzoom: 12.8,
+  L.push(src('b3d', 'building', 'fill-extrusion', { minzoom: 14,
     filter: ['!=', ['get', 'hide_3d'], true],
     paint: {
-      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 12.8, 0.5, 15, ['coalesce', ['get', 'render_height'], 5]],
-      'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+      // ساختمان‌ها با نزدیک‌شدن دوربین از زمین «بالا می‌آیند»، نه اینکه یکدفعه ظاهر شوند
+      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['coalesce', ['get', 'render_height'], 5]],
+      'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['coalesce', ['get', 'render_min_height'], 0]],
       'fill-extrusion-color': ['coalesce', ['get', 'colour'], fallbackBuildingColor],
-      'fill-extrusion-opacity': 0.98, 'fill-extrusion-opacity-transition': { duration: 420, delay: 0 },
+      'fill-extrusion-opacity': 0.98,
       'fill-extrusion-vertical-gradient': true
     } }));
-  L.push(src('b3d-outline', 'building', 'line', { minzoom: 14.8,
+  L.push(src('b3d-outline', 'building', 'line', { minzoom: 15.5,
     filter: ['!=', ['get', 'hide_3d'], true],
-    paint: { 'line-color': '#776b5e', 'line-opacity': 0.32, 'line-width': ['interpolate', ['linear'], ['zoom'], 15.5, 0.25, 18, 0.7] } }));
+    paint: { 'line-color': '#776b5e', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 15.5, 0, 16.5, 0.32], 'line-width': ['interpolate', ['linear'], ['zoom'], 15.5, 0.25, 18, 0.7] } }));
   L.push(src('lbl-road', 'transportation_name', 'symbol', { minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': nm, 'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: halo }));
   L.push(src('lbl-place', 'place', 'symbol', { filter: ['in', T, ['literal', ['city', 'town', 'village', 'suburb', 'neighbourhood']]],
     layout: { 'text-field': nm, 'text-font': ['Noto Sans Bold'], 'text-size': ['match', T, 'city', 17, 'town', 14, 12], 'text-max-width': 8 }, paint: halo }));
@@ -777,9 +819,11 @@ function buildStyle() {
 function styleLayers() {
   if (!map || !map.getLayer('b3d')) return;
   // حجم ساختمان‌ها و خطوط لبه فقط در حالت سه‌بعدی نمایش داده می‌شوند.
-  for (const id of ['b3d', 'b3d-outline']) {
+  for (const id of ['b3d', 'b3d-outline', 'pb3d', 'fm3d']) {
     if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', flat() ? 'none' : 'visible');
   }
+  // اگر گوشی هنگام حرکت نقشه کند بود، جزئیاتِ تزئینی (خط لبه‌ی ساختمان و خط‌کشی خیابان) خودکار کم می‌شود
+  if (lowFx) for (const id of ['b3d-outline', 'lane', 'lane2']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
 }
 
 function applyFilter() {
@@ -787,30 +831,6 @@ function applyFilter() {
   for (const id of ['poi-dot', 'poi-pin', 'poi-name']) if (map && map.getLayer(id)) map.setFilter(id, f);
 }
 function pushPOI() { try { const src = map && map.getSource('poi'); if (src) src.setData(poiFC); } catch (e) { /* هنوز آماده نیست */ } }
-let facilityBuildingsFC = { type: 'FeatureCollection', features: [] };
-function setFacilityBuildingsFromCache(fc) { facilityBuildingsFC = fc; try { const src = map && map.getSource('facility-buildings'); if (src) src.setData(fc); } catch (e) {} }
-function setFacilityBuildings(elements) {
-  const features = [];
-  for (const el of (elements || [])) {
-    const t = el.tags || {}, g = el.geometry;
-    if (el.type !== 'way' || !Array.isArray(g) || g.length < 4) continue;
-    const ring = g.map((p) => [p.lon, p.lat]);
-    if (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1]) ring.push(ring[0]);
-    const amenity = t.amenity || '';
-    const building = t.building || '';
-    const color = /place_of_worship|mosque|religious/.test(amenity + ' ' + building) ? '#c8b99c'
-      : /school|university|college/.test(amenity + ' ' + building) ? '#d5bd8c'
-      : /hospital/.test(amenity + ' ' + building) ? '#d7dce2' : '#cbbda9';
-    let h = parseFloat(String(t.height || '').replace(/[^0-9.]/g, ''));
-    if (!Number.isFinite(h) || h < 2) {
-      const levels = parseFloat(t['building:levels'] || t.levels || ''); h = Number.isFinite(levels) ? levels * 3.2 : 9;
-    }
-    features.push({ type: 'Feature', properties: { h: Math.max(4, Math.min(h, 100)), base: 0, color },
-      geometry: { type: 'Polygon', coordinates: [ring] } });
-  }
-  facilityBuildingsFC = { type: 'FeatureCollection', features };
-  try { const src = map && map.getSource('facility-buildings'); if (src) src.setData(facilityBuildingsFC); } catch (e) { /* منتظر آماده‌شدن نقشه */ }
-}
 function pinImg(emoji, color) {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
   x.beginPath(); x.arc(32, 32, 28, 0, 6.2832); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 5; x.strokeStyle = color; x.stroke();
@@ -821,21 +841,19 @@ function addPoiLayers() {
   if (!map || map.getSource('poi')) return;
   for (const k in CATS) if (!map.hasImage('pin-' + k)) map.addImage('pin-' + k, pinImg(CATS[k][0], CATS[k][2]), { pixelRatio: 2 });
   map.addSource('poi', { type: 'geojson', data: poiFC });
-  map.addSource('facility-buildings', { type: 'geojson', data: facilityBuildingsFC });
-  map.addLayer({ id: 'facility-buildings-3d', type: 'fill-extrusion', source: 'facility-buildings',
-    minzoom: 12.8, paint: {
-      'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'base'],
-      'fill-extrusion-color': ['get', 'color'], 'fill-extrusion-opacity': 0.99,
-      'fill-extrusion-opacity-transition': { duration: 420, delay: 0 },
-      'fill-extrusion-vertical-gradient': true
-    } }, 'lbl-road');
-  map.addLayer({ id: 'facility-buildings-outline', type: 'line', source: 'facility-buildings',
-    minzoom: 14.5, paint: { 'line-color': '#6e6257', 'line-opacity': 0.38, 'line-width': 0.6 } }, 'lbl-road');
   const mt = ['match', ['get', 'c']]; for (const k in CATS) mt.push(k, CATS[k][2]); mt.push('#666666');
   // از بالا همه‌ی مکان‌ها به‌صورت نقطه‌ی رنگی دیده می‌شوند؛ با نزدیک شدن به نشانه‌ی کامل تبدیل می‌شوند
   map.addLayer({ id: 'poi-dot', type: 'circle', source: 'poi', maxzoom: 14.5, paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1.8, 11, 3, 13, 4.5, 14.5, 6.5], 'circle-color': mt,
     'circle-stroke-color': '#ffffff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.8, 14, 1.6], 'circle-opacity': 0.95 } });
+  // ساختمان‌های ساخته‌شده برای مکان‌هایی که در داده‌ی نقشه ساختمان ندارند (مدرسه، مسجد، بیمارستان و ...)
+  map.addSource('pb', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({ id: 'pb2d', type: 'fill', source: 'pb', minzoom: 13.6, filter: ['==', ['get', 'g'], 1], paint: { 'fill-color': ['get', 'col'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.4, 1] } });
+  map.addLayer({ id: 'pb3d', type: 'fill-extrusion', source: 'pb', minzoom: 13.6, paint: { 'fill-extrusion-color': ['get', 'col'],
+    'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['get', 'base']],
+    'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['get', 'top']],
+    'fill-extrusion-opacity': 0.98, 'fill-extrusion-vertical-gradient': true } });
+  if (flat() && map.getLayer('pb3d')) map.setLayoutProperty('pb3d', 'visibility', 'none');
   map.addSource('lm', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'lm', type: 'fill-extrusion', source: 'lm', minzoom: 15.5, paint: { 'fill-extrusion-color': ['get', 'col'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 1 } });
   map.addLayer({ id: 'poi-pin', type: 'symbol', source: 'poi', minzoom: 14, layout: { 'icon-image': ['concat', 'pin-', ['get', 'c']], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
@@ -873,7 +891,75 @@ function updateFlags() {
   }
   lmCount = feats.length; setLM(feats);
 }
-function onStyle() { styleLayers(); addPoiLayers(); ensureCity(); }
+/* ---------- ساختمان برای مکان‌هایی که در داده‌ی نقشه ساختمانی ندارند ---------- */
+// هر قطعه: [مرکز x، مرکز y، عرض، عمق، پایه، سقف، رنگ] یا دایره: ['c', x, y, شعاع، پایه، سقف، رنگ]  (متر؛ x در راستای نزدیک‌ترین خیابان)
+const PB = {
+  education: [[0, 0, 30, 13, 0, 10, '#efd48f'], [-10, 11.5, 10, 10, 0, 7, '#e6c677'], [0, 0, 28.4, 11.4, 10, 10.5, '#c9a46a']],
+  hospital: [[0, 0, 40, 18, 0, 22, '#f5f5f2'], [0, 0, 38, 16, 22, 22.5, '#e2e2de'], [0, 0, 12, 3, 22.5, 23.2, '#d64545'], [0, 0, 3, 12, 22.5, 23.2, '#d64545']],
+  mosque: [[0, 0, 22, 22, 0, 9, '#f3ead6'], ['c', 0, 0, 7.5, 9, 10.6, '#23b5ad'], ['c', 0, 0, 6.6, 10.6, 12.1, '#23b5ad'], ['c', 0, 0, 5.2, 12.1, 13.3, '#2fc1b8'],
+    ['c', 0, 0, 3.4, 13.3, 14.3, '#2fc1b8'], ['c', 0, 0, 1.6, 14.3, 15.6, '#e8c968'],
+    [-12.5, -12.5, 2.4, 2.4, 0, 26, '#f3ead6'], ['c', -12.5, -12.5, 1.8, 26, 28.5, '#23b5ad'], [12.5, 12.5, 2.4, 2.4, 0, 26, '#f3ead6'], ['c', 12.5, 12.5, 1.8, 26, 28.5, '#23b5ad']],
+  museum: [[0, 0, 34, 20, 0, 12, '#e3d6f2'], [0, 0, 32, 18, 12, 12.5, '#b9a5d6']],
+  historic: [[0, 0, 16, 16, 0, 12, '#dcc596'], ['c', 0, 0, 5, 12, 22, '#cfae74'], ['c', 0, 0, 2, 22, 25, '#b8893f']],
+  tourism: [[0, 0, 14, 14, 0, 9, '#f2d2a4'], [0, 0, 12.4, 12.4, 9, 9.5, '#d9aa6e']],
+  station: [[0, 0, 46, 14, 0, 9, '#dfe7f2'], [0, 0, 47, 15, 9, 10, '#1f5fbf']],
+  landmark: [[0, 0, 16, 16, 0, 16, '#cdd7e3'], [0, 0, 14.4, 14.4, 16, 16.5, '#9aa7b8']]
+};
+const pbMap = new Map();   // کلید مکان ← آرایه‌ی ویژگی‌ها (یا null اگر ساختمان واقعی دارد)
+function pbPush() {
+  try { const src = map && map.getSource('pb'); if (src) src.setData({ type: 'FeatureCollection', features: [...pbMap.values()].filter(Boolean).flat() }); } catch (e) { /* رد شو */ }
+}
+function hasBuilding(o) {          // آیا در ۲۵ متری (برای مدرسه ۴۰ متری) این مکان ساختمان واقعی هست؟
+  try {
+    const kx = 111320 * Math.cos(o.lat * Math.PI / 180), r = o.c === 'education' ? 40 : 25;
+    const ps = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => map.project([o.lon + x / kx, o.lat + y / 111320]));
+    const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+    return map.queryRenderedFeatures([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { layers: ['b2d'] }).length > 0;
+  } catch (e) { return true; }     // اگر نتوانستیم بررسی کنیم، چیزی نساز
+}
+function roadAngle(o) {            // جهت نزدیک‌ترین خیابان؛ ساختمان هم‌راستای آن ساخته می‌شود
+  try {
+    const pt = map.project([o.lon, o.lat]), kx = Math.cos(o.lat * Math.PI / 180);
+    const fs = map.queryRenderedFeatures([[pt.x - 60, pt.y - 60], [pt.x + 60, pt.y + 60]], { layers: ['rf0', 'rf1', 'rf2', 'rf3', 'rf4'] });
+    let best = 1e18, ang = 0;
+    for (const f of fs) {
+      const g = f.geometry, lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+      for (const ln of lines) for (let i = 0; i < ln.length - 1; i++) {
+        const ax = (ln[i][0] - o.lon) * kx, ay = ln[i][1] - o.lat, dx = (ln[i + 1][0] - o.lon) * kx - ax, dy = ln[i + 1][1] - o.lat - ay, l = dx * dx + dy * dy || 1e-18;
+        const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)), px = ax + t * dx, py = ay + t * dy, d = px * px + py * py;
+        if (d < best) { best = d; ang = Math.atan2(dy, dx); }
+      }
+    }
+    return ang;
+  } catch (e) { return 0; }
+}
+function makeBuilding(o, ang) {
+  const kx = 111320 * Math.cos(o.lat * Math.PI / 180), co = Math.cos(ang), si = Math.sin(ang), out = [];
+  const ll = (x, y) => [o.lon + (x * co - y * si) / kx, o.lat + (x * si + y * co) / 111320];
+  for (const s of PB[o.c]) {
+    const c = s[0] === 'c', a = c ? s.slice(1) : s; let ring;
+    if (c) { ring = []; for (let i = 0; i <= 14; i++) { const t = i / 14 * 6.2832; ring.push(ll(a[0] + a[2] * Math.cos(t), a[1] + a[2] * Math.sin(t))); } }
+    else ring = [ll(a[0] - a[2] / 2, a[1] - a[3] / 2), ll(a[0] + a[2] / 2, a[1] - a[3] / 2), ll(a[0] + a[2] / 2, a[1] + a[3] / 2), ll(a[0] - a[2] / 2, a[1] + a[3] / 2), ll(a[0] - a[2] / 2, a[1] - a[3] / 2)];
+    const [base, top, col] = c ? a.slice(3) : a.slice(4);
+    out.push({ type: 'Feature', properties: { col, base, top, g: base === 0 ? 1 : 0 }, geometry: { type: 'Polygon', coordinates: [ring] } });
+  }
+  o.bh = PB[o.c][0][5];            // ارتفاع بدنه، برای نشاندن پرچم روی بام مدرسه
+  return out;
+}
+function updatePB() {
+  if (!map || !place || rasterMode || !map.getSource('pb') || map.getZoom() < 14.2 || !map.areTilesLoaded()) return;   // تا همه‌ی کاشی‌ها نرسیده قضاوت نکن
+  const b = map.getBounds(), w = b.getWest(), e = b.getEast(), s = b.getSouth(), n = b.getNorth();
+  let ch = false, cnt = 0, more = false;
+  for (const [k, o] of poiStore) {
+    if (o.lon < w || o.lon > e || o.lat < s || o.lat > n || !PB[o.c] || pbMap.has(k)) continue;
+    if (++cnt > 80) { more = true; break; }
+    if (hasBuilding(o)) { pbMap.set(k, null); continue; }
+    pbMap.set(k, makeBuilding(o, roadAngle(o))); ch = true;
+  }
+  if (ch) { pbPush(); updateFlags(); }
+  if (more) setTimeout(updatePB, 150);
+}
+function onStyle() { styleLayers(); addPoiLayers(); addExtraLayers(); ensureCity(); }
 function ensureCity() {
   // برای واقع‌گرایی، در همه‌ی دستگاه‌ها هندسه‌ی واقعی ساختمان‌های OSM را نگه می‌داریم.
   // مدل‌های تزئینیِ تولیدشده با Three.js ممکن است شکل واقعی بنا را تغییر دهند؛ بنابراین روی نقشه‌ی اصلی اعمال نمی‌شوند.
@@ -898,9 +984,9 @@ function mapNote(t) {
   p.append(s, t); el.append(p);
 }
 function placeholderOn(m) {       // نقشه‌ی تصویری ساده، فقط تا رسیدن نقشه‌ی برداری
-  if (m.getSource('ph')) { m.setLayoutProperty('ph', 'visibility', 'visible'); return; }
+  if (m.getSource('ph')) { m.setPaintProperty('ph', 'raster-opacity-transition', { duration: 0 }); m.setPaintProperty('ph', 'raster-opacity', 1); m.setLayoutProperty('ph', 'visibility', 'visible'); return; }
   m.addSource('ph', { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' });
-  m.addLayer({ id: 'ph', type: 'raster', source: 'ph', paint: { 'raster-fade-duration': 280 } }, 'landcover');
+  m.addLayer({ id: 'ph', type: 'raster', source: 'ph', paint: { 'raster-fade-duration': 200 } }, 'landcover');
 }
 async function probe() {          // بررسی خودکار: مشکل از گرافیک گوشی است، از worker، یا از رسیدن سرور نقشه
   const out = [];
@@ -927,13 +1013,15 @@ function addMapLoader(el) {
   const dg = $('#diag'); dg.textContent = '';
   const m = map; let vec = false, ph = false, lastErr = '', t1;
   const arrived = () => {
-    if (vec || map !== m) return; vec = true; ov.remove(); clearTimeout(t1);
+    if (vec || map !== m) return; vec = true; clearTimeout(t1);
+    ov.style.pointerEvents = 'none'; ov.style.transition = 'opacity .6s ease'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 650);
+    m.off('sourcedata', onSd); m.off('render', checkVector); m.off('idle', checkVector);
     rasterMode = false; $('#b-retry').hidden = true; dg.textContent = '';
     // لایه‌ی تصویری فقط پوشش موقت است؛ به محض آماده‌شدن داده‌ی برداری، همان لحظه کنار برود.
-    try { if (m.getLayer('ph')) m.setLayoutProperty('ph', 'visibility', 'none'); } catch (e) { /* رد شو */ }
+    try { if (m.getLayer('ph')) { m.setPaintProperty('ph', 'raster-opacity-transition', { duration: 600 }); m.setPaintProperty('ph', 'raster-opacity', 0); setTimeout(() => { try { m.setLayoutProperty('ph', 'visibility', 'none'); } catch (e) { /* رد شو */ } }, 700); } } catch (e) { /* رد شو */ }
     try {
       styleLayers(); ensureCity(); refreshCity(true);
-      if (!flat() && place) m.easeTo({ pitch: camera(place).pitch, bearing: camera(place).bearing, duration: 650 });
+      if (pendingFocus) { const f = pendingFocus; pendingFocus = null; f(); } else if (!flat() && place) m.easeTo({ ...camera(place), duration: 2200, essential: true });
       m.triggerRepaint();
     } catch (e) { console.warn('[شهرنما] فعال‌سازی نقشه‌ی برداری:', e); }
   };
@@ -942,7 +1030,8 @@ function addMapLoader(el) {
     if (vec || map !== m) return;
     try { if (m.isStyleLoaded() && m.isSourceLoaded('om')) arrived(); } catch (e) { /* هنوز آماده نیست */ }
   };
-  m.on('sourcedata', (e) => { if (e.sourceId === 'om' && (e.sourceDataType === 'content' || e.isSourceLoaded || e.tile)) checkVector(); });
+  const onSd = (e) => { if (e.sourceId === 'om' && (e.sourceDataType === 'content' || e.isSourceLoaded || e.tile)) checkVector(); };
+  m.on('sourcedata', onSd);
   m.on('render', checkVector);
   m.on('idle', checkVector);
   m.once('load', arrived);
@@ -960,7 +1049,35 @@ function addMapLoader(el) {
 function resetMap() {
   try { map && map.remove(); } catch (e) { /* رد شو */ }
   map = null; city = null; built = null; rasterMode = false; $('#b-retry').hidden = true; $('#diag').textContent = '';
-  const el = $('#map'); el.classList.remove('live'); el.replaceChildren();
+  const el = $('#map'); el.classList.remove('live', 'veil'); el.replaceChildren();
+}
+// تغییر شهر: نقشه محو می‌شود، پشت پرده به شهر جدید می‌رود و بعد با یک حرکت نرم به نمای سه‌بعدی نزدیک می‌شود؛ ساختمان‌ها هم در همین مسیر کم‌کم بالا می‌آیند
+function cityFly(p) {
+  const el = $('#map'), m = map, tgt = camera(p);
+  el.classList.add('veil');
+  setTimeout(() => {
+    if (map !== m || place !== p) return;
+    let done = false;
+    const go = () => {
+      if (done || map !== m || place !== p) return; done = true;
+      el.classList.remove('veil');
+      if (pendingFocus) { const f = pendingFocus; pendingFocus = null; f(); }
+      else if (!flat()) m.easeTo({ ...tgt, duration: 2200, essential: true });
+    };
+    if (flat()) m.jumpTo(tgt); else m.jumpTo({ center: tgt.center, zoom: 13.2, pitch: 0, bearing: 0 });
+    m.once('idle', go); setTimeout(go, 2500);
+  }, 260);
+}
+// اگر هنگام لمس‌کردن نقشه فریم‌ها کند بود (بیش از ۲۵ فریم کندتر از ۴۰ میلی‌ثانیه)، جزئیات تزئینی کم می‌شود
+function fxWatch(m) {
+  let touch = false, last = 0, slow = 0;
+  m.on('movestart', (e) => { touch = !!(e && e.originalEvent); last = 0; });
+  m.on('render', () => {
+    if (lowFx || !touch || !m.isMoving()) { last = 0; return; }
+    const t = performance.now();
+    if (last) { slow = t - last > 40 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) { lowFx = true; styleLayers(); } }
+    last = t;
+  });
 }
 async function mapShow(p) {
   cur3d = is3d(p);
@@ -969,14 +1086,16 @@ async function mapShow(p) {
     if (!map && !window.maplibregl) mapNote('در حال آماده‌سازی نقشه…');
     await loadMapLib();
     if (place !== p) return;
-    if (map) { styleLayers(); map.jumpTo(camera(p)); ensureCity(); return; }
+    if (map) { styleLayers(); cityFly(p); ensureCity(); return; }
     const el = $('#map'); el.replaceChildren(); el.classList.add('live');
     try { const r = maplibregl.setRTLTextPlugin(RTL, true); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ادامه */ }
     map = new maplibregl.Map({ container: 'map', style: buildStyle(),
-      ...camera(p), maxPitch: 70, attributionControl: { compact: true },
-      pixelRatio: Math.min(window.devicePixelRatio || 1, lite || weakDev ? 1.25 : 2), fadeDuration: 280, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: 120 });
+      ...(flat() ? camera(p) : { ...camera(p), zoom: 13.2, pitch: 0, bearing: 0 }), maxPitch: 70, attributionControl: { compact: true },
+      pixelRatio: Math.min(window.devicePixelRatio || 1, lite || weakDev ? 1.25 : 1.75), fadeDuration: 250, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: 120 });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
     map.on('style.load', onStyle);
+    { const wrap = $('#map-wrap'); map.on('movestart', () => wrap.classList.add('moving')); map.on('moveend', () => wrap.classList.remove('moving')); }
+    map.on('idle', updatePB); fxWatch(map);
     let rt; map.on('moveend', () => { clearTimeout(rt); rt = setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { refreshCity(); updateFlags(); }), 500); });
     $('#b-lite').setAttribute('aria-pressed', String(lite));
     addMapLoader(el);
@@ -999,7 +1118,7 @@ const CATS = {
   tourism: ['📸', 'گردشگری', '#e08a00'], station: ['🚉', 'ایستگاه حمل‌ونقل', '#1f5fbf'],
   landmark: ['🏙️', 'ساختمان شاخص', '#536b87']
 };
-const OVERPASS = ['https://overpass-api.de/api/interpreter?data=', 'https://overpass.private.coffee/api/interpreter?data=', 'https://overpass.kumi.systems/api/interpreter?data='];
+const OVERPASS = ['https://overpass-api.de/api/interpreter?data=', 'https://overpass.private.coffee/api/interpreter?data=', 'https://overpass.kumi.systems/api/interpreter?data=', 'https://overpass.openstreetmap.fr/api/interpreter?data='];
 const SIZE = { hospital: 70, park: 90, historic: 60, museum: 60, tourism: 55, station: 60 };
 const HEIGHT = { hospital: 38, park: 3, historic: 30, museum: 32, tourism: 36, station: 22 };
 function square(lat, lon, m) {
@@ -1016,7 +1135,7 @@ function ringOf(e, c, lat, lon) {              // شکل واقعی مکان ا�
     return [[b.minlon, b.minlat], [b.maxlon, b.minlat], [b.maxlon, b.maxlat], [b.minlon, b.maxlat], [b.minlon, b.minlat]];
   return square(lat, lon, SIZE[c]);
 }
-let poiSeq = 0, pois = [], poiCityToken = 0;
+let poiSeq = 0, pois = [];
 const poiStore = new Map();   // نشانه‌ها با زوم و جابه‌جایی پاک نمی‌شوند؛ فقط با تغییر شهر
 const poiIdx = new Map();     // جلوگیری از نشانه‌ی تکراری برای یک مکان (هم از فهرست شهر، هم از کاشی‌های نقشه)
 function addPOI(o) {
@@ -1039,16 +1158,20 @@ function setPoiNote() {
 function harvestPOIs() {      // مکان‌های همه‌ی کاشی‌هایی که الان بارگذاری شده‌اند، بدون محدودیت شعاع
   if (!map || !place || rasterMode || !map.getSource('om') || map.getZoom() < 12.5) return;
   let n = 0;
+  // کاشی‌های شهر قبلی تا چند لحظه هنوز در حافظه‌ی نقشه‌اند؛ فقط مکان‌های نزدیک به شهر انتخاب‌شده پذیرفته می‌شود
+  const maxD = POI_R(place) * 1.5, kxp = 111320 * Math.cos(place.lat * Math.PI / 180);
+  const nearPl = (lo, la) => { const dx = (lo - place.lon) * kxp, dy = (la - place.lat) * 111320; return dx * dx + dy * dy < maxD * maxD; };
   try {
     for (const f of map.querySourceFeatures('om', { sourceLayer: 'poi' })) {
       const pr = f.properties, k = poiCat(pr); if (!k || f.geometry.type !== 'Point') continue;
-      const [lo, la] = f.geometry.coordinates, name = pr['name:fa'] || pr.name || pr['name:latin']; if (!name) continue;
+      const [lo, la] = f.geometry.coordinates, name = pr['name:fa'] || pr.name || pr['name:latin']; if (!name || !nearPl(lo, la)) continue;
       if (addPOI({ c: k, lat: la, lon: lo, name, s: k === 'education' ? (EDU_S[pr.class] || '') : '', t: {} })) n++;
     }
     if (poiState !== 'ok') for (const f of map.querySourceFeatures('om', { sourceLayer: 'park' })) {   // پارک‌ها فقط وقتی فهرست کامل شهر نیست
       const nm = f.properties['name:fa'] || f.properties.name; if (!nm) continue;
       for (const ring of outerRings(f.geometry)) {
-        if (addPOI({ c: 'park', lat: ring.reduce((a, p) => a + p[1], 0) / ring.length, lon: ring.reduce((a, p) => a + p[0], 0) / ring.length, name: nm, t: {} })) n++;
+        const pla = ring.reduce((a, p) => a + p[1], 0) / ring.length, plo = ring.reduce((a, p) => a + p[0], 0) / ring.length;
+        if (nearPl(plo, pla) && addPOI({ c: 'park', lat: pla, lon: plo, name: nm, t: {} })) n++;
       }
     }
   } catch (e) { /* هنوز آماده نیست */ }
@@ -1059,24 +1182,20 @@ const POI_R = (p) => (p.pop > 3e6 ? 15000 : (p.pop > 4e5 || p.capital) ? 11000 :
 // مراکز آموزشی: مدرسه، مهدکودک، دانشگاه، دانشکده، کتابخانه، آموزشگاه‌ها (حتی بدون نام ثبت‌شده)
 const EDU_S = { school: 'مدرسه', kindergarten: 'مهدکودک', university: 'دانشگاه', college: 'دانشکده / آموزشگاه عالی', library: 'کتابخانه', language_school: 'آموزشگاه زبان', music_school: 'آموزشگاه موسیقی', training: 'مرکز آموزشی' };
 const EDU_K = Object.keys(EDU_S), CK = Object.keys(CATS);
-function poiQueries(p) {          // سه درخواست جدا، تا سنگینی مدارس کل فهرست را کند نکند و هرکدام به‌محض رسیدن نشان داده شود
-  const A = '(around:' + POI_R(p) + ',' + p.lat + ',' + p.lon + ')', H = '[out:json][timeout:60];(';
+function poiQueries(p) {          // چند درخواست کوچک و جدا (با کادر مختصات که سریع‌تر از دایره است)؛ هرکدام به‌محض رسیدن نشان داده می‌شود و خطای یکی بقیه را خراب نمی‌کند
+  const R = POI_R(p), dy = R / 111320, dx = R / (111320 * Math.cos(p.lat * Math.PI / 180));
+  const A = '(' + [p.lat - dy, p.lon - dx, p.lat + dy, p.lon + dx].map((v) => v.toFixed(5)).join(',') + ')';
+  const Q = (body, n, t) => '[out:json][timeout:' + t + '];(' + body + ');out tags center ' + n + ';';
   return [
-    [H + 'nwr["amenity"="place_of_worship"]["religion"="muslim"]["name"]' + A + ';' +
-      'nwr["amenity"="hospital"]["name"]' + A + ';nwr["leisure"="park"]["name"]' + A + ';' +
-      'nwr["tourism"~"^(museum|gallery|attraction|zoo|viewpoint|aquarium)$"]["name"]' + A + ';' +
-      'nwr["historic"~"^(monument|castle|ruins|memorial|archaeological_site|fort|tomb)$"]["name"]' + A + ';' +
-      'nwr["railway"="station"]["name"]' + A + ';nwr["station"="subway"]["name"]' + A + ';);out tags center 8000;', 60000],
-    [H + 'nwr["amenity"~"^(university|college|library|language_school|music_school|training)$"]' + A + ';' +
-      'nwr["building"~"^(university|college)$"]' + A + ';);out tags center 6000;', 60000],
-    [H + 'nwr["amenity"~"^(school|kindergarten)$"]' + A + ';nwr["building"~"^(school|kindergarten)$"]' + A + ';);out tags center 30000;', 90000],
+    ['mosque', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"]["name"]' + A + ';', 8000, 40), 45000],
+    ['hospital', Q('nwr["amenity"="hospital"]["name"]' + A + ';nwr["railway"="station"]["name"]' + A + ';nwr["station"="subway"]["name"]' + A + ';', 4000, 40), 45000],
+    ['park', Q('nwr["leisure"="park"]["name"]' + A + ';', 6000, 40), 45000],
+    ['tour', Q('nwr["tourism"~"^(museum|gallery|attraction|zoo|viewpoint|aquarium)$"]["name"]' + A + ';nwr["historic"~"^(monument|castle|ruins|memorial|archaeological_site|fort|tomb)$"]["name"]' + A + ';', 6000, 40), 45000],
+    ['univ', Q('nwr["amenity"~"^(university|college|library|language_school|music_school|training)$"]' + A + ';nwr["building"~"^(university|college)$"]' + A + ';', 6000, 45), 50000],
+    ['school', Q('nwr["amenity"="school"]' + A + ';', 30000, 60), 70000],
+    ['kg', Q('nwr["amenity"="kindergarten"]' + A + ';nwr["building"~"^(school|kindergarten)$"]' + A + ';', 20000, 60), 70000],
     // ساختمان‌ها و سازه‌های نام‌دار: کاخ، برج، ساختمان عمومی، پایانه و بناهای شاخص ثبت‌شده در OSM
-    [H + 'nwr["building"]["name"]' + A + ';nwr["building"]["name:fa"]' + A + ';' +
-      'nwr["man_made"]["name"]' + A + ';nwr["man_made"]["name:fa"]' + A + ';' +
-      'nwr["aeroway"="terminal"]["name"]' + A + ';);out tags center 16000;', 90000],
-    // هندسه‌ی واقعیِ ساختمان‌های مهم؛ این داده‌ها برای ساخت حجم ساختمان روی نقشه استفاده می‌شوند.
-    [H + 'way["building"]["name"](around:' + POI_R(p) + ',' + p.lat + ',' + p.lon + ') ;' +
-      'way["amenity"~"^(school|university|college|hospital|place_of_worship)$"](around:' + POI_R(p) + ',' + p.lat + ',' + p.lon + '););out tags geom 5000;', 90000]
+    ['land', Q('nwr["building"]["name"]' + A + ';nwr["building"]["name:fa"]' + A + ';nwr["man_made"]["name"]' + A + ';nwr["man_made"]["name:fa"]' + A + ';nwr["aeroway"="terminal"]["name"]' + A + ';', 16000, 60), 70000]
   ];
 }
 function overpass(q, ms) {        // چند سرور به‌صورت پله‌ای؛ هرکدام زودتر جواب داد
@@ -1087,7 +1206,7 @@ function overpass(q, ms) {        // چند سرور به‌صورت پله‌ا
       if (done || n >= urls.length) return; const i = n++;
       getJSON(urls[i], ms || 30000).then((d) => { if (done) return; if (d && d.elements) { done = true; clearTimeout(ht); res(d); } else throw new Error('x'); })
         .catch(() => { if (done) return; if (++fails >= urls.length) rej(new Error('overpass')); else go(); });
-      clearTimeout(ht); if (n < urls.length) ht = setTimeout(go, 8000);
+      clearTimeout(ht); if (n < urls.length) ht = setTimeout(go, 5000);
     };
     go();
   });
@@ -1114,38 +1233,59 @@ function elToPOI(el) {
 }
 const pack = (o) => [CK.indexOf(o.c), +o.lat.toFixed(5), +o.lon.toFixed(5), o.name, o.s ? EDU_K.findIndex((k) => EDU_S[k] === o.s) : -1, o.un ? 1 : 0];
 const unpack = (a) => ({ c: CK[a[0]], lat: a[1], lon: a[2], name: a[3], s: a[4] >= 0 ? EDU_S[EDU_K[a[4]]] : '', un: !!a[5], t: {} });
-async function cityPOIs(p, token = poiCityToken) {
-  const key = 'poi3:' + ck(p), cached = LS.get(key);
-  if (token !== poiCityToken || place !== p) return;
+async function cityPOIs(p) {
+  const key = 'poi3:' + ck(p), cached = LS.get(key), G = poiQueries(p), ids = G.map((g) => g[0]);
+  const acc = cached && cached.a ? cached.a.slice() : [];
+  const done = new Set(cached && cached.done ? cached.done : cached && cached.full ? ids : []);
   if (cached && cached.a) {
-    if (token !== poiCityToken || place !== p) return;
-    const cachedFootprints = LS.get('fac3:' + ck(p));
-    if (cachedFootprints && cachedFootprints.features) { facilityBuildingsFC = cachedFootprints; setFacilityBuildingsFromCache(cachedFootprints); }
-    for (const a of cached.a) addPOI(unpack(a));
-    syncPOI(); poiState = cached.full ? 'ok' : 'partial'; setPoiNote();
-    if (!navigator.onLine || (cached.full && Date.now() - cached.t < 3 * 864e5 && cachedFootprints && cachedFootprints.features)) return;     // ذخیره‌ی کامل و تازه کافی است
-  } else if (!navigator.onLine) { poiState = 'partial'; setPoiNote(); return; }
-  const arr = []; let okAll = true;
-  const queries = poiQueries(p);
-  for (let qi = 0; qi < queries.length; qi++) {
-    const [q, ms] = queries[qi];
-    try {
-      const d = await overpass(q, ms);
-      if (token !== poiCityToken || place !== p) return;
-      if (qi === 4) { setFacilityBuildings(d.elements); LS.set('fac3:' + ck(p), facilityBuildingsFC); }
-      for (const el of d.elements) { const o = elToPOI(el); if (o && addPOI(o)) arr.push(pack(o)); }
-      syncPOI();
-    } catch (e) { if (token !== poiCityToken || place !== p) return; okAll = false; }
+    for (const a of acc) addPOI(unpack(a));
+    syncPOI(); poiState = done.size >= ids.length ? 'ok' : 'partial'; setPoiNote();
+    if (cached.full && Date.now() - cached.t >= 3 * 864e5) done.clear();      // ذخیره‌ی کامل ولی کهنه: دوباره بگیر
   }
-  poiState = okAll ? 'ok' : 'partial'; setPoiNote();
-  if (arr.length && (okAll || !(cached && cached.a))) { LS.set(key, { t: Date.now(), full: okAll, a: (cached && cached.a && !okAll ? cached.a : []).concat(arr) }); LS.prune('poi3:', 2); }
+  if (!navigator.onLine) { if (!(cached && cached.a)) { poiState = 'partial'; setPoiNote(); } return; }
+  if (done.size >= ids.length) return;                                        // ذخیره‌ی کامل و تازه کافی است
+  const save = () => { const full = done.size >= ids.length; LS.set(key, { t: full ? Date.now() : (cached && cached.t) || Date.now(), full, done: [...done], a: acc }); LS.prune('poi3:', 2); };
+  const run = async (todo, conc) => {       // conc درخواست هم‌زمان؛ هر درخواست خودش چند سرور را امتحان می‌کند
+    const failed = []; let i = 0;
+    const worker = async () => {
+      while (i < todo.length) {
+        const g = todo[i++];
+        try {
+          const d = await overpass(g[1], g[2]);
+          if (place !== p) return;
+          for (const el of d.elements) { const o = elToPOI(el); if (o && addPOI(o)) acc.push(pack(o)); }
+          done.add(g[0]); syncPOI(); save();
+        } catch (e) { if (place !== p) return; failed.push(g); }
+      }
+    };
+    await Promise.all(Array.from({ length: conc }, worker));
+    return failed;
+  };
+  let failed = await run(G.filter((g) => !done.has(g[0])), 2);
+  if (place !== p) return;
+  for (let r = 0; r < 2 && failed.length; r++) {          // دو دور تلاش دوباره با کمی مکث، تا سرورها خلوت شوند
+    await new Promise((res) => setTimeout(res, 3000 + r * 4000));
+    if (place !== p) return;
+    failed = await run(failed, 1);
+    if (place !== p) return;
+  }
+  poiState = failed.length ? 'partial' : 'ok'; setPoiNote(); save();
+  if (failed.length && (p._pr = (p._pr || 0) + 1) <= 3) setTimeout(() => { if (place === p && poiState === 'partial') cityPOIs(p); }, 30000);   // در پس‌زمینه فقط بخش‌های ناقص دوباره گرفته می‌شود
   if (map && city && city.meshes && city.meshes.length) refreshCity(true);   // گنبدها و مدارس تازه روی ساختمان‌ها بیایند
 }
 
-function syncPOI() {
+let syncT = 0, syncAt = 0;
+function syncPOI() {      // به‌روزرسانی نقشه و شمارنده‌ها حداکثر هر ۰٫۷ ثانیه؛ برای شهرهای بزرگ روانی نقشه را حفظ می‌کند
+  const d = performance.now() - syncAt;
+  if (d > 700) syncNow(); else if (!syncT) syncT = setTimeout(syncNow, 700 - d);
+}
+function syncNow() {
+  clearTimeout(syncT); syncT = 0; syncAt = performance.now();
   pois = [...poiStore.values()];
   poiFC = { type: 'FeatureCollection', features: pois.map((o) => ({ type: 'Feature', properties: { c: o.c, name: o.name, s: o.s || '' }, geometry: { type: 'Point', coordinates: [o.lon, o.lat] } })) };
   pushPOI(); renderChips(); updateFlags();
+  if (poiState !== 'loading') setPoiNote();
+  famResolve();
 }
 const active = new Set(Object.keys(CATS));
 
@@ -1187,12 +1327,10 @@ function renderChips() {
     box.append(b);
   }
 }
-function loadPOIs(p = place) {
-  const token = ++poiCityToken;
-  poiStore.clear(); poiIdx.clear(); clearMeshes(); syncPOI(); built = null; poiState = 'loading'; setPoiNote();
-  setFacilityBuildings([]);
-  mapP.then(() => { if (map && place === p && token === poiCityToken) map.once('idle', () => refreshCity(true)); });
-  cityPOIs(p, token);
+function loadPOIs() {
+  poiStore.clear(); poiIdx.clear(); pbMap.clear(); pbPush(); aiClear(); clearMeshes(); syncNow(); built = null; poiState = 'loading'; setPoiNote();
+  mapP.then(() => { if (map) map.once('idle', () => refreshCity(true)); });
+  cityPOIs(place);
 }
 
 /* ---------- شهر سه‌بعدی دست‌ساز با Three.js: سقف شیروانی، درخت، بیمارستان، گنبد فیروزه‌ای ---------- */
@@ -1362,7 +1500,7 @@ const outerRings = (g) => g.type === 'Polygon' ? [g.coordinates[0]] : g.type ===
 function refreshCity(force) {
   if (!map || !place || rasterMode) return;
   if (!map.isStyleLoaded()) { map.once('idle', () => refreshCity(force)); return; }
-  // آمار و نشانه‌های شهر فقط از پرس‌وجوی همان شهر می‌آیند؛ کاشی‌های نقشه شهرهای قبلی را وارد فهرست نمی‌کنند.
+  harvestPOIs();                           // نشانه‌ها: هر ناحیه‌ای که کاشی‌اش آمده، بدون محدودیت شعاع
   if (map.getZoom() < 13.5) return;
   const c = map.getCenter(), on = !!city && !flat();
   if (!on) return;
@@ -1485,6 +1623,401 @@ grab.addEventListener('pointermove', (e) => { if (gy == null) return; gd = Math.
 const gEnd = () => { if (gy == null) return; gy = null; sheet.style.transition = ''; sheet.style.transform = ''; if (gd > 90) closeAbout(); };
 grab.addEventListener('pointerup', gEnd); grab.addEventListener('pointercancel', gEnd);
 
+/*AI-NLU-START*/
+// [نام، عرض، طول، جمعیت تقریبی]؛ ۳۱ مرکز استان در ابتدای فهرست است
+const CITY_LIST = [
+  ['تهران', 35.6892, 51.389, 8700000], ['مشهد', 36.2972, 59.6067, 3300000], ['اصفهان', 32.6546, 51.668, 2000000], ['شیراز', 29.5918, 52.5837, 1700000],
+  ['تبریز', 38.0962, 46.2738, 1600000], ['کرج', 35.8327, 50.9915, 1600000], ['قم', 34.6416, 50.8746, 1200000], ['اهواز', 31.3183, 48.6706, 1200000],
+  ['کرمانشاه', 34.3142, 47.065, 950000], ['ارومیه', 37.5527, 45.076, 750000], ['رشت', 37.2808, 49.5832, 680000], ['زاهدان', 29.4963, 60.8629, 650000],
+  ['کرمان', 30.2839, 57.0834, 740000], ['همدان', 34.7992, 48.5146, 700000], ['یزد', 31.8974, 54.3569, 650000], ['اردبیل', 38.2498, 48.2933, 600000],
+  ['بندرعباس', 27.1865, 56.2808, 600000], ['اراک', 34.0954, 49.6892, 600000], ['زنجان', 36.6765, 48.4963, 480000], ['سنندج', 35.3219, 46.9862, 420000],
+  ['قزوین', 36.2688, 50.0041, 450000], ['خرم‌آباد', 33.4878, 48.3558, 450000], ['گرگان', 36.8427, 54.4399, 380000], ['ساری', 36.5633, 53.0601, 310000],
+  ['بیرجند', 32.8649, 59.2262, 260000], ['بجنورد', 37.4747, 57.329, 260000], ['بوشهر', 28.9234, 50.8203, 240000], ['ایلام', 33.6374, 46.4227, 200000],
+  ['شهرکرد', 32.3256, 50.8644, 170000], ['یاسوج', 30.6682, 51.588, 130000], ['سمنان', 35.5769, 53.3971, 180000],
+  ['شاهرود', 36.418, 54.9763, 160000], ['دامغان', 36.1681, 54.3481, 70000], ['گرمسار', 35.2183, 52.3407, 70000], ['کاشان', 33.985, 51.41, 360000],
+  ['نیشابور', 36.2133, 58.7961, 260000], ['آمل', 36.4696, 52.3507, 240000], ['بندرانزلی', 37.472, 49.4603, 120000], ['کیش', 26.5579, 53.98, 40000], ['چابهار', 25.2919, 60.643, 110000]
+];
+const CAPS = 31;
+const normT = (t) => String(t || '')
+  .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه')
+  .replace(/[\u064b-\u065f\u0670]/g, '').replace(/[\u200c\u200d\u200f]/g, ' ')
+  .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[؟?!.,،:؛"'()]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+const CI = new Map();
+CITY_LIST.forEach((c, i) => { CI.set(normT(c[0]), i); });
+for (const [a, i] of [['خرماباد', 21], ['خرم اباد', 21], ['بندر عباس', 16], ['بندر انزلی', 37], ['انزلی', 37], ['شهر کرد', 28], ['tehran', 0]]) CI.set(normT(a), i);
+const PRE = ['در', 'به', 'از', 'برای', 'با', 'توی', 'تو', 'تا', 'سمت', 'طرف'];
+function findCities(t) {
+  const tk = t.split(' '), idx = [], rest = [];
+  const look = (w) => { if (CI.has(w)) return CI.get(w); for (const p of PRE) if (w.length > p.length && w.startsWith(p) && CI.has(w.slice(p.length))) return CI.get(w.slice(p.length)); return -1; };
+  for (let i = 0; i < tk.length; i++) {
+    let k = -1, adv = 1;
+    if (i + 1 < tk.length) { k = look(tk[i] + ' ' + tk[i + 1]); if (k >= 0) adv = 2; }
+    if (k < 0) k = look(tk[i]);
+    if (k >= 0) { if (!idx.includes(k)) idx.push(k); i += adv - 1; } else rest.push(tk[i]);
+  }
+  return { idx, rest: rest.join(' ') };
+}
+const CAT_WORDS = [['park', /پارک|بوستان|فضای سبز/], ['hospital', /بیمارستان|درمانگاه|اورژانس/], ['mosque', /مسجد|امامزاده|حرم|زیارتگاه|مصلی/],
+  ['education', /مدرسه|دبستان|دبیرستان|دانشگاه|کتابخانه|اموزشگاه/], ['museum', /موزه|گالری/], ['station', /ایستگاه|مترو|راه اهن|ترمینال|قطار/],
+  ['historic', /تاریخی|قلعه|باستانی/], ['tourism', /دیدنی|گردشگری|تفرجگاه|جاذبه/]];
+function parseQ(t, fc) {
+  const r = ' ' + fc.rest + ' ', full = ' ' + t + ' ';
+  const day = /پس فردا/.test(r) ? 2 : /فردا/.test(r) ? 1 : /هفته|چند روز|روزهای اینده|روز های اینده|پیش بینی/.test(r) ? 'week' : 0;
+  let cat = null; for (const [k, re] of CAT_WORDS) if (re.test(r)) { cat = k; break; }
+  let intent = 'unknown';
+  if (/ (سلام|درود|کمک|راهنما|چیکار|چه کار|چه کاری|چی بلدی|قابلیت|hi|hello) /.test(r) && !/هوا|گردش|پارک/.test(r)) intent = 'help';
+  else if (/ ((چه زمان|چه موقع|چه وقت|بهترین زمان|بهترین فصل|بهترین ماه|چه فصل|کدام فصل|چه ماه)(ی|ها)?|کی|کیه) /.test(r) && /سفر|رفت|برم|بروم|بریم|گردش|مناسب/.test(r)) intent = 'besttime';
+  else if (cat && /نزدیک|اطراف|پیدا کن|کجاست| من /.test(r) && !/دیدنی|گردش/.test(r)) intent = 'nearest';
+  else if (/پاک ?تر|تمیز ?تر|الوده ?تر|کم ?الودگی|بهترین هوا|بدترین هوا/.test(r) || (/کدام (شهر|استان)|کجا/.test(r) && /هوا|الودگی/.test(r))) intent = 'aircmp';
+  else if (/کیفیت هوا|الودگی|aqi|الوده|هوای پاک|هوای سالم/.test(r)) intent = 'air';
+  else if (/گردش|کجا برم|کجا بریم|دیدنی|تفریح|جاذبه|بگردم|بازدید|گشت|بیرون/.test(r)) intent = 'attr';
+  else if (/هوا|دما|درجه|باران|بارون|برف|گرم|سرد|افتاب|ابری|باد|رطوبت|وضعیت جوی|اب و هوا/.test(r)) intent = 'weather';
+  else if (cat && fc.idx.length) intent = 'nearest';
+  else if (fc.idx.length && r.trim().split(' ').filter((w) => w.length > 2 && !PRE.includes(w)).length === 0) intent = 'city';
+  return { intent, cat, day, cities: fc.idx };
+}
+/*AI-NLU-END*/
+
+/* ---------- مکان‌های معروف: مدل سه‌بعدی دست‌ساز ---------- */
+function partsToFeatures(parts, lon, lat, ang) {
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), co = Math.cos(ang), si = Math.sin(ang), out = [];
+  const ll = (x, y) => [lon + (x * co - y * si) / kx, lat + (x * si + y * co) / 111320];
+  for (const s of parts) {
+    const c = s[0] === 'c', a = c ? s.slice(1) : s; let ring;
+    if (c) { const n = a[6] || 14; ring = []; for (let i = 0; i <= n; i++) { const t = i / n * 6.2832; ring.push(ll(a[0] + a[2] * Math.cos(t), a[1] + a[2] * Math.sin(t))); } }
+    else ring = [ll(a[0] - a[2] / 2, a[1] - a[3] / 2), ll(a[0] + a[2] / 2, a[1] - a[3] / 2), ll(a[0] + a[2] / 2, a[1] + a[3] / 2), ll(a[0] - a[2] / 2, a[1] + a[3] / 2), ll(a[0] - a[2] / 2, a[1] - a[3] / 2)];
+    const [base, top, col] = c ? a.slice(3, 6) : a.slice(4, 7);
+    out.push({ type: 'Feature', properties: { col, base, top, g: base === 0 ? 1 : 0 }, geometry: { type: 'Polygon', coordinates: [ring] } });
+  }
+  return out;
+}
+function miladParts() {
+  const P = [['c', 0, 0, 38, 0, 9, '#d8d4ca', 28], ['c', 0, 0, 27, 9, 15, '#c9c5bb', 28]];
+  for (let z = 15; z < 280; z += 11) { const r = 9.5 + 6.5 * Math.exp(-(z - 15) / 85); P.push(['c', 0, 0, r, z, Math.min(z + 11, 280), z % 22 ? '#d4d1c8' : '#cfccc2', 20]); }
+  P.push(['c', 0, 0, 14, 280, 288, '#b9b6ad', 20], ['c', 0, 0, 19, 288, 294, '#aeb4ba', 20], ['c', 0, 0, 24, 294, 300, '#9aa6b2', 20],
+    ['c', 0, 0, 27, 300, 304, '#e6ebef', 24], ['c', 0, 0, 26, 304, 322, '#6f879f', 24], ['c', 0, 0, 27, 322, 326, '#e6ebef', 24],
+    ['c', 0, 0, 23, 326, 333, '#cfd6dc', 24], ['c', 0, 0, 14, 333, 340, '#b7c0c8', 20], ['c', 0, 0, 2.6, 340, 410, '#e9e9e9', 8], ['c', 0, 0, 1.5, 410, 435, '#d64545', 8]);
+  return P;
+}
+function azadiParts() {
+  return [[0, 0, 74, 38, 0, 4, '#e9e4d8'], [-25, 0, 18, 28, 4, 16, '#f2efe6'], [25, 0, 18, 28, 4, 16, '#f2efe6'], [-26, 0, 13, 24, 16, 31, '#f4f1e8'], [26, 0, 13, 24, 16, 31, '#f4f1e8'],
+    [0, 0, 62, 26, 31, 40, '#f4f1e8'], [0, 0, 40, 22, 40, 45, '#ece7da'], [0, 0, 22, 22, 4, 9, '#ddd8ca'], [0, 0, 12, 22, 9, 31, '#e0dbcd']];
+}
+function sioParts() {
+  const P = [[0, 0, 298, 13.5, 8.5, 10.5, '#c9a27a'], [0, 6.4, 298, 1.1, 10.5, 12.4, '#c9a27a'], [0, -6.4, 298, 1.1, 10.5, 12.4, '#c9a27a']];
+  for (let i = 0; i < 34; i++) { const x = -148.5 + 1.7 + i * (298 - 3.4) / 33; P.push([x, 0, 3.4, 13.5, 0, 8.5, '#b98a5c']); if (i % 2 === 0) { P.push([x, 6.4, 2.2, 1.6, 12.4, 15, '#b98a5c'], [x, -6.4, 2.2, 1.6, 12.4, 15, '#b98a5c']); } }
+  return P;
+}
+function imamParts() {
+  const P = [[0, 0, 34, 10, 0, 27, '#e6c98a'], ['c', -13, 0, 2.2, 27, 42, '#2a6fb8', 10], ['c', 13, 0, 2.2, 27, 42, '#2a6fb8', 10], [0, -17, 26, 24, 0, 12, '#d8bd8a'],
+    [0, -32, 84, 6, 0, 13, '#dcc593'], [0, -98, 84, 6, 0, 13, '#dcc593'], [-39, -65, 6, 66, 0, 13, '#dcc593'], [39, -65, 6, 66, 0, 13, '#dcc593'],
+    [0, -92, 36, 30, 0, 25, '#e0c48a'], ['c', -19, -80, 2.2, 25, 50, '#2a6fb8', 10], ['c', 19, -80, 2.2, 25, 50, '#2a6fb8', 10]];
+  [[15, 25, 28, '#2a7fc0'], [14, 28, 33, '#2a8fc7'], [12, 33, 40, '#2fa0d0'], [9, 40, 46, '#2fa0d0'], [5, 46, 51, '#2a8fc7'], [2, 51, 55, '#e8c968']].forEach(([r, b, t, c]) => P.push(['c', 0, -92, r, b, t, c, 18]));
+  return P;
+}
+function argParts() {
+  const P = [[-5.8, 0, 4.4, 7.2, 0, 7.6, '#c98a5a'], [5.8, 0, 4.4, 7.2, 0, 7.6, '#c98a5a'], [0, 0, 16, 7.2, 4.6, 7.6, '#c98a5a'], [0, 3.7, 12, 0.5, 1, 7.4, '#2f7fc1'], [0, -3.7, 12, 0.5, 1, 7.4, '#3a8fb0'], [0, 0, 16.6, 7.8, 7.6, 8.2, '#a96f46']];
+  for (const x of [-7, -4.2, -1.4, 1.4, 4.2, 7]) P.push(['c', x, 2.8, 0.75, 8.2, 11.2, '#2f9fb8', 8]);
+  return P;
+}
+function qoqnusParts() {
+  return [[0, 0, 84, 62, 0, 16, '#d9d3c8'], [0, 0, 80, 58, 16, 17, '#b9b2a5'], [-8, 0, 44, 30, 17, 63, '#8fb0c8'], [-8, 0, 46, 32, 17, 21, '#e4e0d6'], [-8, 0, 46, 32, 40, 42, '#e4e0d6'], [-8, 0, 46, 32, 62, 66, '#d6dde3'],
+    [-8, 0, 30, 20, 66, 72, '#c3ced8'], ['c', -8, 0, 7, 72, 80, '#e8c968', 12], ['c', 26, 0, 9, 17, 24, '#c9a46a', 14]];
+}
+// re: نام ثبت‌شده در OSM؛ fixed: مختصات مطمئن؛ cc: مرکز شهر؛ ang: جهت (درجه، ۰ = شرق، ۹۰ = شمال)
+const FAMOUS = [
+  { id: 'milad', city: 'تهران', name: 'برج میلاد', lat: 35.7448, lon: 51.3753, cc: [35.6892, 51.389], re: /^برج میلاد$|milad tower/i, parts: miladParts, ang: 0, q: 'برج میلاد تهران', info: 'برج ارتباطی ۴۳۵ متری تهران' },
+  { id: 'azadi', city: 'تهران', name: 'برج آزادی', lat: 35.6997, lon: 51.338, cc: [35.6892, 51.389], re: /^برج آزادی$|azadi tower/i, parts: azadiParts, ang: 0, q: 'برج آزادی تهران', info: 'نماد تهران؛ ساخته‌ی سال ۱۳۴۹' },
+  { id: 'sio', city: 'اصفهان', name: 'سی‌وسه‌پل', lat: 32.6447, lon: 51.6691, cc: [32.6546, 51.668], re: /سی ?و ?سه ?پل|پل الله ?وردی ?خان|si-?o-?se-?pol/i, parts: sioParts, ang: 90, q: 'سی و سه پل اصفهان', info: 'پل ۲۹۸ متری با ۳۳ دهانه روی زاینده‌رود' },
+  { id: 'imam', city: 'اصفهان', name: 'مسجد امام اصفهان', lat: 32.6574, lon: 51.6776, cc: [32.6546, 51.668], re: null, parts: imamParts, ang: 0, info: 'شاهکار معماری صفوی در میدان نقش جهان' },
+  { id: 'arg', city: 'سمنان', name: 'دروازه ارگ سمنان', cc: [35.5769, 53.3971], re: /دروازه ارگ|ارگ سمنان/, parts: argParts, ang: 0, q: 'دروازه ارگ سمنان', info: 'دروازه‌ی قاجاری؛ تنها بازمانده‌ی ارگ قدیم سمنان' },
+  { id: 'qoqnus', city: 'سمنان', name: 'مجتمع ققنوس سمنان', cc: [35.5769, 53.3971], re: /ققنوس/, parts: qoqnusParts, ang: 0, q: 'ققنوس سمنان', info: 'بزرگ‌ترین مجتمع تجاری-گردشگری استان' }
+];
+const famPos = new Map(), famNetTried = new Set(); let famBusy = false;
+for (const f of FAMOUS) { if (f.lat) famPos.set(f.id, { lat: f.lat, lon: f.lon }); const c = LS.get('fam:' + f.id); if (c && c.lat) famPos.set(f.id, { lat: c.lat, lon: c.lon }); }
+function havM(a, b, c, d) { const r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r * Math.cos((a + c) / 2 * r); return 6371000 * Math.hypot(x, y); }
+function famPush() {
+  try {
+    const fs = [], ps = [];
+    for (const f of FAMOUS) { const p = famPos.get(f.id); if (!p) continue; fs.push(...partsToFeatures(f.parts(), p.lon, p.lat, f.ang * Math.PI / 180)); ps.push({ type: 'Feature', properties: { name: f.name }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }); }
+    const a = map && map.getSource('fm'), b = map && map.getSource('fmp');
+    if (a) a.setData({ type: 'FeatureCollection', features: fs }); if (b) b.setData({ type: 'FeatureCollection', features: ps });
+  } catch (e) { /* رد شو */ }
+}
+function famResolve() {      // اگر نام مکان در فهرست مکان‌های همین شهر باشد، مختصات دقیق همان استفاده می‌شود
+  if (!place) return; let ch = false;
+  for (const f of FAMOUS) {
+    if (!f.re || famNetTried.has('p' + f.id) || havM(place.lat, place.lon, f.cc[0], f.cc[1]) > 25000) continue;
+    for (const o of poiStore.values()) if (f.re.test(o.name) && havM(o.lat, o.lon, f.cc[0], f.cc[1]) < 15000) {
+      famPos.set(f.id, { lat: o.lat, lon: o.lon }); LS.set('fam:' + f.id, { lat: o.lat, lon: o.lon }); famNetTried.add('p' + f.id); famNetTried.add(f.id); ch = true; break;
+    }
+  }
+  if (ch) famPush();
+  if (poiState !== 'loading') famNet();
+}
+async function famNet() {    // اگر در فهرست مکان‌ها نبود، یک‌بار از OpenStreetMap پرسیده می‌شود (حداکثر ۱ درخواست در ثانیه)
+  if (famBusy || !place || !navigator.onLine) return; famBusy = true;
+  try {
+    for (const f of FAMOUS) {
+      if (!f.q || famNetTried.has(f.id) || havM(place.lat, place.lon, f.cc[0], f.cc[1]) > 25000) continue;
+      famNetTried.add(f.id);
+      try {
+        const d = await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=fa&q=' + encodeURIComponent(f.q), 8000);
+        const r = d && d[0]; if (r && havM(+r.lat, +r.lon, f.cc[0], f.cc[1]) < 15000) { famPos.set(f.id, { lat: +r.lat, lon: +r.lon }); LS.set('fam:' + f.id, { lat: +r.lat, lon: +r.lon }); famPush(); }
+      } catch (e) { /* رد شو */ }
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+  } finally { famBusy = false; }
+}
+function addExtraLayers() {
+  if (!map || map.getSource('fm')) return;
+  const E = { type: 'FeatureCollection', features: [] };
+  map.addSource('fm', { type: 'geojson', data: E }); map.addSource('fmp', { type: 'geojson', data: E });
+  map.addLayer({ id: 'fm2d', type: 'fill', source: 'fm', minzoom: 12, filter: ['==', ['get', 'g'], 1], paint: { 'fill-color': ['get', 'col'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 12, 0, 13, 1] } });
+  map.addLayer({ id: 'fm3d', type: 'fill-extrusion', source: 'fm', minzoom: 11.5, paint: { 'fill-extrusion-color': ['get', 'col'],
+    'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 13.2, ['get', 'base']], 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 13.2, ['get', 'top']],
+    'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
+  map.addLayer({ id: 'fm-lbl', type: 'symbol', source: 'fmp', minzoom: 12.5, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-anchor': 'bottom', 'text-offset': [0, -0.4], 'text-max-width': 8 },
+    paint: { 'text-color': '#7a1f1f', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } });
+  map.addSource('ai', { type: 'geojson', data: E });
+  map.addLayer({ id: 'ai-halo', type: 'circle', source: 'ai', paint: { 'circle-radius': 17, 'circle-color': ['case', ['==', ['get', 'k'], 'me'], '#1f6fe0', '#ff8a00'], 'circle-opacity': 0.25 } });
+  map.addLayer({ id: 'ai-dot', type: 'circle', source: 'ai', paint: { 'circle-radius': 10, 'circle-color': ['case', ['==', ['get', 'k'], 'me'], '#1f6fe0', '#ff8a00'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } });
+  map.addLayer({ id: 'ai-n', type: 'symbol', source: 'ai', layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#ffffff' } });
+  map.addLayer({ id: 'ai-lbl', type: 'symbol', source: 'ai', layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 1.5], 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': '#2f3946', 'text-halo-color': '#ffffff', 'text-halo-width': 2 } });
+  if (flat()) map.setLayoutProperty('fm3d', 'visibility', 'none');
+  famPush(); aiPaint();
+}
+
+/*AI-ENGINE*/
+let aiPts = [], aiPop = null;
+function aiPaint() {
+  try { const s = map && map.getSource('ai'); if (s) s.setData({ type: 'FeatureCollection', features: aiPts.map((p, i) => ({ type: 'Feature', properties: { k: p.k || 'p', n: p.k === 'me' ? '' : fa(p.n || i + 1), name: p.name }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })) }); } catch (e) { /* رد شو */ }
+}
+function aiClear() { aiPts = []; aiPaint(); if (aiPop) { aiPop.remove(); aiPop = null; } }
+async function aiShow(points, opts = {}) {      // نمایش مکان‌ها روی نقشه (در صورت لزوم شهر هم عوض می‌شود)
+  if (!points.length) return;
+  let switched = false;
+  if (opts.city && (!place || havM(place.lat, place.lon, opts.city.lat, opts.city.lon) > 12000)) { switched = true; choose(opts.city); }
+  else if (!map && !place) { switched = true; choose(opts.city || { name: points[0].name, country: '', lat: points[0].lat, lon: points[0].lon, cc: 'IR' }); }
+  const run = async () => {
+    try { await mapP; } catch (e) { /* رد شو */ }
+    if (!map) return;
+    const put = () => {
+      aiPts = points; aiPaint();
+      if (aiPop) { aiPop.remove(); aiPop = null; }
+      if (points.length === 1 || opts.popup) {
+        const p0 = points[0], d = document.createElement('div'); d.className = 'pop';
+        const b = document.createElement('b'); b.textContent = p0.name; d.append(b);
+        if (p0.sub) { const s = document.createElement('span'); s.textContent = p0.sub; d.append(s); }
+        aiPop = new maplibregl.Popup({ offset: 18, closeOnClick: false }).setLngLat([p0.lon, p0.lat]).setDOMContent(d).addTo(map);
+      }
+      if (points.length === 1) map.flyTo({ center: [points[0].lon, points[0].lat], zoom: 16.2, pitch: flat() ? 0 : 55, bearing: map.getBearing(), duration: 1800, essential: true });
+      else { const b = new maplibregl.LngLatBounds(); points.forEach((p) => b.extend([p.lon, p.lat])); map.fitBounds(b, { padding: { top: 90, bottom: 60, left: 50, right: 50 }, maxZoom: 15.5, pitch: flat() ? 0 : 45, duration: 1800, essential: true }); }
+    };
+    if (map.getSource('ai')) put(); else { map.once('load', put); setTimeout(() => { if (map.getSource('ai') && aiPts !== points) put(); }, 2500); }
+  };
+  $('#map-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (switched) { pendingFocus = run; setTimeout(() => { if (pendingFocus === run) { pendingFocus = null; run(); } }, 7000); } else run();
+}
+
+const CO = (i) => { const c = CITY_LIST[i]; return { name: c[0], country: 'ایران', lat: c[1], lon: c[2], cc: 'IR', pop: c[3], capital: i < CAPS, i }; };
+const fmtD = (m) => (m < 950 ? fa(Math.max(10, Math.round(m / 10) * 10)) + ' متر' : fa((m / 1000).toFixed(1).replace(/\.0$/, '')) + ' کیلومتر');
+const MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+function g2jm(gy, gm, gd) {      // ماه شمسی از تاریخ میلادی
+  const g = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]; gy -= 1600; const gy2 = gm > 2 ? gy + 1 : gy;
+  let days = 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g[gm - 1];
+  days %= 12053; days %= 1461; if (days > 365) days = (days - 1) % 365;
+  return days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+}
+const aqURL = (lats, lons) => 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lats + '&longitude=' + lons + '&current=us_aqi&timezone=auto';
+const wxURL7 = (p) => 'https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lon + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&wind_speed_unit=kmh&forecast_days=7';
+const dayName = (s) => new Date(s + 'T12:00:00').toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' });
+const curCity = () => place && { name: place.name, country: place.country || '', lat: place.lat, lon: place.lon, cc: place.cc, pop: place.pop, capital: place.capital };
+const CITY_CHIPS = ['تهران', 'اصفهان', 'شیراز', 'مشهد', 'سمنان'];
+
+async function aWeather(q, c) {
+  const [w, a] = await Promise.allSettled([jsonC(wxURL7(c), 'aiwx:' + ck(c)), jsonC(aqURL(c.lat, c.lon), 'air:' + ck(c))]);
+  if (w.status !== 'fulfilled') throw w.reason;
+  const d = w.value.d, cu = d.current, dl = d.daily, aqi = a.status === 'fulfilled' && a.value.d.current ? a.value.d.current.us_aqi : null;
+  const r0 = (x) => fa(Math.round(x)), L = [];
+  if (q.day === 1 || q.day === 2) {
+    const i = q.day, [t, e] = wx(dl.weather_code[i]);
+    L.push(e + ' ' + (q.day === 1 ? 'فردا' : 'پس‌فردا') + ' در ' + c.name + ': ' + t + '، بین ' + r0(dl.temperature_2m_min[i]) + '° تا ' + r0(dl.temperature_2m_max[i]) + '° و احتمال بارش ' + fa(dl.precipitation_probability_max[i]) + '٪.');
+  } else if (q.day === 'week') {
+    L.push('پیش‌بینی ' + c.name + ':');
+    for (let i = 0; i < 5; i++) L.push(wx(dl.weather_code[i])[1] + ' ' + dayName(dl.time[i]) + ': ' + wx(dl.weather_code[i])[0] + '، ' + r0(dl.temperature_2m_min[i]) + '° تا ' + r0(dl.temperature_2m_max[i]) + '°');
+  } else {
+    const [t, e] = wx(cu.weather_code);
+    L.push(e + ' الان در ' + c.name + ' ' + r0(cu.temperature_2m) + '° است و آسمان ' + t + ' است (احساس‌شده ' + r0(cu.apparent_temperature) + '°).');
+    L.push('امروز بین ' + r0(dl.temperature_2m_min[0]) + '° تا ' + r0(dl.temperature_2m_max[0]) + '° می‌شود؛ باد ' + r0(cu.wind_speed_10m) + ' کیلومتر بر ساعت از ' + dirName(cu.wind_direction_10m) + '، رطوبت ' + fa(cu.relative_humidity_2m) + '٪ و احتمال بارش ' + fa(dl.precipitation_probability_max[0]) + '٪.');
+    L.push('فردا: ' + wx(dl.weather_code[1])[0] + '، ' + r0(dl.temperature_2m_min[1]) + '° تا ' + r0(dl.temperature_2m_max[1]) + '°.');
+  }
+  if (aqi != null && !q.day) L.push('کیفیت هوا: ' + fa(Math.round(aqi)) + ' (' + aqiLevel(aqi)[0] + ').');
+  const mx = dl.temperature_2m_max[q.day === 1 || q.day === 2 ? q.day : 0], mn = dl.temperature_2m_min[q.day === 1 || q.day === 2 ? q.day : 0], pp = dl.precipitation_probability_max[q.day === 1 || q.day === 2 ? q.day : 0];
+  if (q.day !== 'week') L.push(pp >= 50 ? '☔ چتر یا بارانی همراهت باشد.' : mx >= 36 ? '🥵 هوا گرم است؛ ظهر کمتر بیرون بمان و آب بنوش.' : mn <= 0 ? '🧣 شب‌ها یخبندان است؛ لباس گرم بپوش.' : aqi > 150 ? '😷 هوا ناسالم است؛ فعالیت سنگین در فضای باز را کم کن.' : '👍 برای بیرون رفتن شرایط خوبی است.');
+  return { text: L.join('\n'), points: [{ name: c.name, lat: c.lat, lon: c.lon, sub: r0(cu.temperature_2m) + '°' }], city: c, show: false, chips: ['برای گردش کجا برم؟', 'کیفیت هوای ' + c.name, 'بهترین زمان سفر به ' + c.name] };
+}
+async function aAir(q, c) {
+  const r = await jsonC(aqURL(c.lat, c.lon), 'air:' + ck(c)), v = r.d.current && r.d.current.us_aqi;
+  if (v == null) return { text: 'برای ' + c.name + ' داده‌ی کیفیت هوا پیدا نشد.' };
+  const [lb] = aqiLevel(v), tip = v <= 50 ? 'هوا پاک است؛ هر فعالیتی در فضای باز مشکلی ندارد.' : v <= 100 ? 'قابل قبول است؛ فقط افراد خیلی حساس احتیاط کنند.' : v <= 150 ? 'برای کودکان، سالمندان و بیماران قلبی/تنفسی مناسب نیست.' : 'بهتر است فعالیت در فضای باز محدود شود و ماسک بزنی.';
+  return { text: '🌫️ کیفیت هوای ' + c.name + ' الان ' + fa(Math.round(v)) + ' است (' + lb + ').\n' + tip, city: c, chips: ['کدام شهر هوای پاک‌تری دارد؟', 'امروز در ' + c.name + ' هوا چطوره؟'] };
+}
+async function aAirCmp(q, c) {
+  let list = q.cities.map(CO), pair = list.length >= 2;
+  if (!pair) { list = CITY_LIST.slice(0, CAPS).map((_, i) => CO(i)); if (c && !list.some((x) => x.name === c.name)) list.push(c); }
+  const r = await jsonC(aqURL(list.map((x) => x.lat).join(','), list.map((x) => x.lon).join(',')), 'aiq:' + list.length + ':' + list[0].name + list[list.length - 1].name);
+  const arr = Array.isArray(r.d) ? r.d : [r.d];
+  const rows = list.map((x, i) => ({ ...x, aqi: arr[i] && arr[i].current ? arr[i].current.us_aqi : null })).filter((x) => x.aqi != null).sort((a, b) => a.aqi - b.aqi);
+  if (!rows.length) return { text: 'الان داده‌ی کیفیت هوا برای این شهرها در دسترس نیست.' };
+  const row = (x) => x.name + ': ' + fa(Math.round(x.aqi)) + ' (' + aqiLevel(x.aqi)[0] + ')';
+  let text, pts;
+  if (pair) { text = '🌿 از بین این شهرها الان پاک‌ترین هوا مال ' + rows[0].name + ' است:\n' + rows.map((x, i) => fa(i + 1) + '. ' + row(x)).join('\n'); pts = rows; }
+  else {
+    const top = rows.slice(0, 3), bad = rows.slice(-3).reverse(), me = c && rows.find((x) => x.name === c.name);
+    text = '🌿 بین مراکز استان‌ها، الان پاک‌ترین هوا:\n' + top.map((x, i) => fa(i + 1) + '. ' + row(x)).join('\n') + '\n\n🏭 آلوده‌ترین‌ها:\n' + bad.map(row).join('\n') + (me ? '\n\n📍 ' + row(me) : '') + '\n\nعدد کمتر یعنی هوای پاک‌تر (شاخص US AQI).';
+    pts = top;
+  }
+  return { text, points: pts.map((x) => ({ name: x.name, lat: x.lat, lon: x.lon, sub: 'AQI ' + fa(Math.round(x.aqi)) })), city: pts[0], show: true, chips: ['امروز در ' + pts[0].name + ' هوا چطوره؟', 'برای گردش کجا برم؟'] };
+}
+const ATTR_Q = (c, R) => { const A = '(around:' + R + ',' + c.lat + ',' + c.lon + ')'; return '[out:json][timeout:25];(nwr["tourism"~"^(attraction|museum|gallery|zoo|viewpoint|aquarium)$"]["name"]' + A + ';nwr["historic"~"^(monument|castle|ruins|memorial|archaeological_site|fort|tomb)$"]["name"]' + A + ';nwr["leisure"="park"]["name"]' + A + ';);out tags center 120;'; };
+async function aAttr(q, c) {
+  const wxp = jsonC(wxURL7(c), 'aiwx:' + ck(c)).catch(() => null);
+  const R = c.pop > 3e6 ? 15000 : 9000, cand = [], seen = new Set(), add = (o, w) => { const k = o.name + '|' + Math.round(o.lat * 200); if (!o.name || seen.has(k)) return; seen.add(k); cand.push({ ...o, w }); };
+  for (const f of FAMOUS) if (f.city === c.name) { const p = famPos.get(f.id); if (p) add({ name: f.name, lat: p.lat, lon: p.lon, c: 'landmark', s: f.info }, 100); }
+  const here = place && havM(place.lat, place.lon, c.lat, c.lon) < 12000 && poiState !== 'loading';
+  if (here) { for (const o of poiStore.values()) if (['historic', 'museum', 'tourism', 'park'].includes(o.c) && !o.un) add(o, 0); }
+  else { try { const d = await overpass(ATTR_Q(c, R), 30000); for (const el of d.elements) { const o = elToPOI(el); if (o && ['historic', 'museum', 'tourism', 'park'].includes(o.c)) add(o, el.tags && (el.tags.wikipedia || el.tags.wikidata) ? 40 : 0); } } catch (e) { /* فقط معروف‌ها */ } }
+  for (const o of cand) { if (o.w < 100) o.w += (o.c === 'historic' ? 30 : o.c === 'museum' ? 28 : o.c === 'tourism' ? 25 : 8) + (o.t && o.t.wikipedia ? 40 : 0) - havM(o.lat, o.lon, c.lat, c.lon) / 1500; }
+  cand.sort((a, b) => b.w - a.w);
+  const pick = [], parks = cand.filter((o) => o.c === 'park'), rest = cand.filter((o) => o.c !== 'park');
+  pick.push(...rest.slice(0, 5), ...parks.slice(0, 1)); pick.sort((a, b) => b.w - a.w); pick.length = Math.min(pick.length, 6);
+  const wxr = await wxp, d = wxr && wxr.d, mx = d ? d.daily.temperature_2m_max[0] : null, pp = d ? d.daily.precipitation_probability_max[0] : 0;
+  let head = '🧭 پیشنهاد گردش در ' + c.name + ':';
+  if (d) head += '\n' + (pp >= 50 || mx >= 37 || mx <= 3 ? 'امروز هوا برای بیرون چندان مناسب نیست (' + fa(Math.round(mx)) + '°، بارش ' + fa(pp) + '٪)؛ موزه‌ها و بناهای سرپوشیده را ترجیح بده.' : 'هوای امروز (' + fa(Math.round(mx)) + '°، بارش ' + fa(pp) + '٪) برای گشت‌وگذار خوب است.');
+  if (!pick.length) return { text: head + '\nهنوز مکان مشخصی برای پیشنهاد پیدا نکردم؛ چند ثانیه بعد که مکان‌های شهر دریافت شد دوباره بپرس.', city: c };
+  return { text: head, points: pick.map((o) => ({ name: o.name, lat: o.lat, lon: o.lon, sub: (CATS[o.c] ? CATS[o.c][0] + ' ' + CATS[o.c][1] : '') + (o.s ? ' · ' + o.s : '') })), city: c, show: true, chips: ['امروز در ' + c.name + ' هوا چطوره؟', 'بهترین زمان سفر به ' + c.name] };
+}
+async function aBest(q, c) {
+  const end = new Date(); end.setDate(0); end.setMonth(end.getMonth() - 0); const e = end.toISOString().slice(0, 10), s = (end.getFullYear() - 3) + e.slice(4);
+  const [h, f] = await Promise.allSettled([jsonC('https://archive-api.open-meteo.com/v1/archive?latitude=' + c.lat + '&longitude=' + c.lon + '&start_date=' + s + '&end_date=' + e + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto', 'aihist:' + ck(c), 20000), jsonC(wxURL7(c).replace('forecast_days=7', 'forecast_days=16'), 'aiwx16:' + ck(c))]);
+  if (h.status !== 'fulfilled') throw h.reason;
+  const dd = h.value.d.daily, M = Array.from({ length: 12 }, () => ({ mx: 0, mn: 0, rain: 0, n: 0 }));
+  dd.time.forEach((t, i) => { if (dd.temperature_2m_max[i] == null) return; const m = g2jm(+t.slice(0, 4), +t.slice(5, 7), +t.slice(8, 10)) - 1, o = M[m]; o.mx += dd.temperature_2m_max[i]; o.mn += dd.temperature_2m_min[i]; o.rain += (dd.precipitation_sum[i] || 0) > 1 ? 1 : 0; o.n++; });
+  const R = M.map((o, i) => { const mx = o.mx / o.n, mn = o.mn / o.n, rf = o.rain / o.n; return { i, mx, mn, rf, pen: Math.abs(mx - 24) * 2 + (mn < 6 ? (6 - mn) * 2 : 0) + rf * 30 + (mx > 34 ? (mx - 34) * 3 : 0) }; }).filter((x) => isFinite(x.pen));
+  const best = [...R].sort((a, b) => a.pen - b.pen).slice(0, 3).sort((a, b) => a.i - b.i), worst = [...R].sort((a, b) => b.pen - a.pen).slice(0, 2).sort((a, b) => a.i - b.i);
+  const ln = (x) => MONTHS[x.i] + ': ' + fa(Math.round(x.mn)) + '° تا ' + fa(Math.round(x.mx)) + '°، ' + fa(Math.round(x.rf * 30)) + ' روز بارانی';
+  const L = ['🗓️ بهترین زمان سفر به ' + c.name + ' (بر پایه‌ی ثبت واقعی دمای ۳ سال گذشته):', ...best.map(ln), '', 'نامناسب‌ترین ماه‌ها: ' + worst.map((x) => MONTHS[x.i] + ' (' + fa(Math.round(x.mn)) + '° تا ' + fa(Math.round(x.mx)) + '°)').join(' و ')];
+  if (f.status === 'fulfilled') {
+    const fd = f.value.d.daily, days = fd.time.map((t, i) => ({ t, mx: fd.temperature_2m_max[i], mn: fd.temperature_2m_min[i], pp: fd.precipitation_probability_max[i] || 0 }))
+      .map((x) => ({ ...x, pen: Math.abs(x.mx - 24) * 2 + (x.mn < 6 ? (6 - x.mn) * 2 : 0) + x.pp * 0.3 })).sort((a, b) => a.pen - b.pen).slice(0, 3).sort((a, b) => a.t.localeCompare(b.t));
+    L.push('', '📅 در ۱۶ روز آینده بهترین روزها:', ...days.map((x) => dayName(x.t) + ': ' + fa(Math.round(x.mn)) + '° تا ' + fa(Math.round(x.mx)) + '°، بارش ' + fa(x.pp) + '٪'));
+  }
+  return { text: L.join('\n'), points: [{ name: c.name, lat: c.lat, lon: c.lon }], city: c, chips: ['امروز در ' + c.name + ' هوا چطوره؟', 'برای گردش کجا برم؟'] };
+}
+const NEAR_Q = { park: ['nwr["leisure"="park"]["name"]'], hospital: ['nwr["amenity"="hospital"]["name"]'], mosque: ['nwr["amenity"="place_of_worship"]["religion"="muslim"]["name"]'],
+  education: ['nwr["amenity"~"^(school|university|college|library)$"]["name"]'], museum: ['nwr["tourism"~"^(museum|gallery)$"]["name"]'], station: ['nwr["railway"="station"]["name"]', 'nwr["station"="subway"]["name"]'],
+  historic: ['nwr["historic"~"^(monument|castle|ruins|memorial|archaeological_site|fort|tomb)$"]["name"]'], tourism: ['nwr["tourism"~"^(attraction|zoo|viewpoint|aquarium)$"]["name"]'] };
+const geoNow = () => new Promise((res) => { if (!('geolocation' in navigator)) return res(null); navigator.geolocation.getCurrentPosition((p) => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res(null), { enableHighAccuracy: false, timeout: 10000, maximumAge: 120000 }); });
+async function gpsPlace(lat, lon) {
+  let name = 'موقعیت شما', country = '', cc = '';
+  try { const r = await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=fa&latitude=' + lat + '&longitude=' + lon, 6000); name = r.city || r.locality || r.principalSubdivision || name; country = r.countryName || ''; cc = r.countryCode || ''; } catch (e) { /* ادامه */ }
+  return { name, country, lat, lon, cc };
+}
+async function aNearest(q, c) {
+  const cat = q.cat || 'park'; let me = await geoNow(), note = '';
+  if (!me) { const b = c || curCity(); if (!b) return { text: 'موقعیتت در دسترس نیست و شهری هم انتخاب نشده. اجازه‌ی موقعیت مکانی را بده یا اسم شهر را بنویس.', chips: CITY_CHIPS }; me = { lat: b.lat, lon: b.lon }; note = '\n(موقعیت دقیقت در دسترس نبود؛ از مرکز ' + b.name + ' حساب کردم.)'; }
+  let found = [];
+  if (place && havM(place.lat, place.lon, me.lat, me.lon) < 6000 && poiState !== 'loading') for (const o of poiStore.values()) if (o.c === cat && !o.un && havM(o.lat, o.lon, me.lat, me.lon) < 6000) found.push(o);
+  if (found.length < 3) for (const R of [2500, 7000, 20000]) {
+    const A = '(around:' + R + ',' + me.lat + ',' + me.lon + ')';
+    try { const d = await overpass('[out:json][timeout:25];(' + NEAR_Q[cat].map((x) => x + A).join(';') + ';);out tags center 80;', 30000); for (const el of d.elements) { const o = elToPOI(el); if (o && o.c === cat) found.push(o); } } catch (e) { break; }
+    if (found.length >= 3) break;
+  }
+  const seen = new Set(); found = found.map((o) => ({ ...o, d: havM(o.lat, o.lon, me.lat, me.lon) })).filter((o) => { const k = o.name + Math.round(o.lat * 300); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.d - b.d).slice(0, 3);
+  if (!found.length) return { text: 'در شعاع ۲۰ کیلومتری ' + (note ? 'این نقطه' : 'تو') + ' ' + CATS[cat][1] + ' ثبت‌شده‌ای پیدا نکردم.' + note };
+  const pts = found.map((o, i) => ({ name: o.name, lat: o.lat, lon: o.lon, sub: fmtD(o.d) + ' · حدود ' + fa(Math.max(1, Math.round(o.d / 80))) + ' دقیقه پیاده' }));
+  const text = CATS[cat][0] + ' نزدیک‌ترین ' + CATS[cat][1] + ':\n' + found.map((o, i) => fa(i + 1) + '. ' + o.name + ' — ' + fmtD(o.d) + ' (خط مستقیم)').join('\n') + note;
+  const near = place && havM(place.lat, place.lon, me.lat, me.lon) < (POI_R(place) * 1.2);
+  const city = near ? null : (note ? (c || curCity()) : await gpsPlace(me.lat, me.lon));
+  return { text, points: [{ name: 'موقعیت شما', lat: me.lat, lon: me.lon, k: 'me' }, ...pts], numbered: pts.length, city, show: true, chips: ['نزدیک‌ترین بیمارستان', 'نزدیک‌ترین مسجد', 'نزدیک‌ترین موزه'] };
+}
+const AI_HELP = 'سلام! من دستیار شهرنما هستم 🤖\nاز داده‌های واقعی همین برنامه (هوا، کیفیت هوا، مکان‌های شهر) جواب می‌دهم و پیشنهادها را روی نقشه نشان می‌دهم. مثلاً بپرس:\n• امروز در سمنان هوا چطوره؟\n• برای گردش کجا برم؟\n• کدام شهر هوای پاک‌تری دارد؟\n• نزدیک‌ترین پارک به من کجاست؟\n• برای سفر به تهران چه زمانی هوا مناسب‌تر است؟';
+const aiCtx = { city: null, pending: null };
+async function aiAnswer(text) {
+  const t = normT(text), fc = findCities(t), q = parseQ(t, fc);
+  let city = fc.idx.length ? CO(fc.idx[0]) : null;
+  if (!city && q.intent !== 'help' && q.intent !== 'aircmp' && q.intent !== 'nearest') {
+    const m = /(?:^| )(?:در|به|توی|تو|برای) ([آ-ی]{3,}(?: [آ-ی]{3,})?)/.exec(' ' + text.replace(/[\u200c]/g, ' ').replace(/[؟?!.,،]/g, ' ') + ' ');
+    if (m && !/^(من|هوا|سفر|گردش|شهر|اینجا|ایران|این|اون|بیرون|کجا|چه|چی|امروز|فردا)/.test(m[1])) { try { const rs = await find(m[1]); const r = rs.find((x) => x.cc === 'IR') || rs[0]; if (r) city = { name: r.name, country: r.country, lat: r.lat, lon: r.lon, cc: r.cc, pop: r.pop, capital: r.capital }; } catch (e) { /* رد شو */ } }
+  }
+  let intent = q.intent;
+  if (intent === 'city' && aiCtx.pending) { intent = aiCtx.pending; aiCtx.pending = null; }
+  if (intent === 'city') intent = 'weather';
+  if (intent === 'help') return { text: AI_HELP };
+  if (intent === 'unknown') return { text: 'متوجه سؤال نشدم 🙈 می‌توانی درباره‌ی هوای یک شهر، جاهای دیدنی، شهر با هوای پاک‌تر، نزدیک‌ترین پارک/بیمارستان/مسجد/موزه یا بهترین زمان سفر بپرسی.', chips: ['امروز در سمنان هوا چطوره؟', 'برای گردش کجا برم؟', 'کدام شهر هوای پاک‌تری دارد؟'] };
+  if (['weather', 'attr', 'air', 'besttime'].includes(intent)) {
+    city = city || aiCtx.city || curCity();
+    if (!city) { aiCtx.pending = intent; return { text: 'برای کدام شهر؟ اسمش را بنویس یا یکی را انتخاب کن.', chips: CITY_CHIPS }; }
+  }
+  if (city) aiCtx.city = city;
+  if (intent === 'weather') return aWeather(q, city);
+  if (intent === 'attr') return aAttr(q, city);
+  if (intent === 'air') return aAir(q, city);
+  if (intent === 'besttime') return aBest(q, city);
+  if (intent === 'aircmp') return aAirCmp(q, aiCtx.city || curCity());
+  if (intent === 'nearest') return aNearest(q, city);
+  return { text: AI_HELP };
+}
+
+/* ---------- رابط گفت‌وگو ---------- */
+const aiEl = $('#ai'), aiLog = $('#ai-log'), aiSug = $('#ai-sug'), aiIn = $('#ai-in'), aiFab = $('#ai-fab');
+let aiBusy = false, aiGreeted = false;
+function aiScroll() { aiLog.scrollTop = aiLog.scrollHeight; }
+function aiMsg(who, text) { const d = document.createElement('div'); d.className = 'ai-m ' + who; d.textContent = text; aiLog.append(d); aiScroll(); return d; }
+function aiChips(list) {
+  aiSug.replaceChildren();
+  for (const s of list || []) { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.addEventListener('click', () => aiAsk(s)); aiSug.append(b); }
+}
+function aiMin(on) { aiEl.classList.toggle('min', on); $('#ai-min').textContent = on ? '▴' : '▾'; }
+function aiRender(r) {
+  const m = aiMsg('bot', r.text);
+  if (r.points && r.points.length && r.show !== undefined) {
+    const box = document.createElement('div'); box.className = 'ai-pts'; let k = 0;
+    r.points.forEach((p) => {
+      if (p.k === 'me') return; k++; const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-pt';
+      const i = document.createElement('i'); i.textContent = fa(k); const w = document.createElement('span'); w.textContent = p.name;
+      if (p.sub) { const s = document.createElement('small'); s.textContent = p.sub; w.append(s); }
+      b.append(i, w); b.addEventListener('click', () => { aiShow([{ ...p, n: 1 }], { city: r.city }); aiMin(true); }); box.append(b);
+    });
+    if (k > 1 || r.points.some((p) => p.k === 'me')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ai-pt all'; b.textContent = '📍 نمایش همه روی نقشه'; b.addEventListener('click', () => { aiShow(numbered(r.points), { city: r.city }); aiMin(true); }); box.append(b); }
+    if (k) m.append(box);
+  }
+  aiChips(r.chips); aiScroll();
+}
+function numbered(ps) { let n = 0; return ps.map((p) => (p.k === 'me' ? p : { ...p, n: ++n })); }
+async function aiAsk(text) {
+  text = String(text || '').trim(); if (!text || aiBusy) return; aiBusy = true; aiIn.value = ''; aiMin(false);
+  aiMsg('me', text); const ty = aiMsg('bot typing', '…'); aiSug.replaceChildren();
+  try {
+    const r = await aiAnswer(text); ty.remove(); aiRender(r);
+    if (r.show && r.points && r.points.length) { aiShow(numbered(r.points), { city: r.city, popup: false }); setTimeout(() => aiMin(true), 700); }
+  } catch (e) { ty.remove(); aiRender({ text: 'الان نتوانستم این را بررسی کنم: ' + String(e.message).replace(/\s*\[.*$/, ''), chips: []}); }
+  aiBusy = false;
+}
+function aiOpen() {
+  aiEl.hidden = false; aiFab.classList.add('off'); void aiEl.offsetWidth; aiEl.classList.add('open'); aiMin(false);
+  if (!aiGreeted) { aiGreeted = true; aiMsg('bot', AI_HELP); aiChips(['امروز در سمنان هوا چطوره؟', 'برای گردش کجا برم؟', 'کدام شهر هوای پاک‌تری دارد؟', 'نزدیک‌ترین پارک به من کجاست؟', 'برای سفر به تهران چه زمانی هوا مناسب‌تر است؟']); }
+  setTimeout(() => aiIn.focus({ preventScroll: true }), 400);
+}
+function aiClose() { aiEl.classList.remove('open', 'min'); aiFab.classList.remove('off'); setTimeout(() => { if (!aiEl.classList.contains('open')) aiEl.hidden = true; }, 400); }
+aiFab.addEventListener('click', aiOpen);
+$('#ai-x').addEventListener('click', (e) => { e.stopPropagation(); aiClose(); });
+$('#ai-min').addEventListener('click', (e) => { e.stopPropagation(); aiMin(!aiEl.classList.contains('min')); });
+$('#ai-h').addEventListener('click', () => { if (aiEl.classList.contains('min')) aiMin(false); });
+$('#ai-form').addEventListener('submit', (e) => { e.preventDefault(); aiAsk(aiIn.value); });
+
 /* ---------- پیش‌بارگذاری: کتابخانه‌ی نقشه از همان لحظه‌ی ورود دانلود می‌شود، نه بعد از انتخاب شهر ---------- */
 const whenIdle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
 setTimeout(() => {
@@ -1497,7 +2030,7 @@ setNet(); renderRecent(); LS.prune('poi:', 0);   // پاک‌کردن ذخیره
 window.addEventListener('offline', setNet);
 window.addEventListener('online', () => {
   setNet();
-  if (place) { loadWeather(place); loadAir(place); loadPOIs(place); }       // با برگشتن اینترنت، داده‌ها خودکار به‌روز می‌شوند
+  if (place) { loadWeather(place); loadAir(place); cityPOIs(place); }       // با برگشتن اینترنت، داده‌ها خودکار به‌روز می‌شوند
 });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   const regSW = () => navigator.serviceWorker.register('sw.js').catch(() => { /* فایل sw.js کنار صفحه نیست یا پشتیبانی نمی‌شود */ });
