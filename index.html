@@ -31,7 +31,7 @@ body{
 .logo::before{content:""; position:absolute; inset:0; border:3px solid var(--teal); border-radius:50%; box-shadow:0 0 14px #19c3c388, inset 0 0 10px #19c3c344}
 .logo i{position:absolute; inset:0; animation:rot 5s linear infinite}
 .logo i::after{content:""; position:absolute; top:-6px; left:50%; width:13px; height:13px; margin-left:-6px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ffd08a,#ff8a00 60%,#e45f00); box-shadow:0 0 12px #ff8a00}
-.hint{margin-inline-start:auto; align-self:flex-start; font-size:.74rem; padding:.22rem .65rem; border-radius:999px; background:#ffffff1f; border:1px solid #ffffff3a; color:#e4f2ff; animation:hintp 2.6s ease-in-out infinite}
+.hint{white-space:nowrap; flex:none; margin-inline-start:auto; align-self:flex-start; font-size:.74rem; padding:.22rem .65rem; border-radius:999px; background:#ffffff1f; border:1px solid #ffffff3a; color:#e4f2ff; animation:hintp 2.6s ease-in-out infinite}
 @keyframes hintp{50%{background:#ff8a0044; border-color:#ffb25e}}
 .sky{position:absolute; inset:0; z-index:1; pointer-events:none}
 .stars{position:absolute; inset:0; background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 33% 12%,#cfe,transparent),radial-gradient(1px 1px at 48% 35%,#fff,transparent),radial-gradient(1.5px 1.5px at 66% 18%,#fff,transparent),radial-gradient(1px 1px at 81% 30%,#cfe,transparent),radial-gradient(1.5px 1.5px at 92% 14%,#fff,transparent),radial-gradient(1px 1px at 22% 48%,#fff,transparent),radial-gradient(1px 1px at 74% 52%,#fff,transparent); animation:tw 3.2s ease-in-out infinite}
@@ -266,10 +266,26 @@ dd{margin:0; font-weight:700}
 .ai-form{flex:none; display:flex; gap:.5rem; padding:.2rem .8rem .8rem}
 .ai-form input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:12px; padding:.6rem .8rem; font:inherit; background:#fff; color:var(--ink)}
 .ai-form button{flex:none; border:0; border-radius:12px; padding:0 1rem; font:inherit; font-weight:800; color:#fff; background:#ff8a00; cursor:pointer}
-.top>.rk{z-index:4; pointer-events:none}
 .pop .nav{display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.5rem}
 .pop .nav a{display:inline-block; padding:.28rem .65rem; border-radius:999px; border:1.5px solid var(--line); background:#fff; color:var(--navy); font-size:.8rem; font-weight:700; text-decoration:none}
 .pop .nav a.main{background:#175089; border-color:#175089; color:#fff}
+/* ---------- ظاهر: نرم‌تر و زنده‌تر ---------- */
+.card{border-radius:20px; box-shadow:0 8px 26px #0a1f3d12}
+#weather{background:linear-gradient(180deg,var(--sky,#e9f3ff) 0,var(--panel) 190px)}
+#weather[data-sky=clear]{--sky:#fff1c9} #weather[data-sky=night]{--sky:#d9e0f5} #weather[data-sky=cloud]{--sky:#e6ecf3}
+#weather[data-sky=rain]{--sky:#d3e5f6} #weather[data-sky=snow]{--sky:#eaf2fb} #weather[data-sky=storm]{--sky:#dcd8ee} #weather[data-sky=fog]{--sky:#e9edf0}
+#weather .icon{display:inline-block; animation:bob 3.6s ease-in-out infinite}
+.temp{background:linear-gradient(180deg,var(--navy),var(--blue)); -webkit-background-clip:text; background-clip:text; color:transparent}
+#weather .grid div:nth-child(1) dt::before{content:'🌡️ '} #weather .grid div:nth-child(2) dt::before{content:'💧 '}
+#weather .grid div:nth-child(3) dt::before{content:'☔ '} #weather .grid div:nth-child(4) dt::before{content:'🌅 '}
+#info .grid div:nth-child(1) dt::before{content:'🕒 '} #info .grid div:nth-child(2) dt::before{content:'🌍 '}
+#info .grid div:nth-child(3) dt::before{content:'⛰️ '} #info .grid div:nth-child(4) dt::before{content:'👥 '}
+.btn{background:linear-gradient(135deg,var(--blue),#2a7bd1); box-shadow:0 4px 12px #1f6fbf33}
+.btn-alt{background:linear-gradient(135deg,var(--navy),#1b4a86)}
+.chip{transition:background .2s,transform .15s,box-shadow .2s; box-shadow:0 1px 3px #0a1f3d12}
+.chip:active{transform:scale(.96)}
+.forecast li{background:linear-gradient(180deg,var(--ice),#fff); border:1px solid var(--line)}
+main>.card:not([hidden]){animation:rise .5s ease-out}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -296,6 +312,7 @@ dd{margin:0; font-weight:700}
     <span class="stars"></span>
     <i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i>
     
+    <span class="rk"><svg viewBox="0 0 84 24" width="84" height="24"><defs><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#ff7a00" stop-opacity="0"/><stop offset=".75" stop-color="#ffb25e" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M0 12 52 8.5v7z" fill="url(#fl)"/><path d="M52 10 45 3l13 5zM52 14l-7 7 13-5z" fill="#ff7a00"/><path d="M50 12C56 4 70 5 82 12 70 19 56 20 50 12z" fill="#f2f7ff"/><path d="M73 6.6C77 8 80 10 82 12c-2 2-5 4-9 5.4z" fill="#ff7a00"/><circle cx="63" cy="12" r="2.6" fill="#19c3c3" stroke="#0a1f3d" stroke-width=".8"/></svg></span>
     <svg class="city" viewBox="0 0 400 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="route" d="M8 40C70 12 120 56 190 26S330 8 392 24"/><circle class="pnr" cx="392" cy="24" r="3"/><circle class="pnd" cx="392" cy="24" r="3"/><path fill="#17447c" d="M0 70V37h21V70zM22 70V38h21V70zM45 70V49h17V70zM64 70V34h21V70zM87 70V49h26V70zM113 70V45h21V70zM134 70V37h15V70zM151 70V53h24V70zM177 70V40h20V70zM199 70V35h25V70zM226 70V35h16V70zM242 70V52h22V70zM264 70V48h14V70zM278 70V54h23V70zM302 70V40h19V70zM323 70V38h17V70zM340 70V45h24V70zM365 70V33h14V70zM379 70V34h21V70z"/><path fill="#0a2146" d="M0 70V45h16V70zM16 70V52h14V70zM30 70V53h18V70zM48 70V44h11V70zM59 70V59h16V70zM76 70V60h16V70zM92 70V62h20V70zM112 70V61h13V70zM126 70V50h16V70zM143 70V44h11V70zM156 70V54h13V70zM170 70V53h11V70zM182 70V49h10V70zM192 70V55h12V70zM206 70V62h11V70zM217 70V47h17V70zM234 70V45h20V70zM254 70V46h17V70zM271 70V49h12V70zM285 70V59h16V70zM302 70V56h16V70zM318 70V44h14V70zM333 70V56h10V70zM343 70V43h16V70zM361 70V59h19V70zM380 70V56h12V70zM393 70V62h14V70zM300 70V48a9 9 0 0 1 18 0v22zM326 70V36h3v34z"/><circle cx="327.5" cy="34" r="2.2" fill="#0a2146"/><path class="wa" d="M2 60h2v2h-2zM7 48h2v2h-2zM32 56h2v2h-2zM32 62h2v2h-2zM42 62h2v2h-2zM50 59h2v2h-2zM55 65h2v2h-2zM128 53h2v2h-2zM138 65h2v2h-2zM145 53h2v2h-2zM158 57h2v2h-2zM158 63h2v2h-2zM172 56h2v2h-2zM172 62h2v2h-2zM184 52h2v2h-2zM219 50h2v2h-2zM219 56h2v2h-2zM219 62h2v2h-2zM229 50h2v2h-2zM241 48h2v2h-2zM278 64h2v2h-2zM320 65h2v2h-2zM325 53h2v2h-2zM350 46h2v2h-2zM350 64h2v2h-2zM355 46h2v2h-2zM387 65h2v2h-2z"/><path class="wb" d="M2 48h2v2h-2zM2 54h2v2h-2zM7 60h2v2h-2zM12 54h2v2h-2zM42 56h2v2h-2zM128 65h2v2h-2zM133 59h2v2h-2zM138 59h2v2h-2zM145 59h2v2h-2zM150 59h2v2h-2zM163 57h2v2h-2zM177 56h2v2h-2zM184 58h2v2h-2zM236 54h2v2h-2zM256 61h2v2h-2zM273 64h2v2h-2zM314 59h2v2h-2zM335 59h2v2h-2zM345 64h2v2h-2zM350 52h2v2h-2zM382 65h2v2h-2z"/></svg>
   </div>
   <div class="top-in">
@@ -303,7 +320,6 @@ dd{margin:0; font-weight:700}
     <div class="ttl"><h1>شهرنما</h1><p>اطلس سه‌بعدی شهرها با ساختمان‌های داده‌محور</p></div>
     <span class="hint">درباره‌ی من ✨</span>
   </div>
-  <span class="rk"><svg viewBox="0 0 84 24" width="84" height="24"><defs><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#ff7a00" stop-opacity="0"/><stop offset=".75" stop-color="#ffb25e" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M0 12 52 8.5v7z" fill="url(#fl)"/><path d="M52 10 45 3l13 5zM52 14l-7 7 13-5z" fill="#ff7a00"/><path d="M50 12C56 4 70 5 82 12 70 19 56 20 50 12z" fill="#f2f7ff"/><path d="M73 6.6C77 8 80 10 82 12c-2 2-5 4-9 5.4z" fill="#ff7a00"/><circle cx="63" cy="12" r="2.6" fill="#19c3c3" stroke="#0a1f3d" stroke-width=".8"/></svg></span>
 </header>
 
 <main>
@@ -351,7 +367,6 @@ dd{margin:0; font-weight:700}
     <dl class="grid">
       <div><dt>دمای احساس‌شده</dt><dd id="w-feels"></dd></div>
       <div><dt>رطوبت</dt><dd id="w-hum"></dd></div>
-      <div><dt>باد</dt><dd id="w-wind"></dd></div>
       <div><dt>احتمال بارش امروز</dt><dd id="w-rain"></dd></div>
       <div><dt>طلوع / غروب</dt><dd id="w-sun"></dd></div>
     </dl>
@@ -544,7 +559,7 @@ q.addEventListener('input', () => {
 $('#btn-city').addEventListener('click', () => {
   const text = q.value.trim();
   if (text.length < 2) { q.focus(); say('نام شهر را بنویس (حداقل ۲ حرف).'); return; }
-  search(text);
+  search(text, true);
 });
 
 function tidyPlaces(arr) {     // استان و شهرستان هم‌نام حذف می‌شود و نتیجه‌های تکراریِ یک مکان فقط یک‌بار می‌آید
@@ -573,23 +588,52 @@ async function find(text) {
   }
 }
 
-async function search(text) {
+function famSearch(nq) {          // مکان‌های معروفِ سه‌بعدی (محلی و فوری)
+  const tk = nq.split(' ').filter((w) => w.length >= 2), out = [];
+  if (!tk.length) return out;
+  for (const f of FAMOUS) {
+    const nameT = normT(f.name + ' ' + (f.al || '')), allT = nameT + ' ' + normT(f.city);
+    if (tk.some((w) => nameT.includes(w)) && tk.every((w) => allT.includes(w))) {
+      const p = famPos.get(f.id) || { lat: f.cc[0], lon: f.cc[1] }, ci = CI.get(normT(f.city));
+      out.push({ name: f.name, lat: p.lat, lon: p.lon, zoom: famPos.get(f.id) ? 16.3 : 14.5, sub: f.city + '، ' + f.info, city: ci != null ? CO(ci) : { name: f.city, country: 'ایران', lat: f.cc[0], lon: f.cc[1], cc: 'IR' } });
+    }
+  }
+  return out;
+}
+async function placeSearch(text) {  // جاذبه‌ها و مکان‌های نام‌دار از OpenStreetMap (فقط با دکمه‌ی جست‌وجو، نه با هر حرف)
+  const d = await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=1&accept-language=fa&q=' + encodeURIComponent(text), 7000);
+  const OK = ['tourism', 'historic', 'leisure', 'natural', 'amenity', 'building', 'railway', 'man_made', 'waterway', 'aeroway'];
+  return (d || []).filter((r) => OK.includes(r.category)).map((r) => {
+    const a = r.address || {}, bb = (r.boundingbox || []).map(Number), span = bb.length === 4 ? Math.max(bb[1] - bb[0], bb[3] - bb[2]) : 0.002;
+    const cn = a.city || a.town || a.village || a.county || a.state || '', ci = CI.get(normT(cn));
+    return { name: r.name || String(r.display_name).split(/[,،]/)[0], lat: +r.lat, lon: +r.lon, zoom: Math.max(12, Math.min(16.3, Math.round(Math.log2(360 / Math.max(span, 0.0005))) - 1)),
+      sub: [cn, a.state && a.state !== cn ? a.state : ''].filter(Boolean).join('، '),
+      city: ci != null ? CO(ci) : { name: cn || r.name, country: a.country || '', lat: +r.lat, lon: +r.lon, cc: String(a.country_code || '').toUpperCase() } };
+  });
+}
+function goPlace(p) { aiShow([{ name: p.name, lat: p.lat, lon: p.lon, zoom: p.zoom || 16.2, sub: p.sub, k: 's' }], { city: p.city }); }
+
+async function search(text, explicit) {
   const mine = ++seq;
   say('در حال جست‌وجو…');
   try {
-    const rs = await find(text);
+    const famHits = famSearch(normT(text));
+    const [rs, ps] = await Promise.all([find(text).catch((e) => { if (famHits.length) return []; throw e; }), explicit ? placeSearch(text).catch(() => []) : []]);
     if (mine !== seq) return;               // نتیجه جست‌وجوی قدیمی را نادیده بگیر
+    const places = [...famHits];
+    for (const p of ps) if (!places.some((x) => havM(x.lat, x.lon, p.lat, p.lon) < 400 || normT(x.name) === normT(p.name))) places.push(p);
+    const items = (famHits.length ? [...places.map((p) => ({ k: 'p', p })), ...rs.map((p) => ({ k: 'c', p }))] : [...rs.map((p) => ({ k: 'c', p })), ...places.slice(0, 4).map((p) => ({ k: 'p', p }))]).slice(0, 9);
     list.replaceChildren();
-    if (!rs.length) { list.hidden = true; say('شهری با این نام پیدا نشد.'); return; }
+    if (!items.length) { list.hidden = true; say('شهری یا مکانی با این نام پیدا نشد.'); return; }
     say('');
-    for (const p of rs) {
+    for (const { k, p } of items) {
       const li = document.createElement('li');
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = p.name;
+      b.type = 'button'; b.textContent = (k === 'p' ? '📍 ' : '') + p.name;
       const s = document.createElement('small');
-      s.textContent = [p.sub, p.country].filter(Boolean).join('، ');
+      s.textContent = k === 'p' ? p.sub : [p.sub, p.country].filter(Boolean).join('، ');
       b.append(s);
-      b.addEventListener('click', () => { list.hidden = true; q.value = p.name; choose(p); });
+      b.addEventListener('click', () => { list.hidden = true; q.value = p.name; if (k === 'p') goPlace(p); else choose(p); });
       li.append(b); list.append(li);
     }
     list.hidden = false;
@@ -681,7 +725,6 @@ function renderWeather(d) {
   $('#w-desc').textContent = desc;
   $('#w-feels').textContent = fa(Math.round(c.apparent_temperature)) + '°';
   $('#w-hum').textContent = fa(c.relative_humidity_2m) + '٪';
-  $('#w-wind').textContent = fa(Math.round(c.wind_speed_10m)) + ' کیلومتر/ساعت، از ' + dirName(c.wind_direction_10m);
   $('#w-rain').textContent = fa(dy.precipitation_probability_max[0]) + '٪';
   $('#w-sun').textContent = digitsFa(dy.sunrise[0].slice(11, 16)) + ' / ' + digitsFa(dy.sunset[0].slice(11, 16));
 
@@ -701,7 +744,9 @@ function renderWeather(d) {
   $('#w-updated').textContent = 'آخرین به‌روزرسانی داده: ' +
     new Intl.DateTimeFormat('fa-IR', { timeZone: d.timezone, dateStyle: 'medium', timeStyle: 'short' }).format(upd) +
     ' (به وقت ' + p_name() + ') — منبع: Open-Meteo';
-  const wBox = $('#weather'); void wBox.offsetWidth; wBox.classList.add('fresh');
+  const cur = c.time.slice(11, 16), isDay = cur >= dy.sunrise[0].slice(11, 16) && cur < dy.sunset[0].slice(11, 16), k = c.weather_code;
+  const wBox = $('#weather'); wBox.dataset.sky = (k >= 95) ? 'storm' : (k >= 71 && k <= 77) || k === 85 || k === 86 ? 'snow' : (k >= 51 && k <= 67) || (k >= 80 && k <= 82) ? 'rain' : k === 45 || k === 48 ? 'fog' : !isDay ? 'night' : k <= 1 ? 'clear' : 'cloud';
+  void wBox.offsetWidth; wBox.classList.add('fresh');
 }
 const p_name = () => place ? place.name : '';
 
@@ -803,7 +848,7 @@ function buildStyle() {
     filter: ['!=', ['get', 'hide_3d'], true],
     paint: {
       // ساختمان‌ها با نزدیک‌شدن دوربین از زمین «بالا می‌آیند»، نه اینکه یکدفعه ظاهر شوند
-      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['coalesce', ['get', 'render_height'], 5]],
+      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['coalesce', ['get', 'render_height'], 9]],
       'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['coalesce', ['get', 'render_min_height'], 0]],
       'fill-extrusion-color': ['coalesce', ['get', 'colour'], fallbackBuildingColor],
       'fill-extrusion-opacity': 0.98,
@@ -913,12 +958,30 @@ const pbMap = new Map();   // کلید مکان ← آرایه‌ی ویژگی�
 function pbPush() {
   try { const src = map && map.getSource('pb'); if (src) src.setData({ type: 'FeatureCollection', features: [...pbMap.values()].filter(Boolean).flat() }); } catch (e) { /* رد شو */ }
 }
-function hasBuilding(o) {          // آیا در ۲۵ متری (برای مدرسه ۴۰ متری) این مکان ساختمان واقعی هست؟
+function inPoly(pt, g) {          // نقطه داخل چندضلعیِ ساختمان است؟
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+  for (const rings of polys) {
+    const r = rings[0]; let c = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (((r[i][1] > pt[1]) !== (r[j][1] > pt[1])) && (pt[0] < (r[j][0] - r[i][0]) * (pt[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0])) c = !c;
+    if (c) return true;
+  }
+  return false;
+}
+function hasBuilding(o) {          // زیر خودِ مکان ساختمان واقعی هست؟ (ساختمان همسایه حساب نمی‌شود؛ پس در بافت شلوغ شهر هم ساختمان ساخته می‌شود)
   try {
-    const kx = 111320 * Math.cos(o.lat * Math.PI / 180), r = o.c === 'education' ? 40 : 25;
+    const kx = 111320 * Math.cos(o.lat * Math.PI / 180), r = 24;
     const ps = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => map.project([o.lon + x / kx, o.lat + y / 111320]));
     const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
-    return map.queryRenderedFeatures([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { layers: ['b2d'] }).length > 0;
+    const fs = map.queryRenderedFeatures([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { layers: ['b2d'] });
+    if (!fs.length) return false;
+    const gs = fs.map((f) => f.geometry).filter(Boolean);
+    if (gs.some((g) => inPoly([o.lon, o.lat], g))) return true;
+    let centre = 0, all = 0, tot = 0;
+    for (const x of [-10, -5, 0, 5, 10]) for (const y of [-6, 0, 6]) {
+      tot++; const p = [o.lon + x / kx, o.lat + y / 111320];
+      if (gs.some((g) => inPoly(p, g))) { all++; if (y === 0 && Math.abs(x) <= 5) centre++; }
+    }
+    return centre >= 2 || all / tot >= 0.5;
   } catch (e) { return true; }     // اگر نتوانستیم بررسی کنیم، چیزی نساز
 }
 function roadAngle(o) {            // جهت نزدیک‌ترین خیابان؛ ساختمان هم‌راستای آن ساخته می‌شود
@@ -956,14 +1019,25 @@ function updatePB() {
   let ch = false, cnt = 0, more = false;
   for (const [k, o] of poiStore) {
     if (o.lon < w || o.lon > e || o.lat < s || o.lat > n || !PB[o.c] || pbMap.has(k)) continue;
-    if (++cnt > 80) { more = true; break; }
+    if (++cnt > 40) { more = true; break; }
     if (hasBuilding(o)) { pbMap.set(k, null); continue; }
     pbMap.set(k, makeBuilding(o, roadAngle(o))); ch = true;
   }
   if (ch) { pbPush(); updateFlags(); }
-  if (more) setTimeout(updatePB, 150);
+  if (more) setTimeout(updatePB, 80);
 }
-function onStyle() { styleLayers(); addPoiLayers(); addExtraLayers(); ensureCity(); }
+function addParkTrees() {          // درخت‌های ریز روی پارک‌ها و فضای سبز (فقط از زوم ۱۵)
+  try {
+    if (!map.hasImage('trees')) {
+      const c = document.createElement('canvas'); c.width = c.height = 56; const x = c.getContext('2d');
+      const tr = [[10, 12, 6], [30, 8, 5], [46, 18, 6], [20, 28, 7], [40, 38, 6], [8, 44, 5], [28, 49, 6], [50, 50, 4]];
+      tr.forEach(([cx, cy, r], i) => { x.fillStyle = '#3f8f3a30'; x.beginPath(); x.arc(cx + 1.5, cy + 2, r, 0, 6.3); x.fill(); x.fillStyle = i % 2 ? '#5fae52' : '#4a9a44'; x.beginPath(); x.arc(cx, cy, r, 0, 6.3); x.fill(); x.fillStyle = '#ffffff22'; x.beginPath(); x.arc(cx - r / 3, cy - r / 3, r / 2.4, 0, 6.3); x.fill(); });
+      map.addImage('trees', x.getImageData(0, 0, 56, 56), { pixelRatio: 2 });
+    }
+    if (!map.getLayer('park-trees')) map.addLayer({ id: 'park-trees', type: 'fill', source: 'om', 'source-layer': 'park', minzoom: 15, paint: { 'fill-pattern': 'trees', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0, 16, 0.9] } }, 'water');
+  } catch (e) { /* رد شو */ }
+}
+function onStyle() { styleLayers(); addPoiLayers(); addExtraLayers(); addParkTrees(); ensureCity(); }
 function ensureCity() {
   // برای واقع‌گرایی، در همه‌ی دستگاه‌ها هندسه‌ی واقعی ساختمان‌های OSM را نگه می‌داریم.
   // مدل‌های تزئینیِ تولیدشده با Three.js ممکن است شکل واقعی بنا را تغییر دهند؛ بنابراین روی نقشه‌ی اصلی اعمال نمی‌شوند.
@@ -1190,7 +1264,11 @@ function poiQueries(p) {          // چند درخواست کوچک و جدا (�
   const R = POI_R(p), dy = R / 111320, dx = R / (111320 * Math.cos(p.lat * Math.PI / 180));
   const A = '(' + [p.lat - dy, p.lon - dx, p.lat + dy, p.lon + dx].map((v) => v.toFixed(5)).join(',') + ')';
   const Q = (body, n, t) => '[out:json][timeout:' + t + '];(' + body + ');out tags center ' + n + ';';
+  const R2 = Math.min(R, 2200), dy2 = R2 / 111320, dx2 = R2 / (111320 * Math.cos(p.lat * Math.PI / 180));
+  const A2 = '(' + [p.lat - dy2, p.lon - dx2, p.lat + dy2, p.lon + dx2].map((v) => v.toFixed(5)).join(',') + ')';
   return [
+    // اول فقط اطراف مرکز شهر (کوچک و سریع)، تا بلافاصله مکان‌های مهم پیدا شوند؛ بقیه‌ی شهر بعدش می‌آید
+    ['near', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"]["name"]' + A2 + ';nwr["amenity"="hospital"]["name"]' + A2 + ';nwr["leisure"="park"]["name"]' + A2 + ';nwr["tourism"~"^(museum|gallery|attraction|zoo|viewpoint|aquarium)$"]["name"]' + A2 + ';nwr["historic"~"^(monument|castle|ruins|memorial|archaeological_site|fort|tomb)$"]["name"]' + A2 + ';nwr["amenity"~"^(school|university|college|library)$"]' + A2 + ';nwr["railway"="station"]["name"]' + A2 + ';', 3000, 30), 35000],
     ['mosque', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"]["name"]' + A + ';', 8000, 40), 45000],
     ['hospital', Q('nwr["amenity"="hospital"]["name"]' + A + ';nwr["railway"="station"]["name"]' + A + ';nwr["station"="subway"]["name"]' + A + ';', 4000, 40), 45000],
     ['park', Q('nwr["leisure"="park"]["name"]' + A + ';', 6000, 40), 45000],
@@ -1202,7 +1280,15 @@ function poiQueries(p) {          // چند درخواست کوچک و جدا (�
     ['land', Q('nwr["building"]["name"]' + A + ';nwr["building"]["name:fa"]' + A + ';nwr["man_made"]["name"]' + A + ';nwr["man_made"]["name:fa"]' + A + ';nwr["aeroway"="terminal"]["name"]' + A + ';', 16000, 60), 70000]
   ];
 }
-function overpass(q, ms) {        // چند سرور به‌صورت پله‌ای؛ هرکدام زودتر جواب داد
+const ovQ = [], ovFly = new Map(); let ovRun = 0;
+function overpass(q, ms) {          // حداکثر ۲ درخواست هم‌زمان در کل برنامه؛ درخواست یکسان فقط یک‌بار فرستاده می‌شود
+  if (ovFly.has(q)) return ovFly.get(q);
+  const p = new Promise((res, rej) => { ovQ.push({ q, ms, res, rej }); ovPump(); });
+  ovFly.set(q, p); const clr = () => ovFly.delete(q); p.then(clr, clr);
+  return p;
+}
+function ovPump() { while (ovRun < 2 && ovQ.length) { const j = ovQ.shift(); ovRun++; ovRaw(j.q, j.ms).then(j.res, j.rej).finally(() => { ovRun--; ovPump(); }); } }
+function ovRaw(q, ms) {        // چند سرور به‌صورت پله‌ای؛ هرکدام زودتر جواب داد
   const urls = OVERPASS.map((u) => u + encodeURIComponent(q));
   return new Promise((res, rej) => {
     let n = 0, fails = 0, done = false, ht;
@@ -1233,7 +1319,7 @@ function elToPOI(el) {
     else if (t.tourism) c = 'tourism';
     else if (t.building || t.man_made || t.aeroway === 'terminal') { c = 'landmark'; sub = t.building || t.man_made || 'پایانه'; }
   }
-  return c ? { c, lat, lon, name, s: sub, un, t: { 'addr:street': t['addr:street'], 'addr:housenumber': t['addr:housenumber'], opening_hours: t.opening_hours, phone: t.phone, height: t.height, levels: t['building:levels'], building: t.building, website: t.website, wikipedia: t.wikipedia } } : null;
+  return c ? { c, lat, lon, name, s: sub, un, t: { 'addr:street': t['addr:street'], 'addr:housenumber': t['addr:housenumber'], opening_hours: t.opening_hours, phone: t.phone, height: t.height, levels: t['building:levels'], building: t.building, website: t.website, wikipedia: t.wikipedia || t.wikidata } } : null;
 }
 const pack = (o) => [CK.indexOf(o.c), +o.lat.toFixed(5), +o.lon.toFixed(5), o.name, o.s ? EDU_K.findIndex((k) => EDU_S[k] === o.s) : -1, o.un ? 1 : 0];
 const unpack = (a) => ({ c: CK[a[0]], lat: a[1], lon: a[2], name: a[3], s: a[4] >= 0 ? EDU_S[EDU_K[a[4]]] : '', un: !!a[5], t: {} });
@@ -1703,7 +1789,15 @@ function parseQ(t, fc) {
   const r = ' ' + fc.rest + ' ', hasC = fc.idx.length > 0;
   const day = /پس فردا/.test(r) ? 2 : /فردا/.test(r) ? 1 : /هفته|چند روز|روزهای اینده|روز های اینده|پیش بینی/.test(r) ? 'week' : 0;
   let cat = null; for (const [k, re] of CAT_WORDS) if (re.test(r)) { cat = k; break; }
-  const o = { intent: 'unknown', cat, day, cities: fc.idx, faq: -1, sub: '', on: true, metric: '' };
+  const o = { intent: 'unknown', cat, day, cities: fc.idx, faq: -1, sub: '', on: true, metric: '', n: 0, me: false, days: 0, wear: false };
+  const NUMW = { یک: 1, دو: 2, سه: 3, چهار: 4, پنج: 5, شش: 6, هفت: 7, هشت: 8, نه: 9, ده: 10, دوازده: 12, پانزده: 15, بیست: 20, سی: 30 };
+  const nm = /(\d+) ?(?:تا|مورد|عدد|جا|مکان)/.exec(r) || new RegExp(' (' + Object.keys(NUMW).join('|') + ') (?:تا|مورد|عدد) ').exec(r);
+  const nm2 = nm || (cat && /(?:^| )(\d+) /.exec(r));
+  if (nm2) o.n = +nm2[1] || NUMW[nm2[1]] || 0;
+  const dm = /(\d+|یک|دو|سه|چهار|پنج|شش|هفت) ?روزه?/.exec(r);
+  if (dm) o.days = +dm[1] || NUMW[dm[1]] || 0;
+  o.me = / من |نزدیک من|اطراف من|دور و بر من|اینجا|همین نزدیکی/.test(r);
+  o.wear = /بپوشم|لباس|چی بردارم/.test(r);
   const GREET = / (سلام|درود|hi|hello|وقت بخیر|صبح بخیر|شب بخیر|عصر بخیر) /;
   const faq = FAQ.findIndex(([re]) => re.test(r));
   if (/ (مرسی|ممنون|تشکر|سپاس|دمت گرم|دستت درد نکنه|دست مریزاد) /.test(r)) o.intent = 'thanks';
@@ -1711,8 +1805,11 @@ function parseQ(t, fc) {
   else if (/(روشن|فعال|خاموش|غیرفعال|بذار|بزار|نشون بده|نمایش بده|برو|تغییر بده|بیار) /.test(r) && /حالت سبک|سه ?بعدی|نمای کلی/.test(r)) { o.intent = 'act'; o.sub = /حالت سبک/.test(r) ? 'lite' : /نمای کلی/.test(r) ? 'over' : '3d'; o.on = !/خاموش|غیرفعال/.test(r); }
   else if (faq >= 0) { o.intent = 'faq'; o.faq = faq; }
   else if (/ (چه زمان|چه موقع|چه وقت|بهترین زمان|بهترین فصل|بهترین ماه|چه فصل|کدام فصل|چه ماه)(ی|ها)? | کی | کیه /.test(r) && /سفر|رفت|برم|بروم|بریم|گردش|مناسب/.test(r)) o.intent = 'besttime';
+  else if (/برنامه|پلن|سفرنامه|برنامه ?ریزی|بچین/.test(r) && /سفر|گردش|روزه|بگرد|بچین/.test(r) || (o.days > 0 && /سفر|گردش/.test(r))) o.intent = 'plan';
+  else if (!cat && (fc.idx.length >= 2 || (fc.idx.length === 1 && /فاصله|چقدر راه|چند کیلومتر|چند ساعت|چقدر تا|چند دقیقه/.test(r))) && /فاصله|چقدر راه|چند کیلومتر|چند ساعت|چقدر تا|راهه|نزدیک ?تر|دور ?تر/.test(r)) o.intent = 'dist';
   else if (cat && /نزدیک|اطراف|پیدا کن|کجاست| من /.test(r) && !/دیدنی|گردش/.test(r) && !/ (چند|تعداد) /.test(r)) o.intent = 'nearest';
   else if (cat && / (چند|تعداد) /.test(r)) o.intent = 'count';
+  else if ((o.n > 0 || /شاخص|معروف|مهم|برجسته|لیست|فهرست|مشهور/.test(r)) && (cat || /ساختمان|بنا|مکان|جاهای|جاذبه|دیدنی|سازه|اثر/.test(r)) && !/ (چند|تعداد) /.test(r)) o.intent = 'list';
   else if (/(گرم|سرد) ?ترین|گرم ?تر|سرد ?تر|بارانی ?ترین|بارون ?ترین|بیشترین (بارش|باران)|کجا (بارون|باران) (میاد|می اید|می ایید|داره)/.test(r)) { o.intent = 'rank'; o.metric = /سرد/.test(r) ? 'cold' : /گرم/.test(r) ? 'hot' : 'rain'; }
   else if (/پاک ?تر|تمیز ?تر|الوده ?تر|کم ?الودگی|بهترین هوا|بدترین هوا/.test(r) || (/کدام (شهر|استان)|کجا/.test(r) && /هوا|الودگی/.test(r))) o.intent = 'aircmp';
   else if (/کیفیت هوا|الودگی|aqi|الوده|هوای پاک|هوای سالم/.test(r) && !/دما|بارش|باران|بارون|برف|فردا|رطوبت| باد /.test(r)) o.intent = 'air';
@@ -1776,13 +1873,21 @@ function qoqnusParts() {
     [-8, 0, 30, 20, 66, 72, '#c3ced8'], ['c', -8, 0, 7, 72, 80, '#e8c968', 12], ['c', 26, 0, 9, 17, 24, '#c9a46a', 14]];
 }
 // re: نام ثبت‌شده در OSM؛ fixed: مختصات مطمئن؛ cc: مرکز شهر؛ ang: جهت (درجه، ۰ = شرق، ۹۰ = شمال)
+function haramParts() {
+  const P = [[0, 0, 38, 38, 0, 20, '#eadfc0'], [0, -21, 18, 5, 0, 24, '#d9b44a'], [0, 21, 18, 5, 0, 24, '#d9b44a'],
+    [0, -62, 120, 5, 0, 9, '#e0d3b0'], [0, 62, 120, 5, 0, 9, '#e0d3b0'], [-60, 0, 5, 119, 0, 9, '#e0d3b0'], [60, 0, 5, 119, 0, 9, '#e0d3b0']];
+  [[13, 20, 24, '#d4a62a'], [11.5, 24, 28, '#dcae30'], [9, 28, 31.5, '#e3b838'], [6, 31.5, 35, '#e3b838'], [2.6, 35, 40, '#f0d060']].forEach(([r, b, t, c]) => P.push(['c', 0, 0, r, b, t, c, 20]));
+  [[-24, -24], [24, -24], [-24, 24], [24, 24]].forEach(([x, y]) => P.push(['c', x, y, 2.2, 0, 42, '#d9b44a', 10], ['c', x, y, 2.9, 42, 45, '#c9971f', 10]));
+  return P;
+}
 const FAMOUS = [
-  { id: 'milad', city: 'تهران', name: 'برج میلاد', lat: 35.7448, lon: 51.3753, cc: [35.6892, 51.389], re: /^برج میلاد$|milad tower/i, parts: miladParts, ang: 0, q: 'برج میلاد تهران', info: 'برج ارتباطی ۴۳۵ متری تهران' },
-  { id: 'azadi', city: 'تهران', name: 'برج آزادی', lat: 35.6997, lon: 51.338, cc: [35.6892, 51.389], re: /^برج آزادی$|azadi tower/i, parts: azadiParts, ang: 0, q: 'برج آزادی تهران', info: 'نماد تهران؛ ساخته‌ی سال ۱۳۴۹' },
-  { id: 'sio', city: 'اصفهان', name: 'سی‌وسه‌پل', lat: 32.6447, lon: 51.6691, cc: [32.6546, 51.668], re: /سی ?و ?سه ?پل|پل الله ?وردی ?خان|si-?o-?se-?pol/i, parts: sioParts, ang: 90, q: 'سی و سه پل اصفهان', info: 'پل ۲۹۸ متری با ۳۳ دهانه روی زاینده‌رود' },
-  { id: 'imam', city: 'اصفهان', name: 'مسجد امام اصفهان', lat: 32.6574, lon: 51.6776, cc: [32.6546, 51.668], re: null, parts: imamParts, ang: 0, info: 'شاهکار معماری صفوی در میدان نقش جهان' },
-  { id: 'arg', city: 'سمنان', name: 'دروازه ارگ سمنان', cc: [35.5769, 53.3971], re: /دروازه ارگ|ارگ سمنان/, parts: argParts, ang: 0, q: 'دروازه ارگ سمنان', info: 'دروازه‌ی قاجاری؛ تنها بازمانده‌ی ارگ قدیم سمنان' },
-  { id: 'qoqnus', city: 'سمنان', name: 'مجتمع ققنوس سمنان', cc: [35.5769, 53.3971], re: /ققنوس/, parts: qoqnusParts, ang: 0, q: 'ققنوس سمنان', info: 'بزرگ‌ترین مجتمع تجاری-گردشگری استان' }
+  { id: 'milad', al: 'milad tower میلاد', city: 'تهران', name: 'برج میلاد', lat: 35.7448, lon: 51.3753, cc: [35.6892, 51.389], re: /^برج میلاد$|milad tower/i, parts: miladParts, ang: 0, q: 'برج میلاد تهران', info: 'برج ارتباطی ۴۳۵ متری تهران' },
+  { id: 'azadi', al: 'میدان آزادی آزادی تاور شهیاد', city: 'تهران', name: 'برج آزادی', lat: 35.6997, lon: 51.338, cc: [35.6892, 51.389], re: /^برج آزادی$|azadi tower/i, parts: azadiParts, ang: 0, q: 'برج آزادی تهران', info: 'نماد تهران؛ ساخته‌ی سال ۱۳۴۹' },
+  { id: 'sio', al: 'سی و سه پل سی‌وسه‌پل پل الله وردی خان زاینده رود', city: 'اصفهان', name: 'سی‌وسه‌پل', lat: 32.6447, lon: 51.6691, cc: [32.6546, 51.668], re: /سی ?و ?سه ?پل|پل الله ?وردی ?خان|si-?o-?se-?pol/i, parts: sioParts, ang: 90, q: 'سی و سه پل اصفهان', info: 'پل ۲۹۸ متری با ۳۳ دهانه روی زاینده‌رود' },
+  { id: 'imam', al: 'مسجد شاه مسجد جامع عباسی میدان نقش جهان مسجد امام', city: 'اصفهان', name: 'مسجد امام اصفهان', lat: 32.6574, lon: 51.6776, cc: [32.6546, 51.668], re: null, parts: imamParts, ang: 0, info: 'شاهکار معماری صفوی در میدان نقش جهان' },
+  { id: 'haram', al: 'حرم مطهر رضوی حرم امام رضا آستان قدس حرم', city: 'مشهد', name: 'حرم امام رضا', lat: 36.2881, lon: 59.6158, cc: [36.2972, 59.6067], re: /حرم (مطهر )?(امام رضا|رضوی)|آستان قدس|^حرم مطهر$/, parts: haramParts, ang: 0, q: 'حرم امام رضا مشهد', info: 'بزرگ‌ترین مجموعه‌ی زیارتی ایران' },
+  { id: 'arg', al: 'ارگ سمنان دروازه ارگ', city: 'سمنان', name: 'دروازه ارگ سمنان', cc: [35.5769, 53.3971], re: /دروازه ارگ|ارگ سمنان/, parts: argParts, ang: 0, q: 'دروازه ارگ سمنان', info: 'دروازه‌ی قاجاری؛ تنها بازمانده‌ی ارگ قدیم سمنان' },
+  { id: 'qoqnus', al: 'ققنوس برج ققنوس', city: 'سمنان', name: 'مجتمع ققنوس سمنان', cc: [35.5769, 53.3971], re: /ققنوس/, parts: qoqnusParts, ang: 0, q: 'ققنوس سمنان', info: 'بزرگ‌ترین مجتمع تجاری-گردشگری استان' }
 ];
 const famPos = new Map(), famNetTried = new Set(); let famBusy = false;
 for (const f of FAMOUS) { if (f.lat) famPos.set(f.id, { lat: f.lat, lon: f.lon }); const c = LS.get('fam:' + f.id); if (c && c.lat) famPos.set(f.id, { lat: c.lat, lon: c.lon }); }
@@ -1842,7 +1947,7 @@ function addExtraLayers() {
 /*AI-ENGINE*/
 let aiPts = [], aiPop = null;
 function aiPaint() {
-  try { const s = map && map.getSource('ai'); if (s) s.setData({ type: 'FeatureCollection', features: aiPts.map((p, i) => ({ type: 'Feature', properties: { k: p.k || 'p', n: p.k === 'me' ? '' : fa(p.n || i + 1), name: p.name }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })) }); } catch (e) { /* رد شو */ }
+  try { const s = map && map.getSource('ai'); if (s) s.setData({ type: 'FeatureCollection', features: aiPts.map((p, i) => ({ type: 'Feature', properties: { k: p.k || 'p', n: p.k === 'me' || p.k === 's' ? '' : fa(p.n || i + 1), name: p.name }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })) }); } catch (e) { /* رد شو */ }
 }
 function aiClear() { aiPts = []; aiPaint(); if (aiPop) { aiPop.remove(); aiPop = null; } }
 async function aiShow(points, opts = {}) {      // نمایش مکان‌ها روی نقشه (در صورت لزوم شهر هم عوض می‌شود)
@@ -1901,11 +2006,12 @@ async function aWeather(q, c) {
   } else {
     const [t, e] = wx(cu.weather_code);
     L.push(e + ' الان در ' + c.name + ' ' + r0(cu.temperature_2m) + '° است و آسمان ' + t + ' است (احساس‌شده ' + r0(cu.apparent_temperature) + '°).');
-    L.push('امروز بین ' + r0(dl.temperature_2m_min[0]) + '° تا ' + r0(dl.temperature_2m_max[0]) + '° می‌شود؛ باد ' + r0(cu.wind_speed_10m) + ' کیلومتر بر ساعت از ' + dirName(cu.wind_direction_10m) + '، رطوبت ' + fa(cu.relative_humidity_2m) + '٪ و احتمال بارش ' + fa(dl.precipitation_probability_max[0]) + '٪.');
+    L.push('امروز بین ' + r0(dl.temperature_2m_min[0]) + '° تا ' + r0(dl.temperature_2m_max[0]) + '° می‌شود؛ رطوبت ' + fa(cu.relative_humidity_2m) + '٪ و احتمال بارش ' + fa(dl.precipitation_probability_max[0]) + '٪.');
     L.push('فردا: ' + wx(dl.weather_code[1])[0] + '، ' + r0(dl.temperature_2m_min[1]) + '° تا ' + r0(dl.temperature_2m_max[1]) + '°.');
   }
   if (aqi != null && !q.day) L.push('کیفیت هوا: ' + fa(Math.round(aqi)) + ' (' + aqiLevel(aqi)[0] + ').');
   const mx = dl.temperature_2m_max[q.day === 1 || q.day === 2 ? q.day : 0], mn = dl.temperature_2m_min[q.day === 1 || q.day === 2 ? q.day : 0], pp = dl.precipitation_probability_max[q.day === 1 || q.day === 2 ? q.day : 0];
+  if (q.wear && q.day !== 'week') L.push(wearTip(q.day === 1 || q.day === 2 ? (mx + mn) / 2 : cu.apparent_temperature, pp));
   if (q.day !== 'week') L.push(pp >= 50 ? '☔ چتر یا بارانی همراهت باشد.' : mx >= 36 ? '🥵 هوا گرم است؛ ظهر کمتر بیرون بمان و آب بنوش.' : mn <= 0 ? '🧣 شب‌ها یخبندان است؛ لباس گرم بپوش.' : aqi > 150 ? '😷 هوا ناسالم است؛ فعالیت سنگین در فضای باز را کم کن.' : '👍 برای بیرون رفتن شرایط خوبی است.');
   return { text: L.join('\n'), points: [{ name: c.name, lat: c.lat, lon: c.lon, sub: r0(cu.temperature_2m) + '°' }], city: c, show: false, chips: ['برای گردش کجا برم؟', 'کیفیت هوای ' + c.name, 'بهترین زمان سفر به ' + c.name] };
 }
@@ -1932,23 +2038,120 @@ async function aAirCmp(q, c) {
   }
   return { text, points: pts.map((x) => ({ name: x.name, lat: x.lat, lon: x.lon, sub: 'AQI ' + fa(Math.round(x.aqi)) })), city: pts[0], show: true, chips: ['امروز در ' + pts[0].name + ' هوا چطوره؟', 'برای گردش کجا برم؟'] };
 }
-const ATTR_Q = (c, R) => { const A = '(around:' + R + ',' + c.lat + ',' + c.lon + ')'; return '[out:json][timeout:25];(nwr["tourism"~"^(attraction|museum|gallery|zoo|viewpoint|aquarium)$"]["name"]' + A + ';nwr["historic"~"^(monument|castle|ruins|memorial|archaeological_site|fort|tomb)$"]["name"]' + A + ';nwr["leisure"="park"]["name"]' + A + ';);out tags center 120;'; };
+const GEN_CATS = ['historic', 'museum', 'tourism', 'landmark', 'park'];
+const CAT_BASE = { historic: 30, museum: 28, tourism: 25, landmark: 12, mosque: 14, station: 10, park: 8, hospital: 6, education: 4 };
+async function cityCands(c, cats, generic) {      // مکان‌های یک شهر: اگر شهر باز است از فهرست خود برنامه، وگرنه از OpenStreetMap
+  const out = [], seen = new Set();
+  const add = (o, w) => { if (!o.name || o.un) return; const k = normT(o.name) + '|' + Math.round(o.lat * 150) + '|' + Math.round(o.lon * 150); if (seen.has(k)) return; seen.add(k); out.push({ ...o, w: w - havM(o.lat, o.lon, c.lat, c.lon) / 1500 }); };
+  const take = (o) => { const wiki = !!(o.t && o.t.wikipedia); if (cats.includes(o.c) || (generic && o.c === 'mosque' && wiki)) add(o, (CAT_BASE[o.c] || 5) + (wiki ? 60 : 0)); };
+  if (cats.includes('landmark')) for (const f of FAMOUS) if (f.city === c.name) { const p = famPos.get(f.id); if (p) add({ name: f.name, lat: p.lat, lon: p.lon, c: 'landmark', s: f.info }, 1000); }
+  const here = place && havM(place.lat, place.lon, c.lat, c.lon) < 12000;
+  if (here) { for (const o of poiStore.values()) take(o); return { list: out, partial: poiState !== 'ok' }; }
+  const R = c.pop > 3e6 ? 15000 : 9000, dy = R / 111320, dx = R / (111320 * Math.cos(c.lat * Math.PI / 180));
+  const A = '(' + [c.lat - dy, c.lon - dx, c.lat + dy, c.lon + dx].map((v) => v.toFixed(5)).join(',') + ');';
+  const parts = [];
+  for (const k of cats) { if (k === 'landmark') parts.push('nwr["building"]["name"]["wikidata"]' + A, 'nwr["man_made"~"^(tower|bridge|lighthouse|obelisk)$"]["name"]' + A); else if (NEAR_Q[k]) NEAR_Q[k].forEach((x) => parts.push(x + A)); }
+  if (generic) parts.push('nwr["amenity"="place_of_worship"]["name"]["wikidata"]' + A);
+  try { const d = await overpass('[out:json][timeout:40];(' + parts.join('') + ');out tags center 400;', 45000); for (const el of d.elements) { const o = elToPOI(el); if (o) take(o); } } catch (e) { return { list: out, partial: true }; }
+  return { list: out, partial: false };
+}
+const catLbl = (o) => (CATS[o.c] ? CATS[o.c][0] + ' ' + CATS[o.c][1] : '') + (o.s && o.c !== 'landmark' ? ' · ' + o.s : o.c === 'landmark' && o.s && !/^(yes|true|)$/i.test(o.s) && /[آ-ی]/.test(o.s) ? ' · ' + o.s : '');
+async function aList(q, c, head) {
+  const n = Math.max(1, Math.min(25, q.n || (q.cat ? 8 : 10))), generic = !q.cat;
+  const cats = q.cat ? (q.cat === 'tourism' ? ['historic', 'museum', 'tourism', 'landmark'] : q.cat === 'historic' ? ['historic', 'landmark'] : [q.cat]) : GEN_CATS;
+  const { list, partial } = await cityCands(c, cats, generic);
+  list.sort((a, b) => b.w - a.w);
+  const pick = list.slice(0, n);
+  const label = q.cat ? CATS[q.cat][1] : 'مکان شاخص';
+  if (!pick.length) return { text: (head ? head + '\n' : '') + 'هنوز ' + label + 'ی برای ' + c.name + ' پیدا نکردم' + (partial ? ' (مکان‌های شهر هنوز کامل دریافت نشده؛ چند ثانیه بعد دوباره بپرس).' : '.'), city: c };
+  const text = (head ? head + '\n' : '') + '🏛️ ' + (pick.length < n ? 'فقط ' + fa(pick.length) + ' مورد' : fa(pick.length) + ' مورد') + ' از ' + (q.cat ? label + '‌های ' : 'مکان‌های شاخصِ ') + c.name + (pick.length < n ? ' در داده‌های نقشه پیدا شد' : '') + ':' + (partial ? '\n(داده‌ی شهر هنوز کامل نیست؛ ممکن است موارد بیشتری هم باشد.)' : '');
+  return { text, points: pick.map((o) => ({ name: o.name, lat: o.lat, lon: o.lon, sub: catLbl(o) + ' · ' + fmtD(havM(o.lat, o.lon, c.lat, c.lon)) + ' تا مرکز' })), city: c, show: true, chips: ['هوای ' + c.name + ' چطوره؟', 'برنامه‌ی سفر ۲ روزه‌ی ' + c.name + ' بچین'] };
+}
 async function aAttr(q, c) {
   const wxp = jsonC(wxURL7(c), 'aiwx:' + ck(c)).catch(() => null);
-  const R = c.pop > 3e6 ? 15000 : 9000, cand = [], seen = new Set(), add = (o, w) => { const k = o.name + '|' + Math.round(o.lat * 200); if (!o.name || seen.has(k)) return; seen.add(k); cand.push({ ...o, w }); };
-  for (const f of FAMOUS) if (f.city === c.name) { const p = famPos.get(f.id); if (p) add({ name: f.name, lat: p.lat, lon: p.lon, c: 'landmark', s: f.info }, 100); }
-  const here = place && havM(place.lat, place.lon, c.lat, c.lon) < 12000 && poiState !== 'loading';
-  if (here) { for (const o of poiStore.values()) if (['historic', 'museum', 'tourism', 'park'].includes(o.c) && !o.un) add(o, 0); }
-  else { try { const d = await overpass(ATTR_Q(c, R), 30000); for (const el of d.elements) { const o = elToPOI(el); if (o && ['historic', 'museum', 'tourism', 'park'].includes(o.c)) add(o, el.tags && (el.tags.wikipedia || el.tags.wikidata) ? 40 : 0); } } catch (e) { /* فقط معروف‌ها */ } }
-  for (const o of cand) { if (o.w < 100) o.w += (o.c === 'historic' ? 30 : o.c === 'museum' ? 28 : o.c === 'tourism' ? 25 : 8) + (o.t && o.t.wikipedia ? 40 : 0) - havM(o.lat, o.lon, c.lat, c.lon) / 1500; }
-  cand.sort((a, b) => b.w - a.w);
-  const pick = [], parks = cand.filter((o) => o.c === 'park'), rest = cand.filter((o) => o.c !== 'park');
-  pick.push(...rest.slice(0, 5), ...parks.slice(0, 1)); pick.sort((a, b) => b.w - a.w); pick.length = Math.min(pick.length, 6);
+  const lst = await aList({ n: 6 }, c, '');
   const wxr = await wxp, d = wxr && wxr.d, mx = d ? d.daily.temperature_2m_max[0] : null, pp = d ? d.daily.precipitation_probability_max[0] : 0;
   let head = '🧭 پیشنهاد گردش در ' + c.name + ':';
   if (d) head += '\n' + (pp >= 50 || mx >= 37 || mx <= 3 ? 'امروز هوا برای بیرون چندان مناسب نیست (' + fa(Math.round(mx)) + '°، بارش ' + fa(pp) + '٪)؛ موزه‌ها و بناهای سرپوشیده را ترجیح بده.' : 'هوای امروز (' + fa(Math.round(mx)) + '°، بارش ' + fa(pp) + '٪) برای گشت‌وگذار خوب است.');
-  if (!pick.length) return { text: head + '\nهنوز مکان مشخصی برای پیشنهاد پیدا نکردم؛ چند ثانیه بعد که مکان‌های شهر دریافت شد دوباره بپرس.', city: c };
-  return { text: head, points: pick.map((o) => ({ name: o.name, lat: o.lat, lon: o.lon, sub: (CATS[o.c] ? CATS[o.c][0] + ' ' + CATS[o.c][1] : '') + (o.s ? ' · ' + o.s : '') })), city: c, show: true, chips: ['امروز در ' + c.name + ' هوا چطوره؟', 'بهترین زمان سفر به ' + c.name] };
+  return { ...lst, text: head + (lst.points ? '\n' + lst.text.replace(/^🏛️[^\n]*:\s*/, '').trim() : '\n' + lst.text), chips: ['امروز در ' + c.name + ' هوا چطوره؟', 'بهترین زمان سفر به ' + c.name, '۱۰ تا مکان شاخص ' + c.name] };
+}
+async function aPlan(q, c) {
+  const days = Math.max(1, Math.min(5, q.days || 2)), per = 4;
+  const { list, partial } = await cityCands(c, GEN_CATS, true);
+  list.sort((a, b) => b.w - a.w);
+  let pool = list.slice(0, Math.min(list.length, days * per + 4));
+  if (!pool.length) return { text: 'برای ' + c.name + ' هنوز مکان کافی برای برنامه‌ریزی پیدا نکردم' + (partial ? '؛ چند ثانیه بعد دوباره بپرس.' : '.'), city: c };
+  const plan = [];
+  for (let d = 0; d < days && pool.length; d++) {
+    const day = [pool.shift()];
+    while (day.length < per && pool.length) { const last = day[day.length - 1]; let bi = 0, bd = 1e12; pool.forEach((o, i) => { const dd = havM(o.lat, o.lon, last.lat, last.lon); if (dd < bd) { bd = dd; bi = i; } }); day.push(pool.splice(bi, 1)[0]); }
+    plan.push(day);
+  }
+  let n = 0; const pts = [], L = ['🗓️ برنامه‌ی پیشنهادیِ ' + fa(days) + ' روزه برای ' + c.name + ' (هر روز مکان‌های نزدیک به هم، تا رفت‌وآمد کم شود):'];
+  plan.forEach((day, i) => { L.push('', 'روز ' + fa(i + 1) + ':'); day.forEach((o) => { n++; L.push(fa(n) + '. ' + o.name + ' (' + (CATS[o.c] ? CATS[o.c][1] : 'مکان') + ')'); pts.push({ name: o.name, lat: o.lat, lon: o.lon, sub: 'روز ' + fa(i + 1) + ' · ' + catLbl(o) }); }); });
+  if (partial) L.push('', '(داده‌ی شهر هنوز کامل نیست؛ بعداً دوباره بپرس تا کامل‌تر شود.)');
+  return { text: L.join('\n'), points: pts, city: c, show: true, chips: ['بهترین زمان سفر به ' + c.name, 'هوای ' + c.name + ' چطوره؟'] };
+}
+const osrm = async (a, b) => {
+  const air = havM(a.lat, a.lon, b.lat, b.lon);
+  try { const d = await getJSON('https://router.project-osrm.org/route/v1/driving/' + a.lon + ',' + a.lat + ';' + b.lon + ',' + b.lat + '?overview=false', 9000); const r = d.routes && d.routes[0]; if (r) return { air, road: r.distance, sec: r.duration, real: true }; } catch (e) { /* برآورد */ }
+  return { air, road: air * 1.3, sec: air * 1.3 / 22, real: false };
+};
+const fmtT = (s) => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return (h ? fa(h) + ' ساعت' : '') + (h && m ? ' و ' : '') + (m || !h ? fa(m) + ' دقیقه' : ''); };
+const fmtR = (m) => (m < 10000 ? fmtD(m) : fa(Math.round(m / 1000)) + ' کیلومتر');
+async function aDist(q, text) {
+  const cs = q.cities.map(CO), cmp = /نزدیک ?تر|دور ?تر/.test(normT(text));
+  let origin, targets;
+  if (cs.length >= 2) { origin = cs[0]; targets = cs.slice(1); }
+  else {
+    const base = curCity();
+    if (base && base.name !== cs[0].name) { origin = base; targets = [cs[0]]; }
+    else { const me = await geoNow(); if (!me) return { text: 'برای محاسبه‌ی فاصله مبدأ را هم بنویس؛ مثلاً «فاصله‌ی تهران تا ' + cs[0].name + '».', chips: ['فاصله‌ی تهران تا مشهد'] }; origin = { name: 'موقعیت شما', lat: me.lat, lon: me.lon }; targets = [cs[0]]; }
+  }
+  const res = await Promise.all(targets.map((t) => osrm(origin, t)));
+  const L = ['📏 فاصله از ' + origin.name + ':'];
+  targets.forEach((t, i) => { const r = res[i]; L.push(fa(i + 1) + '. تا ' + t.name + ': حدود ' + fmtR(r.road) + ' مسیر جاده‌ای (' + fmtT(r.sec) + ' رانندگی)، ' + fmtR(r.air) + ' خط مستقیم' + (r.real ? '' : ' — برآورد')); });
+  if (targets.length >= 2) {
+    const k = res.map((r) => r.road).indexOf(Math.min(...res.map((r) => r.road))), far = res.reduce((a, r, i) => (r.road > res[a].road ? i : a), 0);
+    L.push('', (cmp && /دور ?تر/.test(normT(text)) ? '✅ ' + origin.name + ' از ' + targets[far].name + ' دورتر است' : '✅ ' + origin.name + ' به ' + targets[k].name + ' نزدیک‌تر است') + ' (حدود ' + fmtR(Math.abs(res[far].road - res[k].road)) + ' اختلاف).');
+  }
+  if (cs.length) aiCtx.city = cs[0];
+  return { text: L.join('\n'), points: [{ name: origin.name, lat: origin.lat, lon: origin.lon, sub: 'مبدأ' }, ...targets.map((t, i) => ({ name: t.name, lat: t.lat, lon: t.lon, sub: fmtR(res[i].road) }))], city: origin.cc ? origin : undefined, show: true, chips: ['هوای ' + targets[0].name + ' چطوره؟'] };
+}
+async function aWeatherMulti(q) {
+  const cs = q.cities.slice(0, 4).map(CO), i = q.day === 1 || q.day === 2 ? q.day : 0;
+  const rs = await Promise.all(cs.map(async (c) => { const [w, a] = await Promise.allSettled([jsonC(wxURL7(c), 'aiwx:' + ck(c)), jsonC(aqURL(c.lat, c.lon), 'air:' + ck(c))]); return { c, w: w.status === 'fulfilled' ? w.value.d : null, a: a.status === 'fulfilled' && a.value.d.current ? a.value.d.current.us_aqi : null }; }));
+  const ok = rs.filter((x) => x.w); if (!ok.length) throw new Error('داده‌ی هوا در دسترس نیست');
+  const r0 = (x) => fa(Math.round(x)), when = i === 1 ? 'فردا' : i === 2 ? 'پس‌فردا' : 'الان';
+  const L = ['🌦️ مقایسه‌ی هوا (' + when + '):'];
+  for (const x of ok) { const d = x.w, [t, e] = wx(i ? d.daily.weather_code[i] : d.current.weather_code); L.push(e + ' ' + x.c.name + ': ' + (i ? r0(d.daily.temperature_2m_min[i]) + '° تا ' + r0(d.daily.temperature_2m_max[i]) + '°' : r0(d.current.temperature_2m) + '°') + '، ' + t + '، بارش ' + fa(d.daily.precipitation_probability_max[i]) + '٪' + (x.a != null && !i ? '، AQI ' + fa(Math.round(x.a)) : '')); }
+  if (ok.length > 1) { const tv = (x) => (i ? x.w.daily.temperature_2m_max[i] : x.w.current.temperature_2m), hot = ok.reduce((a, x) => (tv(x) > tv(a) ? x : a)), cold = ok.reduce((a, x) => (tv(x) < tv(a) ? x : a)); L.push('', '🔥 گرم‌تر: ' + hot.c.name + '  ·  ❄️ سردتر: ' + cold.c.name); const aq = ok.filter((x) => x.a != null && !i); if (aq.length > 1) L.push('🌿 هوای پاک‌تر: ' + aq.reduce((a, x) => (x.a < a.a ? x : a)).c.name); }
+  aiCtx.city = cs[0];
+  return { text: L.join('\n'), points: ok.map((x) => ({ name: x.c.name, lat: x.c.lat, lon: x.c.lon })), city: ok[0].c, show: false, chips: ['برای گردش در ' + ok[0].c.name + ' کجا برم؟', 'کدام شهر هوای پاک‌تری دارد؟'] };
+}
+const wearTip = (t, rain) => (t <= 0 ? '🧥 کاپشن سنگین، شال‌گردن و دستکش' : t <= 8 ? '🧥 کاپشن گرم و لباس لایه‌لایه' : t <= 15 ? '🧥 کاپشن یا کت سبک' : t <= 22 ? '👕 لباس نیمه‌گرم و یک رویه‌ی سبک' : t <= 29 ? '👕 لباس سبک' : '🕶️ لباس نازک و روشن، کلاه و عینک آفتابی') + (rain >= 50 ? '، و چتر یا بارانی' : '');
+async function aNearest(q, c) {
+  const cat = q.cat || 'park', n = Math.max(1, Math.min(8, q.n || 3)); let me, note = '', origin = null;
+  if (c && !q.me) { me = { lat: c.lat, lon: c.lon }; origin = c; note = '\n(از مرکز ' + c.name + ' حساب کردم.)'; }
+  else {
+    me = await geoNow();
+    if (!me) { const b = c || curCity(); if (!b) return { text: 'موقعیتت در دسترس نیست و شهری هم انتخاب نشده. اجازه‌ی موقعیت مکانی را بده یا اسم شهر را بنویس.', chips: CITY_CHIPS }; me = { lat: b.lat, lon: b.lon }; origin = b; note = '\n(موقعیت دقیقت در دسترس نبود؛ از مرکز ' + b.name + ' حساب کردم.)'; }
+  }
+  let found = [];
+  if (place && havM(place.lat, place.lon, me.lat, me.lon) < 6000 && poiState !== 'loading') for (const o of poiStore.values()) if (o.c === cat && !o.un && havM(o.lat, o.lon, me.lat, me.lon) < 6000) found.push(o);
+  if (found.length < n) for (const R of [2500, 7000, 20000]) {
+    const A = '(around:' + R + ',' + me.lat + ',' + me.lon + ')';
+    try { const d = await overpass('[out:json][timeout:25];(' + NEAR_Q[cat].map((x) => x + A).join(';') + ';);out tags center 80;', 30000); for (const el of d.elements) { const o = elToPOI(el); if (o && o.c === cat) found.push(o); } } catch (e) { break; }
+    if (found.length >= n) break;
+  }
+  const seen = new Set(); found = found.map((o) => ({ ...o, d: havM(o.lat, o.lon, me.lat, me.lon) })).filter((o) => { const k = o.name + Math.round(o.lat * 300); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.d - b.d).slice(0, n);
+  const where = origin ? origin.name : 'تو';
+  if (!found.length) return { text: 'در شعاع ۲۰ کیلومتریِ ' + where + ' ' + CATS[cat][1] + ' ثبت‌شده‌ای پیدا نکردم.' + note, chips: origin ? ['۱۰ تا مکان شاخص ' + origin.name] : [] };
+  const pts = found.map((o) => ({ name: o.name, lat: o.lat, lon: o.lon, sub: fmtD(o.d) + ' · حدود ' + fa(Math.max(1, Math.round(o.d / 80))) + ' دقیقه پیاده' }));
+  const text = CATS[cat][0] + ' نزدیک‌ترین ' + CATS[cat][1] + ' به ' + where + ':\n' + found.map((o, i) => fa(i + 1) + '. ' + o.name + ' — ' + fmtD(o.d) + ' (خط مستقیم)').join('\n') + note;
+  const near = place && havM(place.lat, place.lon, me.lat, me.lon) < (POI_R(place) * 1.2);
+  const city = near ? null : (origin || await gpsPlace(me.lat, me.lon));
+  return { text, points: origin ? pts : [{ name: 'موقعیت شما', lat: me.lat, lon: me.lon, k: 'me' }, ...pts], numbered: pts.length, city, show: true, chips: ['نزدیک‌ترین بیمارستان', 'نزدیک‌ترین مسجد', 'نزدیک‌ترین موزه'] };
 }
 async function aBest(q, c) {
   const end = new Date(); end.setDate(0); end.setMonth(end.getMonth() - 0); const e = end.toISOString().slice(0, 10), s = (end.getFullYear() - 3) + e.slice(4);
@@ -1976,25 +2179,7 @@ async function gpsPlace(lat, lon) {
   try { const r = await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=fa&latitude=' + lat + '&longitude=' + lon, 6000); name = r.city || r.locality || r.principalSubdivision || name; country = r.countryName || ''; cc = r.countryCode || ''; } catch (e) { /* ادامه */ }
   return { name, country, lat, lon, cc };
 }
-async function aNearest(q, c) {
-  const cat = q.cat || 'park'; let me = await geoNow(), note = '';
-  if (!me) { const b = c || curCity(); if (!b) return { text: 'موقعیتت در دسترس نیست و شهری هم انتخاب نشده. اجازه‌ی موقعیت مکانی را بده یا اسم شهر را بنویس.', chips: CITY_CHIPS }; me = { lat: b.lat, lon: b.lon }; note = '\n(موقعیت دقیقت در دسترس نبود؛ از مرکز ' + b.name + ' حساب کردم.)'; }
-  let found = [];
-  if (place && havM(place.lat, place.lon, me.lat, me.lon) < 6000 && poiState !== 'loading') for (const o of poiStore.values()) if (o.c === cat && !o.un && havM(o.lat, o.lon, me.lat, me.lon) < 6000) found.push(o);
-  if (found.length < 3) for (const R of [2500, 7000, 20000]) {
-    const A = '(around:' + R + ',' + me.lat + ',' + me.lon + ')';
-    try { const d = await overpass('[out:json][timeout:25];(' + NEAR_Q[cat].map((x) => x + A).join(';') + ';);out tags center 80;', 30000); for (const el of d.elements) { const o = elToPOI(el); if (o && o.c === cat) found.push(o); } } catch (e) { break; }
-    if (found.length >= 3) break;
-  }
-  const seen = new Set(); found = found.map((o) => ({ ...o, d: havM(o.lat, o.lon, me.lat, me.lon) })).filter((o) => { const k = o.name + Math.round(o.lat * 300); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.d - b.d).slice(0, 3);
-  if (!found.length) return { text: 'در شعاع ۲۰ کیلومتری ' + (note ? 'این نقطه' : 'تو') + ' ' + CATS[cat][1] + ' ثبت‌شده‌ای پیدا نکردم.' + note };
-  const pts = found.map((o, i) => ({ name: o.name, lat: o.lat, lon: o.lon, sub: fmtD(o.d) + ' · حدود ' + fa(Math.max(1, Math.round(o.d / 80))) + ' دقیقه پیاده' }));
-  const text = CATS[cat][0] + ' نزدیک‌ترین ' + CATS[cat][1] + ':\n' + found.map((o, i) => fa(i + 1) + '. ' + o.name + ' — ' + fmtD(o.d) + ' (خط مستقیم)').join('\n') + note;
-  const near = place && havM(place.lat, place.lon, me.lat, me.lon) < (POI_R(place) * 1.2);
-  const city = near ? null : (note ? (c || curCity()) : await gpsPlace(me.lat, me.lon));
-  return { text, points: [{ name: 'موقعیت شما', lat: me.lat, lon: me.lon, k: 'me' }, ...pts], numbered: pts.length, city, show: true, chips: ['نزدیک‌ترین بیمارستان', 'نزدیک‌ترین مسجد', 'نزدیک‌ترین موزه'] };
-}
-const AI_HELP = 'سلام! من دستیار شهرنما هستم 🤖\nاز داده‌های واقعی همین برنامه (هوا، کیفیت هوا، مکان‌های شهر) جواب می‌دهم و پیشنهادها را روی نقشه نشان می‌دهم. مثلاً بپرس:\n• هوای تهران الان چگونه است؟\n• برای گردش کجا برم؟\n• کدام شهر هوای پاک‌تری دارد؟\n• نزدیک‌ترین پارک به من کجاست؟\n• برای سفر به تهران چه زمانی هوا مناسب‌تر است؟\n• اصفهان کجاست؟ (روی نقشه نشانت می‌دهم)\n• گرم‌ترین شهر ایران کدام است؟\n• چند مسجد در این شهر هست؟';
+const AI_HELP = 'سلام! من دستیار شهرنما هستم 🤖\nاز داده‌های واقعی همین برنامه (هوا، کیفیت هوا، مکان‌های شهر) جواب می‌دهم و پیشنهادها را روی نقشه نشان می‌دهم. مثلاً بپرس:\n• هوای تهران الان چگونه است؟\n• برای گردش کجا برم؟\n• کدام شهر هوای پاک‌تری دارد؟\n• نزدیک‌ترین پارک به من کجاست؟\n• برای سفر به تهران چه زمانی هوا مناسب‌تر است؟\n• اصفهان کجاست؟ (روی نقشه نشانت می‌دهم)\n• ۱۰ تا مکان شاخص سمنان را بگو\n• مشهد به سمنان نزدیک‌تر است یا تهران؟\n• برنامه‌ی سفر ۲ روزه‌ی اصفهان بچین\n• گرم‌ترین شهر ایران کدام است؟\n• چند مسجد در این شهر هست؟';
 const aiCtx = { city: null, pending: null };
 const OFF = ['سؤالت به شهرنما مربوط نیست 🙂 من فقط درباره‌ی آب‌وهوا، کیفیت هوا، شهرها، مکان‌ها و کار با نقشه‌ی همین برنامه جواب می‌دهم.', 'این یکی از دایره‌ی کار من بیرون است 😅 من فقط درباره‌ی هوا، شهرها، مکان‌ها و نقشه‌ی شهرنما کمک می‌کنم.', 'متأسفم، این سؤال ربطی به شهرنما ندارد. درباره‌ی هوای شهرها، جاهای دیدنی، نزدیک‌ترین مکان‌ها یا نقشه بپرس تا کمکت کنم.'];
 let offI = 0;
@@ -2063,10 +2248,23 @@ function aAct(q) {
   if (q.sub === 'over') { $('#b-over').click(); go(); aiMin(true); return { text: '🗺️ نمای کلی شهر را باز کردم.' }; }
   $('#b-3d').click(); go(); aiMin(true); return { text: '🏙️ نمای سه‌بعدی را فعال کردم.' };
 }
+const aiErr = (e) => String((e && e.message) || e).replace(/\s*\[.*$/, '');
+function splitQ(text) {      // چند سؤال در یک پیام: هرکدام جدا جواب داده می‌شود
+  const segs = String(text).split(/[؟?!\n]+|\s+(?:و بعد|بعدش|بعد از اون|همچنین|ضمنا|راستی)\s+/).map((x) => x.trim()).filter((x) => x.length > 1);
+  return segs.length ? segs.slice(0, 4) : [text];
+}
 async function aiAnswer(text) {
+  const parts = splitQ(text);
+  if (parts.length <= 1) return aiOne(text);
+  const outs = [];
+  for (const p of parts) { try { outs.push(await aiOne(p)); } catch (e) { outs.push({ text: 'درباره‌ی «' + p + '» نتوانستم چیزی پیدا کنم: ' + aiErr(e) }); } }
+  const shown = outs.find((o) => o.show && o.points && o.points.length);
+  return { text: outs.map((o) => o.text).join('\n\n— — —\n\n'), points: shown && shown.points, city: shown && shown.city, show: !!shown, chips: (outs[outs.length - 1] || {}).chips };
+}
+async function aiOne(text) {
   const t = normT(text), fc = findCities(t), q = parseQ(t, fc);
   let city = fc.idx.length ? CO(fc.idx[0]) : null, intent = q.intent;
-  const NEEDS = ['weather', 'attr', 'air', 'besttime', 'info'];
+  const NEEDS = ['weather', 'attr', 'air', 'besttime', 'info', 'list', 'plan'];
   if (!city && (NEEDS.includes(intent) || intent === 'unknown')) {          // شهری که در فهرست نیست: از جست‌وجوی شهر پیدا می‌شود
     const clean = text.replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ').replace(/[؟?!.,،]/g, ' ');
     const m = /(?:^| )(?:هوای|دمای|آب و هوای|کیفیت هوای|آلودگی هوای|جاهای دیدنی|دیدنی های|سفر به|گردش در|در|به|توی|تو|برای) ([آ-ی]{3,}(?: [آ-ی]{3,})?)/.exec(' ' + clean + ' ');
@@ -2086,14 +2284,17 @@ async function aiAnswer(text) {
   if (intent === 'faq') return { text: FAQ[q.faq][1], chips: OFF_CHIPS };
   if (intent === 'act') return aAct(q);
   if (intent === 'rank') return aRank(q);
+  if (intent === 'dist') return aDist(q, text);
   if (intent === 'where') return aWhere(q, text);
   if (NEEDS.includes(intent)) {
     city = city || aiCtx.city || curCity();
     if (!city) { aiCtx.pending = intent; return { text: 'برای کدام شهر؟ اسمش را بنویس یا یکی را انتخاب کن.', chips: CITY_CHIPS }; }
   }
   if (city) aiCtx.city = city;
-  if (intent === 'weather') return aWeather(q, city);
+  if (intent === 'weather') return q.cities.length >= 2 ? aWeatherMulti(q) : aWeather(q, city);
   if (intent === 'attr') return aAttr(q, city);
+  if (intent === 'list') return aList(q, city);
+  if (intent === 'plan') return aPlan(q, city);
   if (intent === 'air') return aAir(q, city);
   if (intent === 'besttime') return aBest(q, city);
   if (intent === 'info') return aInfo(q, city, text);
