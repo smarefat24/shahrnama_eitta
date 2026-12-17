@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1f3d">
+<meta name="description" content="شهرنما؛ اطلس سه‌بعدی شهرها: نقشه سه‌بعدی، ساختمان‌ها و مکان‌های مهم، آب‌وهوای لحظه‌ای و کیفیت هوا، همراه با دستیار هوشمند فارسی.">
+<meta name="application-name" content="شهرنما">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:title" content="شهرنما؛ اطلس سه‌بعدی شهرها">
+<meta property="og:description" content="نقشه سه‌بعدی، مکان‌ها و ساختمان‌های شهر، آب‌وهوا و کیفیت هوا در یک برنامک.">
 <title>شهرنما</title>
 <style>:root{
   --navy:#0a1f3d; --deep:#10305c; --blue:#1f5fbf; --teal:#19c3c3;
@@ -286,17 +292,23 @@ dd{margin:0; font-weight:700}
 .chip:active{transform:scale(.96)}
 .forecast li{background:linear-gradient(180deg,var(--ice),#fff); border:1px solid var(--line)}
 main>.card:not([hidden]){animation:rise .5s ease-out}
+#w-actions{margin:.4rem 0 .2rem}
+#b-fav[aria-pressed=true]{background:#ff8a00; border-color:#ff8a00; color:#fff}
+#favs .chip{border-color:#ff8a00}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="dns-prefetch" href="https://geocoding-api.open-meteo.com">
+<link rel="preconnect" href="https://overpass-api.de" crossorigin>
+<link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
 <link rel="dns-prefetch" href="https://air-quality-api.open-meteo.com">
 <!-- async: اگر سرور ایتا کند یا فیلتر باشد، دیگر کل برنامه منتظرش نمی‌ماند -->
 <script src="https://developer.eitaa.com/eitaa-web-app.js" async onload="window.__sdk&&window.__sdk()"></script>
 </head>
 <body>
+<noscript><p style="padding:1rem;text-align:center;font:16px Tahoma,sans-serif">برای استفاده از شهرنما باید جاوااسکریپت فعال باشد.</p></noscript>
 <div id="splash" aria-hidden="true">
   <div class="sp-stage">
     <svg class="sp-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46"/></svg>
@@ -332,6 +344,7 @@ main>.card:not([hidden]){animation:rise .5s ease-out}
     <ul id="results" class="results" hidden></ul>
     <button id="btn-gps" class="btn btn-alt" type="button">استفاده از موقعیت من</button>
     <p id="msg" class="msg" role="status" hidden></p>
+    <div id="favs" class="mapbar"></div>
     <div id="recent" class="mapbar"></div>
   </section>
 
@@ -364,6 +377,10 @@ main>.card:not([hidden]){animation:rise .5s ease-out}
       <span id="w-temp" class="temp"></span>
     </div>
     <p id="w-desc" class="desc"></p>
+    <div class="mapbar" id="w-actions">
+      <button class="chip" id="b-fav" type="button" aria-pressed="false">☆ افزودن به موردعلاقه‌ها</button>
+      <button class="chip" id="b-share" type="button">📤 اشتراک‌گذاری</button>
+    </div>
     <dl class="grid">
       <div><dt>دمای احساس‌شده</dt><dd id="w-feels"></dd></div>
       <div><dt>رطوبت</dt><dd id="w-hum"></dd></div>
@@ -469,6 +486,9 @@ function initSDK() {            // هم همین‌جا، هم وقتی فایل
   catch (e) { console.warn('[شهرنما] خطا در راه‌اندازی SDK', e); }
 }
 window.__sdk = initSDK; initSDK();
+function haptic() {             // بازخورد لمسی؛ اگر SDK یا گوشی پشتیبانی نکند بی‌صدا نادیده گرفته می‌شود
+  try { if (eitaa && eitaa.HapticFeedback && eitaa.HapticFeedback.impactOccurred) eitaa.HapticFeedback.impactOccurred('light'); else if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* رد شو */ }
+}
 
 // فقط خطاهای خود برنامه به کاربر نشان داده می‌شود؛ «Script error» از اسکریپت‌های بیرونی (مثل SDK ایتا بیرون از ایتا) بی‌ضرر است
 const pageUrl = () => location.href.split('#')[0].split('?')[0];
@@ -622,7 +642,11 @@ async function search(text, explicit) {
     if (mine !== seq) return;               // نتیجه جست‌وجوی قدیمی را نادیده بگیر
     const places = [...famHits];
     for (const p of ps) if (!places.some((x) => havM(x.lat, x.lon, p.lat, p.lon) < 400 || normT(x.name) === normT(p.name))) places.push(p);
-    const items = (famHits.length ? [...places.map((p) => ({ k: 'p', p })), ...rs.map((p) => ({ k: 'c', p }))] : [...rs.map((p) => ({ k: 'c', p })), ...places.slice(0, 4).map((p) => ({ k: 'p', p }))]).slice(0, 9);
+    const qn = normT(text), isCityMatch = (p) => { const n = normT(p.name); return n === qn || n.startsWith(qn + ' '); };
+    const C = rs.map((p) => ({ k: 'c', p })), P = places.map((p) => ({ k: 'p', p }));
+    const topC = C.filter((x) => isCityMatch(x.p)), restC = C.filter((x) => !isCityMatch(x.p));
+    // اگر اسم یک شهر نوشته شد، خودِ شهر اول می‌آید و بعدش مکان‌ها و ساختمان‌های همان شهر
+    const items = (topC.length ? [...topC, ...P.slice(0, 4), ...restC] : famHits.length ? [...P, ...C] : [...C, ...P.slice(0, 4)]).slice(0, 9);
     list.replaceChildren();
     if (!items.length) { list.hidden = true; say('شهری یا مکانی با این نام پیدا نشد.'); return; }
     say('');
@@ -633,7 +657,7 @@ async function search(text, explicit) {
       const s = document.createElement('small');
       s.textContent = k === 'p' ? p.sub : [p.sub, p.country].filter(Boolean).join('، ');
       b.append(s);
-      b.addEventListener('click', () => { list.hidden = true; q.value = p.name; if (k === 'p') goPlace(p); else choose(p); });
+      b.addEventListener('click', () => { haptic(); list.hidden = true; q.value = p.name; if (k === 'p') goPlace(p); else choose(p); });
       li.append(b); list.append(li);
     }
     list.hidden = false;
@@ -677,7 +701,7 @@ $('#btn-gps').addEventListener('click', async () => {
 let place = null, clockTimer;
 
 async function choose(p) {
-  place = p; say('');
+  place = p; say(''); updateStar();
   mapP = mapShow(p); loadAir(p); loadPOIs(p);
   const wBox = $('#weather');
   wBox.hidden = false; wBox.classList.remove('fresh');
@@ -718,6 +742,49 @@ function rememberPlace(p) {
   a = a.filter((x) => !(Math.abs(x.lat - o.lat) < 0.01 && Math.abs(x.lon - o.lon) < 0.01)); a.unshift(o);
   LS.set('recent', a.slice(0, 6)); renderRecent();
 }
+/* ---------- شهرهای موردعلاقه ---------- */
+const sameP = (a, b) => Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
+function updateStar() {
+  const b = $('#b-fav'); if (!b) return;
+  const on = !!place && (LS.get('fav') || []).some((x) => sameP(x, place));
+  b.setAttribute('aria-pressed', String(on));
+  b.textContent = on ? '★ در موردعلاقه‌ها' : '☆ افزودن به موردعلاقه‌ها';
+}
+function renderFavs() {
+  const box = $('#favs'); box.replaceChildren();
+  const a = LS.get('fav') || []; if (!a.length) return;
+  const l = document.createElement('span'); l.className = 'small'; l.textContent = '⭐ موردعلاقه‌ها:'; box.append(l);
+  for (const p of a) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = p.name;
+    b.addEventListener('click', () => { haptic(); choose(Object.assign({}, p)); }); box.append(b);
+  }
+}
+$('#b-fav').addEventListener('click', () => {
+  if (!place) return; haptic();
+  const o = {}; for (const k in place) if (['string', 'number', 'boolean'].includes(typeof place[k])) o[k] = place[k];
+  let a = LS.get('fav') || [];
+  if (a.some((x) => sameP(x, o))) a = a.filter((x) => !sameP(x, o)); else a.unshift(o);
+  LS.set('fav', a.slice(0, 8)); updateStar(); renderFavs();
+});
+$('#b-share').addEventListener('click', async () => {
+  if (!place) return; haptic();
+  const g = (id) => ($(id) && $(id).textContent || '').trim();
+  const lines = ['📍 ' + g('#w-city') + (g('#w-country') ? '، ' + g('#w-country') : ''), '🌡️ ' + g('#w-temp') + (g('#w-desc') ? ' — ' + g('#w-desc') : '')];
+  if (g('#a-aqi') && g('#a-aqi') !== '…') lines.push('🍃 کیفیت هوا: ' + g('#a-aqi') + (g('#a-label') ? ' (' + g('#a-label') + ')' : ''));
+  lines.push('— شهرنما؛ اطلس سه‌بعدی شهرها');
+  const text = lines.join('\n'), url = pageUrl();
+  try {
+    if (navigator.share) { await navigator.share({ title: 'شهرنما', text, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const full = text + '\n' + url;
+  try { await navigator.clipboard.writeText(full); say('متن در حافظه کپی شد؛ هرجا خواستی بچسبان.'); }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = full; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select();
+    try { document.execCommand('copy'); say('متن در حافظه کپی شد؛ هرجا خواستی بچسبان.'); } catch (e2) { say('اشتراک‌گذاری در این محیط ممکن نشد.', true); }
+    t.remove();
+  }
+  setTimeout(() => { if (msg.textContent.startsWith('متن در حافظه')) say(''); }, 3500);
+});
 function renderRecent() {
   const box = $('#recent'); box.replaceChildren();
   const a = LS.get('recent') || []; if (!a.length) return;
@@ -1251,7 +1318,7 @@ let lastHarvest = 0;
 function harvestPOIs() {      // مکان‌های همه‌ی کاشی‌هایی که الان بارگذاری شده‌اند، بدون محدودیت شعاع
   if (!map || !place || rasterMode || !map.getSource('om') || map.getZoom() < 12.5) return;
   { const cc = map.getCenter(); if (havM(cc.lat, cc.lng, place.lat, place.lon) > POI_R(place) * 1.6) return; }   // نقشه جای دیگری است؛ کاری نداریم
-  if (performance.now() - lastHarvest < 4000) return; lastHarvest = performance.now();   // حداکثر هر ۴ ثانیه
+  if (performance.now() - lastHarvest < 1500) return; lastHarvest = performance.now();   // حداکثر هر ۴ ثانیه
   let n = 0;
   // کاشی‌های شهر قبلی تا چند لحظه هنوز در حافظه‌ی نقشه‌اند؛ فقط مکان‌های نزدیک به شهر انتخاب‌شده پذیرفته می‌شود
   const maxD = POI_R(place) * 1.5, kxp = 111320 * Math.cos(place.lat * Math.PI / 180);
@@ -1285,7 +1352,8 @@ function poiQueries(p) {          // چند درخواست کوچک و جدا (�
   const A2 = '(' + [p.lat - dy2, p.lon - dx2, p.lat + dy2, p.lon + dx2].map((v) => v.toFixed(5)).join(',') + ')';
   return [
     // اول فقط اطراف مرکز شهر (کوچک و سریع)، تا بلافاصله مکان‌های مهم پیدا شوند؛ بقیه‌ی شهر بعدش می‌آید
-    ['near', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"]["name"]' + A2 + ';nwr["amenity"="hospital"]["name"]' + A2 + ';nwr["leisure"="park"]["name"]' + A2 + ';nwr["tourism"~"^(museum|gallery|attraction|zoo|viewpoint|aquarium)$"]["name"]' + A2 + ';nwr["historic"~"^(monument|castle|ruins|memorial|archaeological_site|fort|tomb)$"]["name"]' + A2 + ';nwr["amenity"~"^(school|university|college|library)$"]' + A2 + ';nwr["railway"="station"]["name"]' + A2 + ';', 3000, 30), 35000],
+    ['near', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"]["name"]' + A2 + ';nwr["amenity"="hospital"]["name"]' + A2 + ';nwr["leisure"="park"]["name"]' + A2 + ';nwr["tourism"~"^(museum|gallery|attraction|zoo|viewpoint|aquarium)$"]["name"]' + A2 + ';nwr["historic"~"^(monument|castle|ruins|memorial|archaeological_site|fort|tomb)$"]["name"]' + A2 + ';nwr["amenity"~"^(school|university|college|library)$"]' + A2 + ';nwr["railway"="station"]["name"]' + A2 + ';nwr["building"]["name"]["wikidata"]' + A2 + ';nwr["man_made"~"^(tower|bridge|lighthouse|obelisk)$"]["name"]' + A2 + ';', 3000, 30), 35000],
+    ['land', Q('nwr["building"]["name"]["wikidata"]' + A + ';nwr["building"]["name"]["wikipedia"]' + A + ';nwr["man_made"~"^(tower|bridge|lighthouse|obelisk)$"]["name"]' + A + ';nwr["aeroway"="terminal"]["name"]' + A + ';', 300, 40), 45000],
     ['mosque', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"]["name"]' + A + ';', 8000, 40), 45000],
     ['hospital', Q('nwr["amenity"="hospital"]["name"]' + A + ';nwr["railway"="station"]["name"]' + A + ';nwr["station"="subway"]["name"]' + A + ';', 4000, 40), 45000],
     ['park', Q('nwr["leisure"="park"]["name"]' + A + ';', 6000, 40), 45000],
@@ -1295,7 +1363,6 @@ function poiQueries(p) {          // چند درخواست کوچک و جدا (�
     ['kg', Q('nwr["amenity"="kindergarten"]' + A + ';nwr["building"~"^(school|kindergarten)$"]' + A + ';', 20000, 60), 70000],
     // ساختمان‌ها و سازه‌های نام‌دار: کاخ، برج، ساختمان عمومی، پایانه و بناهای شاخص ثبت‌شده در OSM
     // فقط بناها و سازه‌های واقعاً شاخص (با ویکی‌پدیا/ویکی‌داده، برج، پل، پایانه)؛ بعد از دریافت، ۱۵ مورد برتر نگه داشته می‌شود
-    ['land', Q('nwr["building"]["name"]["wikidata"]' + A + ';nwr["building"]["name"]["wikipedia"]' + A + ';nwr["man_made"~"^(tower|bridge|lighthouse|obelisk)$"]["name"]' + A + ';nwr["aeroway"="terminal"]["name"]' + A + ';', 300, 40), 45000]
   ];
 }
 const ovQ = [], ovFly = new Map(); let ovRun = 0;
@@ -1305,7 +1372,7 @@ function overpass(q, ms) {          // حداکثر ۲ درخواست هم‌ز�
   ovFly.set(q, p); const clr = () => ovFly.delete(q); p.then(clr, clr);
   return p;
 }
-function ovPump() { while (ovRun < 2 && ovQ.length) { const j = ovQ.shift(); ovRun++; ovRaw(j.q, j.ms).then(j.res, j.rej).finally(() => { ovRun--; ovPump(); }); } }
+function ovPump() { while (ovRun < 3 && ovQ.length) { const j = ovQ.shift(); ovRun++; ovRaw(j.q, j.ms).then(j.res, j.rej).finally(() => { ovRun--; ovPump(); }); } }
 function ovRaw(q, ms) {        // چند سرور به‌صورت پله‌ای؛ هرکدام زودتر جواب داد
   const urls = OVERPASS.map((u) => u + encodeURIComponent(q));
   return new Promise((res, rej) => {
@@ -1314,7 +1381,7 @@ function ovRaw(q, ms) {        // چند سرور به‌صورت پله‌ای�
       if (done || n >= urls.length) return; const i = n++;
       getJSON(urls[i], ms || 30000).then((d) => { if (done) return; if (d && d.elements) { done = true; clearTimeout(ht); res(d); } else throw new Error('x'); })
         .catch(() => { if (done) return; if (++fails >= urls.length) rej(new Error('overpass')); else go(); });
-      clearTimeout(ht); if (n < urls.length) ht = setTimeout(go, 5000);
+      clearTimeout(ht); if (n < urls.length) ht = setTimeout(go, 1500);
     };
     go();
   });
@@ -1374,7 +1441,7 @@ async function cityPOIs(p) {
     await Promise.all(Array.from({ length: conc }, worker));
     return failed;
   };
-  let failed = await run(G.filter((g) => !done.has(g[0])), 2);
+  let failed = await run(G.filter((g) => !done.has(g[0])), 3);
   if (place !== p) return;
   for (let r = 0; r < 2 && failed.length; r++) {          // دو دور تلاش دوباره با کمی مکث، تا سرورها خلوت شوند
     await new Promise((res) => setTimeout(res, 3000 + r * 4000));
@@ -1390,7 +1457,7 @@ async function cityPOIs(p) {
 let syncT = 0, syncAt = 0;
 function syncPOI() {      // به‌روزرسانی نقشه و شمارنده‌ها حداکثر هر ۰٫۷ ثانیه؛ برای شهرهای بزرگ روانی نقشه را حفظ می‌کند
   const d = performance.now() - syncAt;
-  if (d > 700) syncNow(); else if (!syncT) syncT = setTimeout(syncNow, 700 - d);
+  if (d > 350) syncNow(); else if (!syncT) syncT = setTimeout(syncNow, 350 - d);
 }
 function syncNow() {
   clearTimeout(syncT); syncT = 0; syncAt = performance.now();
@@ -2537,7 +2604,7 @@ setTimeout(() => {
 }, 50);
 
 /* ---------- آفلاین: نوار وضعیت، شهرهای اخیر، Service Worker ---------- */
-setNet(); renderRecent(); LS.prune('poi:', 0);   // پاک‌کردن ذخیره‌ی قدیمیِ نسخه‌ی قبل
+setNet(); renderRecent(); renderFavs(); updateStar(); LS.prune('poi:', 0);   // پاک‌کردن ذخیره‌ی قدیمیِ نسخه‌ی قبل
 window.addEventListener('offline', setNet);
 window.addEventListener('online', () => {
   setNet();
