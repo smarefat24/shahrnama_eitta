@@ -295,6 +295,8 @@ main>.card:not([hidden]){animation:rise .5s ease-out}
 #w-actions{margin:.4rem 0 .2rem}
 #b-fav[aria-pressed=true]{background:#ff8a00; border-color:#ff8a00; color:#fff}
 #favs .chip{border-color:#ff8a00}
+#map{contain:layout paint;transform:translateZ(0)}
+body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !important}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -361,6 +363,10 @@ main>.card:not([hidden]){animation:rise .5s ease-out}
     <button class="chip" id="b-lite" type="button" aria-pressed="false">حالت سبک</button>
     <button class="chip" id="b-retry" type="button" hidden>دریافت دوباره‌ی نقشه سه‌بعدی</button>
   </div>
+  <div class="mapbar" id="w-actions" hidden>
+    <button class="chip" id="b-fav" type="button" aria-pressed="false">☆ افزودن به موردعلاقه‌ها</button>
+    <button class="chip" id="b-share" type="button">📤 اشتراک‌گذاری</button>
+  </div>
   <div id="chips" class="mapbar"></div>
   <p id="poi-note" class="small"></p>
   <p id="diag" class="small"></p>
@@ -377,10 +383,6 @@ main>.card:not([hidden]){animation:rise .5s ease-out}
       <span id="w-temp" class="temp"></span>
     </div>
     <p id="w-desc" class="desc"></p>
-    <div class="mapbar" id="w-actions">
-      <button class="chip" id="b-fav" type="button" aria-pressed="false">☆ افزودن به موردعلاقه‌ها</button>
-      <button class="chip" id="b-share" type="button">📤 اشتراک‌گذاری</button>
-    </div>
     <dl class="grid">
       <div><dt>دمای احساس‌شده</dt><dd id="w-feels"></dd></div>
       <div><dt>رطوبت</dt><dd id="w-hum"></dd></div>
@@ -701,7 +703,8 @@ $('#btn-gps').addEventListener('click', async () => {
 let place = null, clockTimer;
 
 async function choose(p) {
-  place = p; say(''); updateStar();
+  place = p; say(''); updateStar(); $('#w-actions').hidden = false;
+  { const pc = proOf(p); if (pc) warmCity(pc, false); }
   mapP = mapShow(p); loadAir(p); loadPOIs(p);
   const wBox = $('#weather');
   wBox.hidden = false; wBox.classList.remove('fresh');
@@ -889,8 +892,94 @@ function loadMapLib() {
   return mlP;
 }
 
-function buildStyle() {
-  const T = ['get', 'class'], nm = ['coalesce', ['get', 'name:fa'], ['get', 'name:latin'], ['get', 'name']];
+/* ---------- موتور کاشی: کش حافظه + ذخیره‌ی دائمی + پیش‌بارگذاری کل شهر ---------- */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const TC = { mem: new Map(), fly: new Map(), store: null, live: 0, max: weakDev ? 150 : 360, old: false };
+let tplP;
+{ const s = LS.get('tpl'), get = async () => { const j = await getJSON('https://tiles.openfreemap.org/planet', 8000), u = j.tiles && j.tiles[0]; if (!u) throw new Error('tpl'); LS.set('tpl', { t: Date.now(), u }); return u; };
+  if (s && s.u) { tplP = Promise.resolve(s.u); TC.old = Date.now() - s.t > 6 * 36e5; get().then((u) => { tplP = Promise.resolve(u); TC.old = false; tilePrune(u); }, () => {}); }
+  else tplP = get().then((u) => { tilePrune(u); return u; }); tplP.catch(() => {}); }
+try { if (window.caches) caches.open('sn-tiles-v1').then((c) => { TC.store = c; }, () => {}); } catch (e) { /* بدون ذخیره‌ی دائمی */ }
+async function tilePrune(u) {   // نسخه‌های قدیمی و مازاد پاک می‌شوند
+  await sleep(4000); const c = TC.store; if (!c) return;
+  try { const ks = await c.keys(), pre = u.split('{z}')[0], keep = ks.filter((k) => k.url.startsWith(pre)); for (const k of ks) if (!k.url.startsWith(pre)) c.delete(k); for (const k of keep.slice(0, Math.max(0, keep.length - 2500))) c.delete(k); } catch (e) { /* رد شو */ }
+}
+async function tileBuf(z, x, y, sig, pre) {
+  let u = (await tplP).replace('{z}', z).replace('{x}', x).replace('{y}', y);
+  const m = TC.mem.get(u); if (m) { TC.mem.delete(u); TC.mem.set(u, m); return pre ? null : m.slice(0); }
+  let f = TC.fly.get(u);
+  if (!f) {
+    f = { n: 0, ctl: new AbortController() };
+    f.p = (async () => {
+      let b = null;
+      if (TC.store) { try { const r = await TC.store.match(u); if (r) b = await r.arrayBuffer(); } catch (e) { /* رد شو */ } }
+      if (!b) {
+        let r = await fetch(u, { signal: f.ctl.signal });
+        if (r.status === 404 && TC.old) { TC.old = false; try { const j = await getJSON('https://tiles.openfreemap.org/planet', 8000); tplP = Promise.resolve(j.tiles[0]); LS.set('tpl', { t: Date.now(), u: j.tiles[0] }); u = j.tiles[0].replace('{z}', z).replace('{x}', x).replace('{y}', y); r = await fetch(u, { signal: f.ctl.signal }); } catch (e) { /* ادامه */ } }
+        if (r.status === 404) return new ArrayBuffer(0);                 // کاشی خالی (دریا و ...)
+        if (!r.ok) throw new Error('tile ' + r.status);
+        b = await r.arrayBuffer(); if (TC.store) TC.store.put(u, new Response(b.slice(0))).catch(() => {});
+      }
+      TC.mem.set(u, b); if (TC.mem.size > TC.max) TC.mem.delete(TC.mem.keys().next().value);
+      return b;
+    })();
+    TC.fly.set(u, f); const clr = () => TC.fly.delete(u); f.p.then(clr, clr);
+  }
+  f.n++; if (sig) sig.addEventListener('abort', () => { if (--f.n <= 0) f.ctl.abort(); }, { once: true });
+  const b = await f.p; return pre ? null : b.slice(0);
+}
+let protoOn = false, protoBan = false;
+function useProto() {
+  if (protoOn || protoBan) return protoOn;
+  try { if (maplibregl.addProtocol) { maplibregl.addProtocol('ofm', async (p, ac) => { const m = /ofm:\/\/(\d+)\/(\d+)\/(\d+)/.exec(p.url); TC.live++; try { return { data: await tileBuf(+m[1], +m[2], +m[3], ac && ac.signal) }; } finally { TC.live--; } }); protoOn = true; } } catch (e) { /* مسیر قدیمی */ }
+  return protoOn;
+}
+// پنج شهر اصلی: کادر شهر و سقف کاشی‌های زوم ۱۴
+const PRO = [
+  { k: 'tehran', n: ['تهران', 'tehran'], lat: 35.6892, lon: 51.389, box: [51.1, 35.56, 51.6, 35.84], cap: 380 },
+  { k: 'mashhad', n: ['مشهد', 'mashhad'], lat: 36.2972, lon: 59.6067, box: [59.45, 36.2, 59.75, 36.42], cap: 240 },
+  { k: 'tabriz', n: ['تبریز', 'tabriz'], lat: 38.08, lon: 46.2919, box: [46.2, 38, 46.42, 38.14], cap: 170 },
+  { k: 'shiraz', n: ['شیراز', 'shiraz'], lat: 29.5918, lon: 52.5837, box: [52.43, 29.52, 52.68, 29.72], cap: 200 },
+  { k: 'semnan', n: ['سمنان', 'semnan'], lat: 35.5769, lon: 53.392, box: [53.32, 35.54, 53.46, 35.62], cap: 90 }
+];
+const proOf = (p) => PRO.find((c) => havM(p.lat, p.lon, c.lat, c.lon) < 22000);
+const t2x = (lo, z) => Math.floor((lo + 180) / 360 * 2 ** z);
+const t2y = (la, z) => { const r = la * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
+function tilesFor(c, z) {
+  const x0 = t2x(c.box[0], z), x1 = t2x(c.box[2], z), y0 = t2y(c.box[3], z), y1 = t2y(c.box[1], z), cx = t2x(c.lon, z), cy = t2y(c.lat, z), a = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) a.push([z, x, y, (x - cx) ** 2 + (y - cy) ** 2]);
+  return a.sort((p, q) => p[3] - q[3]);
+}
+const warmed = new Set();
+async function warmCity(c, light) {      // light: فقط مرکز شهر (وقتی کاربر هنوز دارد تایپ می‌کند)
+  const key = c.k + (light ? 'L' : 'F'); if (warmed.has(key)) return; warmed.add(key);
+  const cn = navigator.connection || {}, tight = cn.saveData || /2g/.test(cn.effectiveType || '');
+  const z14 = tilesFor(c, 14), z13 = tilesFor(c, 13);
+  let list = [...z14.slice(0, 12), ...z13.slice(0, 6)];
+  if (!light) { list.push(...z13, ...tilesFor(c, 12), ...tilesFor(c, 11), ...tilesFor(c, 10)); if (!tight) list.push(...z14.slice(12, c.cap)); }
+  if (!light) await sleep(1200);
+  let i = 0;
+  const wk = async () => {
+    while (i < list.length) {
+      const t = list[i++];
+      while (TC.live > 2 || document.hidden || ($('#map-wrap') && $('#map-wrap').classList.contains('moving'))) await sleep(250);
+      try { await tileBuf(t[0], t[1], t[2], null, true); } catch (e) { /* رد شو */ }
+    }
+  };
+  await Promise.all(Array.from({ length: weakDev ? 3 : 5 }, wk));
+}
+$('#q').addEventListener('input', (e) => {
+  const t = String(e.target.value).trim().toLowerCase().replace(/ي/g, 'ی'); if (t.length < 2) return;
+  const c = PRO.find((x) => x.n.some((n) => n.startsWith(t))); if (c) warmCity(c, true);
+});
+function setLabelLang(p) {
+  if (!map) return; const e = labelExpr(p);
+  for (const id of ['lbl-road', 'lbl-road-major', 'lbl-place']) if (map.getLayer(id)) map.setLayoutProperty(id, 'text-field', e);
+}
+const labelExpr = (p) => p && p.cc === 'IR' ? ['coalesce', ['get', 'name:fa'], ['get', 'name'], ['get', 'name:latin']] : ['coalesce', ['get', 'name:fa'], ['get', 'name:latin'], ['get', 'name']];
+
+function buildStyle(pl) {
+  const T = ['get', 'class'], nm = labelExpr(pl);
   const wd = (a, b, c) => ['interpolate', ['exponential', 1.5], ['zoom'], 12, a, 16, b, 19, c];
   const src = (id, layer, type, extra) => Object.assign({ id, type, source: 'om', 'source-layer': layer }, extra);
   const road = (c) => ['all', ['==', ['geometry-type'], 'LineString'], ['!=', ['get', 'brunnel'], 'tunnel'], ['in', T, ['literal', c]]];
@@ -935,12 +1024,13 @@ function buildStyle() {
     filter: ['!=', ['get', 'hide_3d'], true],
     paint: { 'line-color': '#776b5e', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 15.5, 0, 16.5, 0.32], 'line-width': ['interpolate', ['linear'], ['zoom'], 15.5, 0.25, 18, 0.7] } }));
   L.push(src('lbl-road', 'transportation_name', 'symbol', { minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': nm, 'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: halo }));
+  L.push(src('lbl-road-major', 'transportation_name', 'symbol', { minzoom: 12.5, filter: ['in', T, ['literal', ['motorway', 'trunk', 'primary', 'secondary']]], layout: { 'symbol-placement': 'line', 'text-field': nm, 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 10, 17, 13] }, paint: halo }));
   L.push(src('lbl-place', 'place', 'symbol', { filter: ['in', T, ['literal', ['city', 'town', 'village', 'suburb', 'neighbourhood']]],
     layout: { 'text-field': nm, 'text-font': ['Noto Sans Bold'], 'text-size': ['match', T, 'city', 17, 'town', 14, 12], 'text-max-width': 8 }, paint: halo }));
   L.push(src('lbl-country', 'place', 'symbol', { maxzoom: 6, filter: ['==', T, 'country'],
     layout: { 'text-field': nm, 'text-font': ['Noto Sans Bold'], 'text-size': 14 }, paint: halo }));
   return { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-           sources: { om: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: L };
+           sources: { om: protoOn ? { type: 'vector', tiles: ['ofm://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14, attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> داده‌ها از <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' } : { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: L };
 }
 function styleLayers() {
   if (!map || !map.getLayer('b3d')) return;
@@ -948,6 +1038,7 @@ function styleLayers() {
   for (const id of ['b3d', 'b3d-outline', 'pb3d', 'fm3d']) {
     if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', flat() ? 'none' : 'visible');
   }
+  try { if (map.getLayer('b2d')) map.setLayerZoomRange('b2d', 13, flat() ? 24 : 15.2); } catch (e) { /* رد شو */ }
   // اگر گوشی هنگام حرکت نقشه کند بود، جزئیاتِ تزئینی (خط لبه‌ی ساختمان و خط‌کشی خیابان) خودکار کم می‌شود
   if (lowFx) for (const id of ['b3d-outline', 'lane', 'lane2']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
 }
@@ -1243,15 +1334,20 @@ async function mapShow(p) {
     if (!map && !window.maplibregl) mapNote('در حال آماده‌سازی نقشه…');
     await loadMapLib();
     if (place !== p) return;
-    if (map) { styleLayers(); cityFly(p); ensureCity(); return; }
+    if (map) { setLabelLang(p); styleLayers(); cityFly(p); ensureCity(); return; }
     const el = $('#map'); el.replaceChildren(); el.classList.add('live');
     try { const r = maplibregl.setRTLTextPlugin(RTL, true); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ادامه */ }
-    map = new maplibregl.Map({ container: 'map', style: buildStyle(),
+    useProto();
+    map = new maplibregl.Map({ container: 'map', style: buildStyle(p),
       ...(flat() ? camera(p) : { ...camera(p), zoom: 13.2, pitch: 0, bearing: 0 }), maxPitch: 70, attributionControl: { compact: true },
-      pixelRatio: Math.min(window.devicePixelRatio || 1, lite || weakDev ? 1.25 : 1.75), fadeDuration: 250, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: weakDev ? 80 : 200, crossSourceCollisions: false });
+      pixelRatio: Math.min(window.devicePixelRatio || 1, lite || weakDev ? 1.25 : 1.75), fadeDuration: weakDev ? 120 : 200, antialias: !weakDev, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: weakDev ? 140 : 320, crossSourceCollisions: false });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
     map.on('style.load', onStyle);
-    { const wrap = $('#map-wrap'); map.on('movestart', () => wrap.classList.add('moving')); map.on('moveend', () => wrap.classList.remove('moving')); }
+    { const wrap = $('#map-wrap'); let fxT;
+      const lite2 = (on) => { if (!weakDev || !map) return; for (const id of ['lane', 'lane2', 'b3d-outline', 'path']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'none' : (id === 'b3d-outline' && flat() ? 'none' : (lowFx && id !== 'path' ? 'none' : 'visible'))); };
+      map.on('movestart', (e) => { wrap.classList.add('moving'); document.body.classList.add('mm'); if (e && e.originalEvent) { clearTimeout(fxT); lite2(true); } });
+      map.on('moveend', () => { wrap.classList.remove('moving'); document.body.classList.remove('mm'); clearTimeout(fxT); fxT = setTimeout(() => lite2(false), 180); }); }
+    if ('IntersectionObserver' in window) new IntersectionObserver((en) => document.body.classList.toggle('hdr-off', !en[0].isIntersecting)).observe($('#top'));
     let it; map.on('idle', () => { clearTimeout(it); it = setTimeout(updatePB, 250); }); fxWatch(map);
     let rt; map.on('moveend', () => { clearTimeout(rt); rt = setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { refreshCity(); updateFlags(); }), 500); });
     $('#b-lite').setAttribute('aria-pressed', String(lite));
@@ -1259,7 +1355,7 @@ async function mapShow(p) {
   } catch (e) { map = null; if (place === p) fallbackMap(p); }
 }
 
-$('#b-retry').addEventListener('click', () => { if (place) { resetMap(); mapP = mapShow(place); } });
+$('#b-retry').addEventListener('click', () => { protoBan = true; protoOn = false; if (place) { resetMap(); mapP = mapShow(place); } });
 $('#b-3d').addEventListener('click', () => { if (map && place) map.flyTo(camera(place)); });
 $('#b-over').addEventListener('click', () => { if (map && place) map.flyTo({ center: [place.lon, place.lat], zoom: 10.5, pitch: 0, bearing: 0 }); });
 $('#b-lite').addEventListener('click', (e) => {
@@ -1340,7 +1436,7 @@ function harvestPOIs() {      // مکان‌های همه‌ی کاشی‌های
   if (n) { syncPOI(); if (poiState !== 'loading') setPoiNote(); }
 }
 // ---- فهرست کامل مکان‌های مهم کل شهر (یک‌بار برای هر شهر، با ذخیره‌ی محلی) ----
-const POI_R = (p) => (p.pop > 3e6 ? 15000 : (p.pop > 4e5 || p.capital) ? 11000 : 7000);
+const POI_R = (p) => { const b = p.pop > 3e6 ? 15000 : (p.pop > 4e5 || p.capital) ? 11000 : 7000; return proOf(p) ? Math.max(b, 12000) : b; };
 // مراکز آموزشی: مدرسه، مهدکودک، دانشگاه، دانشکده، کتابخانه، آموزشگاه‌ها (حتی بدون نام ثبت‌شده)
 const EDU_S = { school: 'مدرسه', kindergarten: 'مهدکودک', university: 'دانشگاه', college: 'دانشکده / آموزشگاه عالی', library: 'کتابخانه', language_school: 'آموزشگاه زبان', music_school: 'آموزشگاه موسیقی', training: 'مرکز آموزشی' };
 const EDU_K = Object.keys(EDU_S), CK = Object.keys(CATS);
