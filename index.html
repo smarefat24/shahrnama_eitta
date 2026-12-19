@@ -297,6 +297,16 @@ main>.card:not([hidden]){animation:rise .5s ease-out}
 #favs .chip{border-color:#ff8a00}
 #map{contain:layout paint;transform:translateZ(0)}
 body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !important}
+@keyframes chipIn{0%{opacity:0;transform:translateY(16px) scale(.78)}55%{opacity:1;transform:translateY(-3px) scale(1.05)}100%{opacity:1;transform:none}}
+.pop{animation:chipIn .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+#w-actions:not([hidden]) .chip{animation:chipIn .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*90ms)}
+@media (prefers-reduced-motion:reduce){.pop,#w-actions .chip{animation:none !important}}
+#map{background:linear-gradient(180deg,#9cc8ee 0%,#cfe6f6 38%,#f1ece0 70%)}
+.gpsbox{background:#fff;border:1.5px solid #ffb25e;border-radius:16px;padding:.8rem 1rem;box-shadow:0 8px 24px #0a1f3d1f;animation:chipIn .5s cubic-bezier(.2,.8,.3,1) backwards}
+.gpsbox b{display:block;margin-bottom:.3rem}
+.gpsbox ol{margin:.2rem 0 .7rem;padding-inline-start:1.3rem;font-size:.9rem;color:var(--mute)}
+.gpsrow{display:flex;flex-wrap:wrap;gap:.5rem}
+.gpsrow .btn{padding:.5rem .8rem;font-size:.88rem}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -364,8 +374,8 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
     <button class="chip" id="b-retry" type="button" hidden>دریافت دوباره‌ی نقشه سه‌بعدی</button>
   </div>
   <div class="mapbar" id="w-actions" hidden>
-    <button class="chip" id="b-fav" type="button" aria-pressed="false">☆ افزودن به موردعلاقه‌ها</button>
-    <button class="chip" id="b-share" type="button">📤 اشتراک‌گذاری</button>
+    <button class="chip" style="--i:0" id="b-fav" type="button" aria-pressed="false">☆ افزودن به موردعلاقه‌ها</button>
+    <button class="chip" style="--i:1" id="b-share" type="button">📤 اشتراک‌گذاری</button>
   </div>
   <div id="chips" class="mapbar"></div>
   <p id="poi-note" class="small"></p>
@@ -669,35 +679,67 @@ async function search(text, explicit) {
 q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#btn-city').click(); } });
 
 /* ---------- موقعیت GPS (مرحله ۳) ---------- */
-function precisePos() {            // چند ثانیه موقعیت را دنبال می‌کند تا دقتش بهتر شود (حداکثر ۸ ثانیه یا دقت ۴۰ متر)
+function precisePos(onFix) {       // تا ۱۲ ثانیه بهترین دقت را دنبال می‌کند؛ با دقت ۲۰ متر یا بهتر زودتر تمام می‌شود
   return new Promise((res, rej) => {
     let best = null, done = false, id, tm;
-    const fin = () => { if (done) return; done = true; navigator.geolocation.clearWatch(id); clearTimeout(tm); best ? res(best) : rej({ code: 2 }); };
-    tm = setTimeout(fin, 8000);
-    id = navigator.geolocation.watchPosition((p) => { if (!best || p.coords.accuracy < best.coords.accuracy) best = p; if (p.coords.accuracy <= 40) fin(); },
-      (e) => { if (best) fin(); else { done = true; clearTimeout(tm); navigator.geolocation.clearWatch(id); rej(e); } }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    const fin = () => { if (done) return; done = true; navigator.geolocation.clearWatch(id); clearTimeout(tm); best ? res(best) : rej({ code: 3 }); };
+    tm = setTimeout(fin, 12000);
+    id = navigator.geolocation.watchPosition((p) => { if (!best || p.coords.accuracy < best.coords.accuracy) { best = p; if (onFix) onFix(p.coords.accuracy); } if (p.coords.accuracy <= 20) fin(); },
+      (e) => { if (best) fin(); else { done = true; clearTimeout(tm); navigator.geolocation.clearWatch(id); rej(e); } }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   });
 }
-$('#btn-gps').addEventListener('click', async () => {
-  if (!('geolocation' in navigator)) { say('این دستگاه یا محیط، موقعیت مکانی را پشتیبانی نمی‌کند. شهر را دستی انتخاب کن.', true); return; }
-  const btn = $('#btn-gps'); btn.disabled = true; say('در حال یافتن موقعیت دقیق شما… (چند ثانیه صبر کن)');
+const gpsClose = () => { const x = $('#gpsbox'); if (x) x.remove(); };
+function gpsHelp(kind) {
+  gpsClose();
+  const ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua), and = /Android/.test(ua);
+  const T = { off: 'موقعیت‌یاب (GPS) دستگاهت خاموش است 📍', denied: 'دسترسی به موقعیت برای شهرنما بسته است 🔒', time: 'موقعیت دقیق پیدا نشد؛ شاید داخل ساختمان هستی 🏢' }[kind];
+  const S = kind === 'denied'
+    ? (ios ? ['تنظیمات گوشی ← برنامه‌ی ایتا (یا Safari) ← موقعیت مکانی', 'گزینه‌ی «هنگام استفاده» را انتخاب کن'] : ['روی آیکن 🔒 کنار آدرس بزن (در ایتا: تنظیمات برنامه ← دسترسی‌ها)', '«موقعیت مکانی» را روی «اجازه» بگذار'])
+    : kind === 'time' ? ['به کنار پنجره یا فضای باز برو', 'اینترنت و GPS را چک کن و دوباره تلاش کن']
+    : ios ? ['تنظیمات ← حریم خصوصی ← سرویس‌های مکان را روشن کن'] : and ? ['نوار اعلان بالای گوشی را پایین بکش', 'روی «موقعیت مکانی / Location / GPS» بزن تا روشن شود'] : ['ویندوز: تنظیمات ← Privacy & security ← Location را روشن کن', 'مک: تنظیمات ← Privacy ← Location Services'];
+  const box = document.createElement('div'); box.id = 'gpsbox'; box.className = 'gpsbox';
+  const h = document.createElement('b'); h.textContent = T; const ol = document.createElement('ol');
+  for (const t of S.concat(['برگرد اینجا؛ خودکار دوباره تلاش می‌کنم (یا دکمه‌ی زیر را بزن)'])) { const li = document.createElement('li'); li.textContent = t; ol.append(li); }
+  const row = document.createElement('div'); row.className = 'gpsrow';
+  const mk = (t, f, alt) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn' + (alt ? ' btn-alt' : ''); x.textContent = t; x.addEventListener('click', f); row.append(x); };
+  mk('🔄 دوباره تلاش کن', gpsRun); mk('🌐 موقعیت تقریبی از اینترنت', gpsApprox, true); mk('✕', gpsClose, true);
+  box.append(h, ol, row); $('#btn-gps').after(box);
+}
+async function gpsGo(lat, lon, accuracy) {
+  let name = 'موقعیت شما', country = '', cc = '';
   try {
-    const pos = await precisePos(), { latitude: lat, longitude: lon, accuracy } = pos.coords;
-    let name = 'موقعیت شما', country = '', cc = '';
-    try {   // نام شهر از مختصات؛ اگر نشد، با مختصات ادامه می‌دهیم
-      const r = await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=fa&latitude=' + lat + '&longitude=' + lon);
-      name = r.city || r.locality || r.principalSubdivision || name;
-      country = r.countryName || ''; cc = r.countryCode || '';
-    } catch (e) { console.warn('[شهرنما] نام شهر از مختصات دریافت نشد', e); }
-    btn.disabled = false;
-    choose({ name, country, lat, lon, cc });
-    // نقشه روی نقطه‌ی دقیق خودت زوم می‌کند و یک نشانه‌ی آبی می‌گذارد
-    aiShow([{ name: 'موقعیت شما', lat, lon, k: 'me', zoom: 16.6, sub: 'دقت حدود ' + fa(Math.round(accuracy)) + ' متر' }], { defer: true });
-  } catch (err) {
-    btn.disabled = false;
-    say(err && err.code === 1 ? 'اجازه دسترسی به موقعیت داده نشد. شهر را دستی انتخاب کن.' : 'موقعیت شما پیدا نشد. شهر را دستی انتخاب کن.', true);
-  }
-});
+    const r = await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=fa&latitude=' + lat + '&longitude=' + lon);
+    name = r.city || r.locality || r.principalSubdivision || name; country = r.countryName || ''; cc = r.countryCode || '';
+  } catch (e) { console.warn('[شهرنما] نام شهر از مختصات دریافت نشد', e); }
+  choose({ name, country, lat, lon, cc });
+  aiShow([{ name: 'موقعیت شما', lat, lon, k: 'me', zoom: accuracy > 300 ? 14.5 : 16.6, sub: 'دقت حدود ' + fa(Math.round(accuracy)) + ' متر' }], { defer: true });
+}
+async function gpsApprox() {
+  say('در حال یافتن موقعیت تقریبی…');
+  try {
+    const r = await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=fa', 8000);
+    if (r.latitude == null) throw new Error('x'); gpsClose();
+    choose({ name: r.city || r.locality || r.principalSubdivision || 'موقعیت تقریبی', country: r.countryName || '', lat: r.latitude, lon: r.longitude, cc: r.countryCode || '' });
+    say('این موقعیت تقریبی است (از روی اینترنت). برای دقت بیشتر GPS را روشن کن و دوباره بزن.');
+  } catch (e) { say('موقعیت تقریبی هم پیدا نشد. شهر را دستی انتخاب کن.', true); }
+}
+let gpsBusy = false;
+async function gpsRun() {
+  if (gpsBusy) return;
+  if (!('geolocation' in navigator)) { say('این دستگاه یا محیط، موقعیت مکانی را پشتیبانی نمی‌کند. شهر را دستی انتخاب کن.', true); return; }
+  gpsBusy = true; const btn = $('#btn-gps'); btn.disabled = true; gpsClose(); say('در حال یافتن موقعیت دقیق شما… (چند ثانیه صبر کن)');
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const st = await navigator.permissions.query({ name: 'geolocation' }).catch(() => null);
+      if (st) { if (st.state === 'denied') throw { code: 1 }; st.onchange = () => { if (st.state === 'granted' && $('#gpsbox')) gpsRun(); }; }
+    }
+    const pos = await precisePos((a) => say('در حال یافتن موقعیت دقیق… دقت فعلی حدود ' + fa(Math.round(a)) + ' متر'));
+    await gpsGo(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+  } catch (err) { say(''); gpsHelp(err && err.code === 1 ? 'denied' : err && err.code === 3 ? 'time' : 'off'); }
+  finally { gpsBusy = false; btn.disabled = false; }
+}
+$('#btn-gps').addEventListener('click', gpsRun);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#gpsbox')) gpsRun(); });
 
 /* ---------- انتخاب شهر و دریافت آب‌وهوا (مرحله ۴) ---------- */
 let place = null, clockTimer;
@@ -1207,7 +1249,7 @@ function addParkTrees() {          // درخت‌های ریز روی پارک�
     if (!map.getLayer('park-trees')) map.addLayer({ id: 'park-trees', type: 'fill', source: 'om', 'source-layer': 'park', minzoom: 15, paint: { 'fill-pattern': 'trees', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0, 16, 0.9] } }, 'water');
   } catch (e) { /* رد شو */ }
 }
-function onStyle() { styleLayers(); addPoiLayers(); addExtraLayers(); addParkTrees(); ensureCity(); }
+function onStyle() { try { map.setLight({ anchor: 'map', position: [1.6, 205, 42], intensity: 0.42, color: '#fff4de' }); } catch (e) { /* رد شو */ } styleLayers(); addPoiLayers(); addExtraLayers(); addParkTrees(); ensureCity(); }
 function ensureCity() {
   // برای واقع‌گرایی، در همه‌ی دستگاه‌ها هندسه‌ی واقعی ساختمان‌های OSM را نگه می‌داریم.
   // مدل‌های تزئینیِ تولیدشده با Three.js ممکن است شکل واقعی بنا را تغییر دهند؛ بنابراین روی نقشه‌ی اصلی اعمال نمی‌شوند.
@@ -1340,7 +1382,7 @@ async function mapShow(p) {
     useProto();
     map = new maplibregl.Map({ container: 'map', style: buildStyle(p),
       ...(flat() ? camera(p) : { ...camera(p), zoom: 13.2, pitch: 0, bearing: 0 }), maxPitch: 60, attributionControl: { compact: true },
-      pixelRatio: Math.min(window.devicePixelRatio || 1, lite || weakDev ? 1.25 : 1.75), fadeDuration: weakDev ? 120 : 200, antialias: !weakDev, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: weakDev ? 140 : 320, crossSourceCollisions: false });
+      pixelRatio: Math.min(window.devicePixelRatio || 1, lite || weakDev ? 1.1 : 1.75), fadeDuration: weakDev ? 120 : 200, antialias: !weakDev, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: weakDev ? 140 : 320, crossSourceCollisions: false });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
     map.on('style.load', onStyle);
     { const wrap = $('#map-wrap'); let fxT;
@@ -1414,7 +1456,7 @@ let lastHarvest = 0;
 function harvestPOIs() {      // مکان‌های همه‌ی کاشی‌هایی که الان بارگذاری شده‌اند، بدون محدودیت شعاع
   if (!map || !place || rasterMode || !map.getSource('om') || map.getZoom() < 12.5) return;
   { const cc = map.getCenter(); if (havM(cc.lat, cc.lng, place.lat, place.lon) > POI_R(place) * 1.6) return; }   // نقشه جای دیگری است؛ کاری نداریم
-  if (performance.now() - lastHarvest < 1500) return; lastHarvest = performance.now();   // حداکثر هر ۴ ثانیه
+  if (performance.now() - lastHarvest < (weakDev ? 4000 : 1500)) return; lastHarvest = performance.now();   // حداکثر هر ۴ ثانیه
   let n = 0;
   // کاشی‌های شهر قبلی تا چند لحظه هنوز در حافظه‌ی نقشه‌اند؛ فقط مکان‌های نزدیک به شهر انتخاب‌شده پذیرفته می‌شود
   const maxD = POI_R(place) * 1.5, kxp = 111320 * Math.cos(place.lat * Math.PI / 180);
@@ -1553,7 +1595,7 @@ async function cityPOIs(p) {
 let syncT = 0, syncAt = 0;
 function syncPOI() {      // به‌روزرسانی نقشه و شمارنده‌ها حداکثر هر ۰٫۷ ثانیه؛ برای شهرهای بزرگ روانی نقشه را حفظ می‌کند
   const d = performance.now() - syncAt;
-  if (d > 350) syncNow(); else if (!syncT) syncT = setTimeout(syncNow, 350 - d);
+  const iv = weakDev ? 900 : 350; if (d > iv) syncNow(); else if (!syncT) syncT = setTimeout(syncNow, iv - d);
 }
 function syncNow() {
   clearTimeout(syncT); syncT = 0; syncAt = performance.now();
@@ -1597,26 +1639,30 @@ function popupNode(o) {
   return d;
 }
 function renderMarkers() { applyFilter(); }
-function renderChips() {
-  const box = $('#chips'); box.replaceChildren();
-  for (const k of Object.keys(CATS)) {
-    const n = pois.filter((o) => o.c === k).length;
-    if (!n) continue;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip';
-    b.textContent = CATS[k][0] + ' ' + CATS[k][1] + ' (' + fa(n) + ')';
-    b.setAttribute('aria-pressed', String(active.has(k)));
-    b.addEventListener('click', () => {
-      active.has(k) ? active.delete(k) : active.add(k);
-      b.setAttribute('aria-pressed', String(active.has(k))); renderMarkers(); applyFilter(); updateFlags();
-    });
-    box.append(b);
-  }
+const chipBtn = new Map();
+function renderChips() {      // دکمه‌ها دوباره ساخته نمی‌شوند؛ فقط عدد به‌روز می‌شود و دکمه‌ی تازه با انیمیشن پله‌ای می‌آید
+  const box = $('#chips'), keys = Object.keys(CATS), cnt = {};
+  for (const o of pois) cnt[o.c] = (cnt[o.c] || 0) + 1;
+  keys.forEach((k, ix) => {
+    const n = cnt[k] || 0; let b = chipBtn.get(k);
+    if (!n) { if (b) { b.remove(); chipBtn.delete(k); } return; }
+    const txt = CATS[k][0] + ' ' + CATS[k][1] + ' (' + fa(n) + ')';
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'chip pop'; b.style.setProperty('--i', chipBtn.size);
+      b.setAttribute('aria-pressed', String(active.has(k)));
+      b.addEventListener('click', () => { active.has(k) ? active.delete(k) : active.add(k); b.setAttribute('aria-pressed', String(active.has(k))); renderMarkers(); applyFilter(); updateFlags(); });
+      b.addEventListener('animationend', () => b.classList.remove('pop'), { once: true });
+      let nx = null; for (let j = ix + 1; j < keys.length && !nx; j++) nx = chipBtn.get(keys[j]);
+      box.insertBefore(b, nx || null); chipBtn.set(k, b);
+    }
+    if (b.textContent !== txt) b.textContent = txt;
+  });
 }
 function loadPOIs() {
   poiStore.clear(); poiIdx.clear(); pbMap.clear(); pbPush(); aiClear(); lmN = 0; lastHarvest = 0; clearMeshes(); syncNow(); built = null; poiState = 'loading'; setPoiNote();
   mapP.then(() => { if (map) map.once('idle', () => refreshCity(true)); });
-  cityPOIs(place);
+  { const pp = place; let go = false; const run = () => { if (go || place !== pp) return; go = true; cityPOIs(pp); };   // درخواست‌های سنگین مکان‌ها بعد از رسیدن نقشه می‌آیند تا با دانلود نقشه رقابت نکنند
+    mapP.then(() => { if (map) map.once('idle', run); }); setTimeout(run, weakDev ? 3500 : 1200); }
 }
 
 /* ---------- شهر سه‌بعدی دست‌ساز با Three.js: سقف شیروانی، درخت، بیمارستان، گنبد فیروزه‌ای ---------- */
@@ -1962,6 +2008,10 @@ function isDomain(t) {
   return t.includes('اب و هوا');
 }
 const FAQ = [
+  [/(gps|جی ?پی ?اس|لوکیشن|موقعیت).*(خاموش|روشن|کار نمی|نمیاد|پیدا نشد|نمی ?شه)/, 'اگر موقعیت‌یاب خاموش باشد، شهرنما مراحل روشن‌کردنش را نشان می‌دهد و بعد از روشن‌شدن خودکار دوباره تلاش می‌کند. اگر نشد، دکمه‌ی «موقعیت تقریبی از اینترنت» شهرت را پیدا می‌کند.'],
+  [/(مورد ?علاقه|علاقه ?مندی|ذخیره).*(چطور|چگونه|چیه|کجا|کار)|(چطور|چگونه).*(مورد ?علاقه|ذخیره)/, 'زیر نقشه دکمه‌ی «☆ افزودن به موردعلاقه‌ها» هست؛ شهر انتخاب‌شده را ذخیره می‌کند و بالای صفحه به‌صورت دکمه‌ی سریع می‌آید (تا ۸ شهر).'],
+  [/(اشتراک|شیر|share).*(چطور|چگونه|چیه|کجا|کار)|(چطور|چگونه).*(اشتراک|شیر|بفرستم)/, 'زیر نقشه دکمه‌ی «📤 اشتراک‌گذاری» هست؛ هوای شهر و لینک برنامه را برای دوستانت می‌فرستد.'],
+  [/(دکمه|دسته).*(مسجد|پارک|بیمارستان|رنگی)|(مسجد|پارک).*(دکمه|فیلتر|پنهان)/, 'دکمه‌های رنگی زیر نقشه (مسجد، پارک، بیمارستان و ...) تعداد هر مکان را نشان می‌دهند؛ با زدن هرکدام، نشانه‌هایش روی نقشه پنهان یا نمایان می‌شود.'],
   [/حالت سبک/, 'حالت سبک نقشه را ساده‌تر می‌کند (بدون ساختمان‌های سه‌بعدی و جزئیات تزئینی) تا روی گوشی‌های کند روان‌تر کار کند. دکمه‌اش زیر نقشه است؛ اگر بخواهی خودم روشنش می‌کنم: بگو «حالت سبک را روشن کن».'],
   [/(سه ?بعدی).*(چیه|چطور|چگونه|چرا|کار|نمیاد|نمیشه|نمی شه)|(چیه|چطور|چگونه|چرا).*(سه ?بعدی)/, 'نقشه‌ی سه‌بعدی برای شهرهای ایران و پایتخت کشورها ساخته می‌شود؛ خیابان‌ها، پارک‌ها و ساختمان‌ها حجم دارند. نقشه را بکش، با دو انگشت زوم کن و برای چرخاندن دو انگشت را بچرخان. اگر گوشی‌ات کند است حالت سبک را امتحان کن.'],
   [/اف ?لاین|بدون اینترنت|نت ندارم|اینترنت (قطع|ندارم)/, 'آخرین داده‌هایی که دیده‌ای (هوا، مکان‌های شهر و ...) در گوشی ذخیره می‌شود و بدون اینترنت هم نشان داده می‌شود؛ با برگشتن اینترنت خودکار به‌روز می‌شود. نقشه‌ی جدید و جست‌وجوی شهر تازه البته اینترنت می‌خواهد.'],
@@ -2118,9 +2168,16 @@ function imamParts() {
   [[15, 25, 28, '#2a7fc0'], [14, 28, 33, '#2a8fc7'], [12, 33, 40, '#2fa0d0'], [9, 40, 46, '#2fa0d0'], [5, 46, 51, '#2a8fc7'], [2, 51, 55, '#e8c968']].forEach(([r, b, t, c]) => P.push(['c', 0, -92, r, b, t, c, 18]));
   return P;
 }
-function argParts() {
-  const P = [[-5.8, 0, 4.4, 7.2, 0, 7.6, '#c98a5a'], [5.8, 0, 4.4, 7.2, 0, 7.6, '#c98a5a'], [0, 0, 16, 7.2, 4.6, 7.6, '#c98a5a'], [0, 3.7, 12, 0.5, 1, 7.4, '#2f7fc1'], [0, -3.7, 12, 0.5, 1, 7.4, '#3a8fb0'], [0, 0, 16.6, 7.8, 7.6, 8.2, '#a96f46']];
-  for (const x of [-7, -4.2, -1.4, 1.4, 4.2, 7]) P.push(['c', x, 2.8, 0.75, 8.2, 11.2, '#2f9fb8', 8]);
+function argParts() {       // سردر ارگ سمنان: دو برج آجری با کنگره، طاق جناغی، کاشی آبی و نقارخانه
+  const B = '#b8703f', D = '#a2603a', L = '#c98a5a', T = '#2f7fc1', P = [[0, 0, 26, 7.8, 0, 0.5, '#9c9486']];
+  for (const sg of [-1, 1]) {
+    P.push([sg * 9.2, 0, 5.6, 6.4, 0, 17, B], [sg * 9.2, 0, 6.6, 7.4, 17, 17.8, D], [sg * 9.2, -3.25, 2.4, 0.4, 8.5, 14.5, T]);
+    for (const dx of [-2.6, 0, 2.6]) for (const dy of [-2.8, 2.8]) P.push([sg * 9.2 + dx, dy, 1.1, 1.1, 17.8, 19.2, L]);
+    for (const [inner, base, top] of [[3.3, 0, 8], [2.6, 8, 9.6], [1.6, 9.6, 10.8], [0.6, 10.8, 11.6]]) P.push([sg * (inner + 6.4) / 2, 0, 6.4 - inner, 5, base, top, B]);
+  }
+  P.push([0, 0, 12.8, 5.2, 11.6, 14.4, B], [0, -2.7, 8.6, 0.4, 11.9, 14, T], [0, 0, 13.8, 5.8, 14.4, 15.2, D], [0, 0, 7, 4, 15.2, 16.4, L]);
+  for (const x of [-3, 3]) for (const y of [-1.6, 1.6]) P.push(['c', x, y, 0.35, 16.4, 19, B, 8]);
+  P.push(['c', 0, 0, 3.8, 19, 19.9, '#2f9fb8', 14]);
   return P;
 }
 function qoqnusParts() {
@@ -2149,6 +2206,7 @@ for (const f of FAMOUS) { if (f.lat) famPos.set(f.id, { lat: f.lat, lon: f.lon }
 function havM(a, b, c, d) { const r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r * Math.cos((a + c) / 2 * r); return 6371000 * Math.hypot(x, y); }
 function famPush() {
   try {
+    { const a = famPos.get('arg'), q = famPos.get('qoqnus'); if (a && q && havM(a.lat, a.lon, q.lat, q.lon) < 90) famPos.set('qoqnus', { lat: q.lat, lon: q.lon + 110 / (111320 * Math.cos(q.lat * Math.PI / 180)) }); }
     const fs = [], ps = [];
     for (const f of FAMOUS) { const p = famPos.get(f.id); if (!p) continue; fs.push(...partsToFeatures(f.parts(), p.lon, p.lat, f.ang * Math.PI / 180)); ps.push({ type: 'Feature', properties: { name: f.name }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }); }
     const a = map && map.getSource('fm'), b = map && map.getSource('fmp');
@@ -2514,7 +2572,7 @@ async function gpsPlace(lat, lon) {
   try { const r = await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=fa&latitude=' + lat + '&longitude=' + lon, 6000); name = r.city || r.locality || r.principalSubdivision || name; country = r.countryName || ''; cc = r.countryCode || ''; } catch (e) { /* ادامه */ }
   return { name, country, lat, lon, cc };
 }
-const AI_HELP = 'سلام! من دستیار شهرنما هستم 🤖\nاز داده‌های واقعی همین برنامه (هوا، کیفیت هوا، مکان‌های شهر) جواب می‌دهم و پیشنهادها را روی نقشه نشان می‌دهم. مثلاً بپرس:\n• هوای تهران الان چگونه است؟\n• برای گردش کجا برم؟\n• کدام شهر هوای پاک‌تری دارد؟\n• نزدیک‌ترین پارک به من کجاست؟\n• برای سفر به تهران چه زمانی هوا مناسب‌تر است؟\n• اصفهان کجاست؟ (روی نقشه نشانت می‌دهم)\n• ۱۰ تا مکان شاخص سمنان را بگو\n• مشهد به سمنان نزدیک‌تر است یا تهران؟\n• برنامه‌ی سفر ۲ روزه‌ی اصفهان بچین\n• گرم‌ترین شهر ایران کدام است؟\n• چند مسجد در این شهر هست؟';
+const AI_HELP = 'سلام! من دستیار شهرنما هستم 🤖\nدرباره‌ی هوا، کیفیت هوا، شهرها، مکان‌ها و کار با همین برنامه هر چی بخوای بپرس؛ پیشنهادها رو روی نقشه هم نشونت می‌دم. مثلاً:\n• هوای تهران الان چگونه است؟\n• برای گردش کجا برم؟\n• نزدیک‌ترین پارک به من کجاست؟\n• برنامه‌ی سفر ۲ روزه‌ی اصفهان بچین';
 const aiCtx = { city: null, pending: null };
 const OFF = ['سؤالت به شهرنما مربوط نیست 🙂 من فقط درباره‌ی آب‌وهوا، کیفیت هوا، شهرها، مکان‌ها و کار با نقشه‌ی همین برنامه جواب می‌دهم.', 'این یکی از دایره‌ی کار من بیرون است 😅 من فقط درباره‌ی هوا، شهرها، مکان‌ها و نقشه‌ی شهرنما کمک می‌کنم.', 'متأسفم، این سؤال ربطی به شهرنما ندارد. درباره‌ی هوای شهرها، جاهای دیدنی، نزدیک‌ترین مکان‌ها یا نقشه بپرس تا کمکت کنم.'];
 let offI = 0;
@@ -2612,7 +2670,12 @@ async function aiOne(text) {
   if (intent === 'unknown') {
     if (city) intent = 'weather';
     else if (q.domain) return { text: 'سؤالت را کامل متوجه نشدم، ولی به شهرنما مربوط است 🙂 اسم شهر یا مکان را هم بنویس تا دقیق‌تر جواب بدهم. مثلاً:', chips: ['آب و هوای تهران ساعت ۱۰ شب امشب؟', 'چه ساعتی بارون میاد؟', 'برای دوچرخه‌سواری مناسبه؟', 'اصفهان کجاست؟'] };
-    else return { text: OFF[offI++ % OFF.length], chips: OFF_CHIPS };
+    else {
+      let hit = null;      // کلمه‌ی کوتاهی که شاید اسم شهر یا مکانی ناشناخته باشد
+      if (t.split(' ').length <= 3 && t.length >= 3) { try { const rs = await find(text), r = rs && (rs.find((x) => x.cc === 'IR') || rs[0]); if (r && (normT(r.name).includes(t) || t.includes(normT(r.name)))) hit = r; } catch (e) { /* رد شو */ } }
+      if (hit) { city = { name: hit.name, country: hit.country, lat: hit.lat, lon: hit.lon, cc: hit.cc, pop: hit.pop, capital: hit.capital }; intent = 'weather'; }
+      else return { text: OFF[offI++ % OFF.length], chips: OFF_CHIPS };
+    }
   }
   if (intent === 'hello' || intent === 'help') return { text: AI_HELP };
   if (intent === 'thanks') return { text: 'خواهش می‌کنم 🌹 اگر سؤال دیگری درباره‌ی هوا یا شهرها داری بپرس.', chips: OFF_CHIPS };
@@ -2652,7 +2715,7 @@ function aiScroll() { aiLog.scrollTop = aiLog.scrollHeight; }
 function aiMsg(who, text) { const d = document.createElement('div'); d.className = 'ai-m ' + who; d.textContent = text; aiLog.append(d); aiScroll(); return d; }
 function aiChips(list) {
   aiSug.replaceChildren();
-  for (const s of list || []) { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.addEventListener('click', () => aiAsk(s)); aiSug.append(b); }
+  (list || []).forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pop'; b.style.setProperty('--i', i); b.textContent = s; b.addEventListener('click', () => aiAsk(s)); aiSug.append(b); });
 }
 function aiMin(on) { aiEl.classList.toggle('min', on); $('#ai-min').textContent = on ? '▴' : '▾'; }
 function aiRender(r) {
@@ -2682,7 +2745,7 @@ async function aiAsk(text) {
 }
 function aiOpen() {
   aiEl.hidden = false; aiFab.classList.add('off'); void aiEl.offsetWidth; aiEl.classList.add('open'); aiMin(false);
-  if (!aiGreeted) { aiGreeted = true; aiMsg('bot', AI_HELP); aiChips(['هوای تهران الان چگونه است؟', 'برای گردش کجا برم؟', 'کدام شهر هوای پاک‌تری دارد؟', 'نزدیک‌ترین پارک به من کجاست؟', 'برای سفر به تهران چه زمانی هوا مناسب‌تر است؟']); }
+  if (!aiGreeted) { aiGreeted = true; aiMsg('bot', AI_HELP); aiChips(['هوای تهران الان چگونه است؟', 'برای گردش کجا برم؟', 'نزدیک‌ترین پارک به من کجاست؟', 'برنامه‌ی سفر ۲ روزه‌ی اصفهان بچین']); }
   setTimeout(() => aiIn.focus({ preventScroll: true }), 400);
 }
 function aiClose() { aiEl.classList.remove('open', 'min'); aiFab.classList.remove('off'); setTimeout(() => { if (!aiEl.classList.contains('open')) aiEl.hidden = true; }, 400); }
