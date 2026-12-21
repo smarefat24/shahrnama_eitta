@@ -1082,7 +1082,7 @@ function buildStyle(pl) {
 function styleLayers() {
   if (!map || !map.getLayer('b3d')) return;
   // حجم ساختمان‌ها و خطوط لبه فقط در حالت سه‌بعدی نمایش داده می‌شوند.
-  for (const id of ['b3d', 'b3d-outline', 'pb3d', 'fm3d']) {
+  for (const id of ['b3d', 'b3d-outline', 'pb3d', 'fm3d', 'tr3d']) {
     if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', flat() ? 'none' : 'visible');
   }
   try { if (map.getLayer('b2d')) map.setLayerZoomRange('b2d', 13, flat() ? 24 : 15.2); } catch (e) { /* رد شو */ }
@@ -1117,7 +1117,12 @@ function addPoiLayers() {
     'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['get', 'base']],
     'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['get', 'top']],
     'fill-extrusion-opacity': 0.98, 'fill-extrusion-vertical-gradient': true } });
-  if (flat() && map.getLayer('pb3d')) map.setLayoutProperty('pb3d', 'visibility', 'none');
+  map.addSource('trees', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, buffer: 0, tolerance: 0.4 });
+  map.addLayer({ id: 'tr3d', type: 'fill-extrusion', source: 'trees', minzoom: 14.8, paint: { 'fill-extrusion-color': ['get', 'col'],
+    'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.8, ['get', 'base']],
+    'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.8, ['get', 'top']],
+    'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.4, 0.97], 'fill-extrusion-vertical-gradient': true } });
+  if (flat()) for (const id of ['pb3d', 'tr3d']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
   map.addSource('lm', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'lm', type: 'fill-extrusion', source: 'lm', minzoom: 15.5, paint: { 'fill-extrusion-color': ['get', 'col'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 1 } });
   map.addLayer({ id: 'poi-pin', type: 'symbol', source: 'poi', minzoom: 14, layout: { 'icon-image': ['concat', 'pin-', ['get', 'c']], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
@@ -1259,11 +1264,14 @@ function makePark(o) {      // فقط برای پارکِ بدون هیچ چند
   for (let i = 0; i < 6; i++) { const t = rnd() * 6.2832, d = 5 + rnd() * 13; out.push(...treeFeats(o.lon + d * Math.cos(t) / kx, o.lat + d * Math.sin(t) / 111320, 1.7 + rnd() * 0.9, 4.2 + rnd() * 2, i)); }
   return out;
 }
-const treeSeen = new Set(); let treeN = 0;
+const treeSeen = new Set(), treeMap = new Map(); let treeN = 0, plantT = 0;
+const treePush = () => { try { const sc = map && map.getSource('trees'); if (sc) sc.setData({ type: 'FeatureCollection', features: [...treeMap.values()].flat() }); } catch (e) { /* رد شو */ } };
+const plantSoon = (ms) => { clearTimeout(plantT); plantT = setTimeout(plantTrees, ms == null ? (weakDev ? 140 : 60) : ms); };
 const rh = (a, b, c) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + c * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function plantTrees() {       // درخت‌ها درون شکل واقعی پارک‌ها (مستطیل، L شکل، ...) کاشته می‌شوند؛ تعدادشان به مساحت بستگی دارد
-  if (!map || rasterMode || flat() || map.getZoom() < 15.6) return;
-  const cap = weakDev ? 500 : 1500; if (treeN >= cap) return;
+  if (!map || rasterMode || flat() || map.getZoom() < 15) return;
+  if (map.isMoving()) { plantSoon(250); return; }
+  const cap = weakDev ? 500 : 1500; if (treeN >= cap) { treeSeen.clear(); treeMap.clear(); treeN = 0; treePush(); }
   const b = map.getBounds(), w = b.getWest(), e = b.getEast(), so = b.getSouth(), no = b.getNorth(), lat0 = (so + no) / 2;
   const dLon = 16 / (111320 * Math.cos(lat0 * Math.PI / 180)), dLat = 16 / 111320;
   const SRC = [['park', null], ['landcover', ['all', ['==', ['get', 'class'], 'grass'], ['in', ['get', 'subclass'], ['literal', ['park', 'garden', 'village_green', 'recreation_ground']]]]], ['landuse', ['in', ['get', 'class'], ['literal', GREEN_LU]]]];
@@ -1282,12 +1290,12 @@ function plantTrees() {       // درخت‌ها درون شکل واقعی پا
         if (!inPoly([lon, lat], g)) continue;
         treeSeen.add(key);
         if (rh(ix, iy, 3) > 0.7) continue;
-        pbMap.set('tr:' + key, treeFeats(lon, lat, 1.7 + rh(ix, iy, 4) * 1.0, 4.2 + rh(ix, iy, 5) * 2.4, ix + iy)); treeN++; added++;
-        if (added >= 220 || treeN >= cap) break outer;
+        treeMap.set(key, treeFeats(lon, lat, 1.7 + rh(ix, iy, 4) * 1.0, 4.2 + rh(ix, iy, 5) * 2.4, ix + iy)); treeN++; added++;
+        if (added >= (weakDev ? 170 : 320) || treeN >= cap) break outer;
       }
     }
   }
-  if (added) { pbPush(); setTimeout(plantTrees, weakDev ? 300 : 120); }
+  if (added) { treePush(); plantSoon(weakDev ? 160 : 50); }
 }
 function updatePB() {
   if (!map || !place || rasterMode || !map.getSource('pb') || map.getZoom() < 14.2 || !map.areTilesLoaded()) return;
@@ -1303,7 +1311,7 @@ function updatePB() {
     pbMap.set(k, makeBuilding(o, roadAngle(o))); ch = true;
   }
   if (ch) { pbPush(); updateFlags(); }
-  plantTrees();
+  plantSoon();
   if (more) setTimeout(updatePB, weakDev ? 260 : 80);
 }
 function addParkTrees() {          // درخت‌های ریز روی پارک‌ها و فضای سبز (فقط از زوم ۱۵)
@@ -1467,6 +1475,7 @@ async function mapShow(p) {
       const lite2 = (on) => { if (!weakDev || !map) return; for (const id of ['lane', 'lane2', 'b3d-outline', 'path']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'none' : (id === 'b3d-outline' && flat() ? 'none' : (lowFx && id !== 'path' ? 'none' : 'visible'))); };
       map.on('movestart', (e) => { wrap.classList.add('moving'); document.body.classList.add('mm'); if (e && e.originalEvent) { clearTimeout(fxT); lite2(true); } });
       map.on('moveend', () => { wrap.classList.remove('moving'); document.body.classList.remove('mm'); clearTimeout(fxT); fxT = setTimeout(() => lite2(false), 180); }); }
+    map.on('moveend', () => plantSoon()); map.on('idle', () => plantSoon()); map.on('sourcedata', (e) => { if (e.sourceId === 'om' && e.isSourceLoaded) plantSoon(); });
     if ('IntersectionObserver' in window) new IntersectionObserver((en) => document.body.classList.toggle('hdr-off', !en[0].isIntersecting)).observe($('#top'));
     let it; map.on('idle', () => { clearTimeout(it); it = setTimeout(updatePB, 250); }); fxWatch(map);
     let rt; map.on('moveend', () => { clearTimeout(rt); rt = setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { refreshCity(); updateFlags(); }), 500); });
