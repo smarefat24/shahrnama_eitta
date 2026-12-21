@@ -604,20 +604,25 @@ function tidyPlaces(arr) {     // استان و شهرستان هم‌نام ح�
   }
   return out;
 }
-async function find(text) {
-  try {
-    const d = await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=fa&name=' + encodeURIComponent(text), 6000);
-    return tidyPlaces((d.results || []).map((p) => ({ name: p.name, country: p.country || '', sub: p.admin1 || '',
-      lat: p.latitude, lon: p.longitude, tz: p.timezone, pop: p.population, elev: p.elevation,
-      cc: p.country_code, capital: p.feature_code === 'PPLC', fc: p.feature_code })));
-  } catch (e1) {            // سرویس اصلی در دسترس نبود؛ جایگزین OpenStreetMap
-    try {
-      const d = await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&featureType=settlement&extratags=1&accept-language=fa&q=' + encodeURIComponent(text));
-      return tidyPlaces(d.map((p) => ({ name: p.name || String(p.display_name).split(/[,،]/)[0],
-        country: (p.address && p.address.country) || '', sub: (p.address && p.address.state) || '', lat: +p.lat, lon: +p.lon,
-        cc: String((p.address && p.address.country_code) || '').toUpperCase(), capital: !!(p.extratags && p.extratags.capital === 'yes') })));
-    } catch (e2) { throw e1; }
+const faNorm = (x) => String(x).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[ۀةە]/g, 'ه').replace(/‌/g, ' ').replace(/\s+/g, ' ').trim();
+const faCanon = (x) => faNorm(x).replace(/[آأإ]/g, 'ا');
+const CITY_EN = {};
+('تهران:Tehran,مشهد:Mashhad,اصفهان:Isfahan,کرج:Karaj,شیراز:Shiraz,تبریز:Tabriz,قم:Qom,اهواز:Ahvaz,کرمانشاه:Kermanshah,ارومیه:Urmia,رشت:Rasht,زاهدان:Zahedan,کرمان:Kerman,همدان:Hamadan,یزد:Yazd,اردبیل:Ardabil,بندر عباس:Bandar Abbas,اراک:Arak,زنجان:Zanjan,سنندج:Sanandaj,قزوین:Qazvin,خرم اباد:Khorramabad,گرگان:Gorgan,ساری:Sari,بوشهر:Bushehr,بیرجند:Birjand,ایلام:Ilam,شهرکرد:Shahr-e Kord,شهر کرد:Shahr-e Kord,یاسوج:Yasuj,بجنورد:Bojnord,سمنان:Semnan,کاشان:Kashan,دزفول:Dezful,ابادان:Abadan,خرمشهر:Khorramshahr,ماهشهر:Mahshahr,بابل:Babol,امل:Amol,نیشابور:Neyshabur,سبزوار:Sabzevar,ایرانشهر:Iranshahr,چابهار:Chabahar,کیش:Kish,قشم:Qeshm,لار:Lar,جهرم:Jahrom,فسا:Fasa,مرودشت:Marvdasht,کازرون:Kazerun,ساوه:Saveh,ورامین:Varamin,شهریار:Shahriar,اسلامشهر:Eslamshahr,ری:Rey,رفسنجان:Rafsanjan,سیرجان:Sirjan,بم:Bam,جیرفت:Jiroft,ملایر:Malayer,نهاوند:Nahavand,بروجرد:Borujerd,خوی:Khoy,مراغه:Maragheh,میانه:Mianeh,مهاباد:Mahabad,بوکان:Bukan,سقز:Saqqez,مریوان:Marivan,بانه:Baneh,ایذه:Izeh,بهبهان:Behbahan,مسجد سلیمان:Masjed Soleyman,گناباد:Gonabad,تربت حیدریه:Torbat-e Heydariyeh,قوچان:Quchan,شاهرود:Shahrud,دامغان:Damghan,گنبد کاووس:Gonbad-e Kavus,رامسر:Ramsar,چالوس:Chalus,نوشهر:Nowshahr,لاهیجان:Lahijan,بندر انزلی:Bandar-e Anzali,انزلی:Bandar-e Anzali,استارا:Astara,اردکان:Ardakan,میبد:Meybod,طبس:Tabas,خوانسار:Khansar,نجف اباد:Najafabad,خمینی شهر:Khomeyni Shahr,شاهین شهر:Shahin Shahr,نطنز:Natanz,دماوند:Damavand,فیروزکوه:Firuzkuh,گرمسار:Garmsar,پاسارگاد:Pasargadae,تخت جمشید:Persepolis,کیش:Kish,بندر لنگه:Bandar Lengeh,دهلران:Dehloran,سراوان:Saravan,زابل:Zabol,خاش:Khash,ایلام:Ilam,خرم اباد:Khorramabad,اسدآباد:Asadabad,تویسرکان:Tuyserkan,قائمشهر:Qaem Shahr,تنکابن:Tonekabon,رودسر:Rudsar,فومن:Fuman,لنگرود:Langarud,سلماس:Salmas,پیرانشهر:Piranshahr,اهر:Ahar,جلفا:Jolfa,مرند:Marand,سراب:Sarab,بناب:Bonab,شبستر:Shabestar,آذرشهر:Azarshahr,ورزقان:Varzaqan').split(',').forEach((p) => { const [fa, en] = p.split(':'); CITY_EN[faCanon(fa)] = en; });
+function mapOM(p) { return { name: faNorm(p.name), country: p.country || '', sub: p.admin1 || '', lat: p.latitude, lon: p.longitude, tz: p.timezone, pop: p.population, elev: p.elevation, cc: p.country_code, capital: p.feature_code === 'PPLC', fc: p.feature_code }; }
+async function omSearch(name) { const d = await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=fa&name=' + encodeURIComponent(name), 6000); return (d.results || []).map(mapOM); }
+async function nominatimFind(name) {
+  const d = await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&featureType=settlement&extratags=1&accept-language=fa&q=' + encodeURIComponent(name));
+  return d.map((p) => ({ name: faNorm(p.name || String(p.display_name).split(/[,،]/)[0]), country: (p.address && p.address.country) || '', sub: (p.address && p.address.state) || '', lat: +p.lat, lon: +p.lon, cc: String((p.address && p.address.country_code) || '').toUpperCase(), capital: !!(p.extratags && p.extratags.capital === 'yes') }));
+}
+async function find(text) {      // املای متفاوت، اعراب و حروف عربی (ي ك) و نام انگلیسی شهر هم پشتیبانی می‌شود
+  const t = faNorm(text), en = CITY_EN[faCanon(text)], names = [...new Set([t, faCanon(text), en].filter(Boolean))].slice(0, 3);
+  let all = [], failed = 0;
+  await Promise.all(names.map((n) => omSearch(n).then((r) => all.push(...r), () => { failed++; })));
+  if (!all.length) {            // سرویس اصلی خالی یا خراب بود؛ جایگزین OpenStreetMap
+    for (const n of names) { try { all.push(...await nominatimFind(n)); if (all.length) break; } catch (e) { /* رد شو */ } }
+    if (!all.length && failed === names.length) throw new Error('search');
   }
+  return tidyPlaces(all);
 }
 
 function famSearch(nq) {          // مکان‌های معروفِ سه‌بعدی (محلی و فوری)
@@ -1228,25 +1233,61 @@ function famCover(o) {      // اگر نزدیک یک مدل ویژه‌ی دس�
   try { if (['mosque', 'park', 'hospital', 'education'].includes(o.c)) return false; for (const f of FAMOUS) { const p = famPos.get(f.id); if (p && havM(o.lat, o.lon, p.lat, p.lon) < 85) return true; } } catch (e) { /* هنوز آماده نیست */ }
   return false;
 }
-function parkBare(o) {
-  try { const pt = map.project([o.lon, o.lat]); return !map.queryRenderedFeatures([[pt.x - 8, pt.y - 8], [pt.x + 8, pt.y + 8]], { layers: ['park'] }).length; } catch (e) { return true; }
+const GREEN_LU = ['park', 'garden', 'village_green', 'recreation_ground', 'playground'];
+function hasGreenShape(o) {      // آیا برای این پارک، چندضلعیِ واقعی روی نقشه هست؟
+  try {
+    const pt = map.project([o.lon, o.lat]), p2 = map.project([o.lon, o.lat + 70 / 111320]), r = Math.max(10, Math.abs(pt.y - p2.y)), bx = [[pt.x - r, pt.y - r], [pt.x + r, pt.y + r]];
+    return map.queryRenderedFeatures(bx, { layers: ['park'] }).length > 0
+      || map.queryRenderedFeatures(bx, { layers: ['landcover'], filter: ['==', ['get', 'class'], 'grass'] }).length > 0
+      || map.queryRenderedFeatures(bx, { layers: ['landuse'], filter: ['in', ['get', 'class'], ['literal', GREEN_LU]] }).length > 0;
+  } catch (e) { return false; }
 }
-function makePark(o) {      // پارکِ بدون چندضلعی: چمن + درخت‌های سه‌بعدی
+function treeFeats(lon, lat, r, h, i) {     // یک درخت: تنه‌ی باریک + تاج مخروطیِ پله‌ای
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), out = [];
+  const ring = (rr, n) => { const a = []; for (let j = 0; j <= n; j++) { const t = j / n * 6.2832; a.push([lon + rr * Math.cos(t) / kx, lat + rr * Math.sin(t) / 111320]); } return a; };
+  const f = (rr, base, top, col, n) => out.push({ type: 'Feature', properties: { col, base, top, g: 0 }, geometry: { type: 'Polygon', coordinates: [ring(rr, n)] } });
+  f(0.32, 0.01, 2.2, '#7a5a34', 6);
+  f(r, 1.9, 1.9 + h * 0.45, i % 3 ? '#2f7d32' : '#3d8f3a', 9); f(r * 0.7, 1.9 + h * 0.45, 1.9 + h * 0.8, i % 3 ? '#3f9a3a' : '#4fae48', 9);
+  if (!weakDev) f(r * 0.38, 1.9 + h * 0.8, 1.9 + h, '#62bd57', 8);
+  return out;
+}
+function makePark(o) {      // فقط برای پارکِ بدون هیچ چندضلعی: یک لکه‌ی سبز کوچک با چند درخت
   const kx = 111320 * Math.cos(o.lat * Math.PI / 180), out = []; let h = 7; for (const ch of o.name || 'p') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
-  const ring = (x, y, r, n) => { const a = []; for (let i = 0; i <= n; i++) { const t = i / n * 6.2832; a.push([o.lon + (x + r * Math.cos(t)) / kx, o.lat + (y + r * Math.sin(t)) / 111320]); } return a; };
-  const f = (x, y, r, base, top, col, n) => out.push({ type: 'Feature', properties: { col, base, top, g: base === 0 ? 1 : 0 }, geometry: { type: 'Polygon', coordinates: [ring(x, y, r, n || 12)] } });
-  f(0, 0, 44, 0, 0, '#9bd687', 22); f(4, -3, 28, 0, 0, '#86c972', 18);
-  const pts = [];
-  for (let i = 0, tries = 0; i < 22 && tries < 90; tries++) {
-    const t = rnd() * 6.2832, d = Math.sqrt(rnd()) * 37, x = d * Math.cos(t), y = d * Math.sin(t);
-    if (pts.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < 30)) continue;      // درخت‌ها روی هم نمی‌افتند
-    pts.push([x, y]); i++;
-    const r = 1.7 + rnd() * 1.1, h = 4.2 + rnd() * 2.4, c1 = i % 3 ? '#2f7d32' : '#3d8f3a', c2 = i % 3 ? '#3f9a3a' : '#4fae48', c3 = '#62bd57';
-    f(x, y, 0.32, 0.01, 2.2, '#7a5a34', 6);                     // تنه‌ی باریک
-    f(x, y, r, 1.9, 1.9 + h * 0.45, c1, 9); f(x, y, r * 0.72, 1.9 + h * 0.45, 1.9 + h * 0.78, c2, 9); f(x, y, r * 0.4, 1.9 + h * 0.78, 1.9 + h, c3, 8);   // تاج مخروطیِ پله‌ای
-  }
+  const a = []; for (let j = 0; j <= 18; j++) { const t = j / 18 * 6.2832; a.push([o.lon + 22 * Math.cos(t) / kx, o.lat + 22 * Math.sin(t) / 111320]); }
+  out.push({ type: 'Feature', properties: { col: '#96d886', base: 0, top: 0, g: 1 }, geometry: { type: 'Polygon', coordinates: [a] } });
+  for (let i = 0; i < 6; i++) { const t = rnd() * 6.2832, d = 5 + rnd() * 13; out.push(...treeFeats(o.lon + d * Math.cos(t) / kx, o.lat + d * Math.sin(t) / 111320, 1.7 + rnd() * 0.9, 4.2 + rnd() * 2, i)); }
   return out;
+}
+const treeSeen = new Set(); let treeN = 0;
+const rh = (a, b, c) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + c * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function plantTrees() {       // درخت‌ها درون شکل واقعی پارک‌ها (مستطیل، L شکل، ...) کاشته می‌شوند؛ تعدادشان به مساحت بستگی دارد
+  if (!map || rasterMode || flat() || map.getZoom() < 15.6) return;
+  const cap = weakDev ? 500 : 1500; if (treeN >= cap) return;
+  const b = map.getBounds(), w = b.getWest(), e = b.getEast(), so = b.getSouth(), no = b.getNorth(), lat0 = (so + no) / 2;
+  const dLon = 16 / (111320 * Math.cos(lat0 * Math.PI / 180)), dLat = 16 / 111320;
+  const SRC = [['park', null], ['landcover', ['all', ['==', ['get', 'class'], 'grass'], ['in', ['get', 'subclass'], ['literal', ['park', 'garden', 'village_green', 'recreation_ground']]]]], ['landuse', ['in', ['get', 'class'], ['literal', GREEN_LU]]]];
+  let added = 0;
+  outer: for (const [sl, flt] of SRC) {
+    let fs; try { fs = map.querySourceFeatures('om', flt ? { sourceLayer: sl, filter: flt } : { sourceLayer: sl }); } catch (er) { continue; }
+    for (const f of fs) {
+      const g = f.geometry; if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) continue;
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const poly of (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)) for (const [px, py] of poly[0]) { if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+      if (x1 < w || x0 > e || y1 < so || y0 > no || (sl === 'park' && (x1 - x0 > 0.035 || y1 - y0 > 0.03))) continue;      // ذخیره‌گاه‌های بزرگ درخت نمی‌گیرند
+      const ia = Math.floor(Math.max(x0, w) / dLon), ib = Math.floor(Math.min(x1, e) / dLon), ja = Math.floor(Math.max(y0, so) / dLat), jb = Math.floor(Math.min(y1, no) / dLat);
+      for (let ix = ia; ix <= ib; ix++) for (let iy = ja; iy <= jb; iy++) {
+        const key = ix + ',' + iy; if (treeSeen.has(key)) continue;
+        const lon = (ix + 0.15 + 0.7 * rh(ix, iy, 1)) * dLon, lat = (iy + 0.15 + 0.7 * rh(ix, iy, 2)) * dLat;
+        if (!inPoly([lon, lat], g)) continue;
+        treeSeen.add(key);
+        if (rh(ix, iy, 3) > 0.7) continue;
+        pbMap.set('tr:' + key, treeFeats(lon, lat, 1.7 + rh(ix, iy, 4) * 1.0, 4.2 + rh(ix, iy, 5) * 2.4, ix + iy)); treeN++; added++;
+        if (added >= 220 || treeN >= cap) break outer;
+      }
+    }
+  }
+  if (added) { pbPush(); setTimeout(plantTrees, weakDev ? 300 : 120); }
 }
 function updatePB() {
   if (!map || !place || rasterMode || !map.getSource('pb') || map.getZoom() < 14.2 || !map.areTilesLoaded()) return;
@@ -1256,12 +1297,13 @@ function updatePB() {
   for (const [k, o] of poiStore) {
     if (o.lon < w || o.lon > e || o.lat < s || o.lat > n || (!PB[o.c] && o.c !== 'park') || pbMap.has(k)) continue;
     if (++cnt > (weakDev ? 14 : 40)) { more = true; break; }
-    if (o.c === 'park') { const g = parkBare(o) ? makePark(o) : null; pbMap.set(k, g); if (g) ch = true; continue; }
+    if (o.c === 'park') { const g = hasGreenShape(o) ? null : makePark(o); pbMap.set(k, g); if (g) ch = true; continue; }
     if (famCover(o)) { pbMap.set(k, null); continue; }
     if (hasBuilding(o)) { pbMap.set(k, null); continue; }
     pbMap.set(k, makeBuilding(o, roadAngle(o))); ch = true;
   }
   if (ch) { pbPush(); updateFlags(); }
+  plantTrees();
   if (more) setTimeout(updatePB, weakDev ? 260 : 80);
 }
 function addParkTrees() {          // درخت‌های ریز روی پارک‌ها و فضای سبز (فقط از زوم ۱۵)
