@@ -307,6 +307,12 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
 .gpsbox ol{margin:.2rem 0 .7rem;padding-inline-start:1.3rem;font-size:.9rem;color:var(--mute)}
 .gpsrow{display:flex;flex-wrap:wrap;gap:.5rem}
 .gpsrow .btn{padding:.5rem .8rem;font-size:.88rem}
+.results{overflow:auto;max-height:min(62vh,460px)}
+.results li.hd{padding:.3rem .8rem;font-size:.76rem;font-weight:700;color:#4a6572;background:#eef4f6;border-top:0}
+.results button{display:flex;align-items:center;gap:.55rem}
+.ri{flex:0 0 auto;width:20px;height:20px;border-radius:7px;display:grid;place-items:center;background:#dcefed;color:#13766e}
+.ri.p{background:#e2e9f4;color:#233a63}
+.rt{display:block;min-width:0}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -662,22 +668,28 @@ async function search(text, explicit) {
     const qn = normT(text), isCityMatch = (p) => { const n = normT(p.name); return n === qn || n.startsWith(qn + ' '); };
     const C = rs.map((p) => ({ k: 'c', p })), P = places.map((p) => ({ k: 'p', p }));
     const topC = C.filter((x) => isCityMatch(x.p)), restC = C.filter((x) => !isCityMatch(x.p));
-    // اگر اسم یک شهر نوشته شد، خودِ شهر اول می‌آید و بعدش مکان‌ها و ساختمان‌های همان شهر
-    const items = (topC.length ? [...topC, ...P.slice(0, 4), ...restC] : famHits.length ? [...P, ...C] : [...C, ...P.slice(0, 4)]).slice(0, 9);
-    list.replaceChildren();
-    if (!items.length) { list.hidden = true; say('شهری یا مکانی با این نام پیدا نشد.'); return; }
-    say('');
-    for (const { k, p } of items) {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = (k === 'p' ? '📍 ' : '') + p.name;
-      const s = document.createElement('small');
-      s.textContent = k === 'p' ? p.sub : [p.sub, p.country].filter(Boolean).join('، ');
-      b.append(s);
-      b.addEventListener('click', () => { haptic(); list.hidden = true; q.value = p.name; if (k === 'p') goPlace(p); else choose(p); });
-      li.append(b); list.append(li);
-    }
-    list.hidden = false;
+    const tgt = topC[0] ? topC[0].p : (C.length === 1 && !famHits.length ? C[0].p : null);
+    const IC = { c: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M2 14V6l3-2v10zM6 14V2l4 1.5V14zM11 14V7l3 1v6z"/></svg>', p: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M8 1a4.6 4.6 0 0 0-4.6 4.6C3.4 9 8 15 8 15s4.6-6 4.6-9.4A4.6 4.6 0 0 0 8 1zm0 6.3a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z"/></svg>' };
+    const draw = (wiki) => {
+      list.replaceChildren();
+      const hd = (t) => { const li = document.createElement('li'); li.className = 'hd'; li.textContent = t; list.append(li); };
+      const row = (k, p) => {
+        const li = document.createElement('li'), b = document.createElement('button'), ic = document.createElement('span'), tx = document.createElement('span'), sm = document.createElement('small');
+        b.type = 'button'; ic.className = 'ri ' + k; ic.innerHTML = IC[k]; tx.className = 'rt'; tx.textContent = p.name;
+        sm.textContent = k === 'p' ? p.sub : [p.sub, p.country].filter(Boolean).join('، '); tx.append(sm); b.append(ic, tx);
+        b.addEventListener('click', () => { haptic(); list.hidden = true; q.value = p.name; if (k === 'p') goPlace(p); else choose(p); });
+        li.append(b); list.append(li);
+      };
+      const pl = [...P];
+      for (const w of wiki || []) if (!pl.some((x) => normT(x.p.name) === normT(w.name) || havM(x.p.lat, x.p.lon, w.lat, w.lon) < 120)) pl.push({ k: 'p', p: { name: w.name, lat: w.lat, lon: w.lon, zoom: 16.2, sub: w.lbl + (tgt ? '، ' + tgt.name : ''), city: tgt } });
+      const cRows = (topC.length ? [...topC, ...restC] : C).slice(0, 5), pRows = pl.slice(0, 14), pTitle = tgt ? 'مکان‌های ' + tgt.name : 'مکان‌ها';
+      const secC = () => { if (cRows.length) { hd('شهرها'); cRows.forEach((x) => row(x.k, x.p)); } }, secP = () => { if (pRows.length) { hd(pTitle); pRows.forEach((x) => row(x.k, x.p)); } };
+      if (!topC.length && famHits.length) { secP(); secC(); } else { secC(); secP(); }
+      list.hidden = !list.children.length;
+    };
+    if (!C.length && !P.length) { list.replaceChildren(); list.hidden = true; say('شهری یا مکانی با این نام پیدا نشد.'); return; }
+    say(''); draw(null);
+    if (tgt && tgt.lat != null) wikiGeo(tgt.lat, tgt.lon, 9000, 60).then((w) => { if (mine === seq && w.length) draw(w); }).catch(() => {});
   } catch (e) { if (mine === seq) say(e.message, true); }
 }
 
@@ -955,6 +967,7 @@ async function tileBuf(z, x, y, sig, pre) {
   let u = (await tplP).replace('{z}', z).replace('{x}', x).replace('{y}', y);
   const m = TC.mem.get(u); if (m) { TC.mem.delete(u); TC.mem.set(u, m); return pre ? null : m.slice(0); }
   let f = TC.fly.get(u);
+  if (f && f.ctl.signal.aborted) { TC.fly.delete(u); f = null; }
   if (!f) {
     f = { n: 0, ctl: new AbortController() };
     f.p = (async () => {
@@ -972,7 +985,7 @@ async function tileBuf(z, x, y, sig, pre) {
     })();
     TC.fly.set(u, f); const clr = () => TC.fly.delete(u); f.p.then(clr, clr);
   }
-  f.n++; if (sig) sig.addEventListener('abort', () => { if (--f.n <= 0) f.ctl.abort(); }, { once: true });
+  f.n++; if (sig) sig.addEventListener('abort', () => { if (--f.n <= 0) { if (TC.fly.get(u) === f) TC.fly.delete(u); f.ctl.abort(); } }, { once: true });
   const b = await f.p; return pre ? null : b.slice(0);
 }
 let protoOn = false, protoBan = false;
@@ -1043,8 +1056,9 @@ function buildStyle(pl) {
   const G = [[['minor', 'service', 'track'], 0.4, 3.4, 13], [['tertiary'], 0.8, 5, 18], [['secondary'], 1, 6.5, 22],
              [['primary'], 1.3, 8, 27], [['trunk', 'motorway'], 1.8, 10, 34]];
   const ln = { 'line-cap': 'round', 'line-join': 'round' };
-  G.forEach(([c, a, b, d], i) => i > (weakDev ? 2 : 0) && L.push(src('rc' + i, 'transportation', 'line', { filter: road(c), layout: ln, paint: { 'line-color': '#bdb7a8', 'line-width': wd(a + 0.8, b + 1.8, d + 3) } })));
-  G.forEach(([c, a, b, d], i) => L.push(src('rf' + i, 'transportation', 'line', { filter: road(c), layout: ln, paint: { 'line-color': '#4d525a', 'line-width': wd(a, b, d) } })));
+  const MZR = [12.5, 11, 0, 0, 0];
+  G.forEach(([c, a, b, d], i) => i > (weakDev ? 2 : 0) && L.push(src('rc' + i, 'transportation', 'line', { minzoom: MZR[i], filter: road(c), layout: ln, paint: { 'line-color': '#bdb7a8', 'line-width': wd(a + 0.8, b + 1.8, d + 3) } })));
+  G.forEach(([c, a, b, d], i) => L.push(src('rf' + i, 'transportation', 'line', { minzoom: MZR[i], filter: road(c), layout: ln, paint: { 'line-color': '#4d525a', 'line-width': wd(a, b, d) } })));
   !weakDev && L.push(src('lane', 'transportation', 'line', { minzoom: 15, filter: road(['primary', 'secondary', 'tertiary', 'trunk', 'motorway']),
     paint: { 'line-color': '#f6f3e8', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0, 15.8, 1], 'line-width': wd(0, 0.8, 1.8), 'line-dasharray': [5, 6] } }));
   !weakDev && L.push(src('lane2', 'transportation', 'line', { minzoom: 17, filter: road(['minor']),
@@ -1107,7 +1121,7 @@ function addPoiLayers() {
   map.addSource('poi', { type: 'geojson', data: poiFC });
   const mt = ['match', ['get', 'c']]; for (const k in CATS) mt.push(k, CATS[k][2]); mt.push('#666666');
   // از بالا همه‌ی مکان‌ها به‌صورت نقطه‌ی رنگی دیده می‌شوند؛ با نزدیک شدن به نشانه‌ی کامل تبدیل می‌شوند
-  map.addLayer({ id: 'poi-dot', type: 'circle', source: 'poi', maxzoom: 14.5, paint: {
+  map.addLayer({ id: 'poi-dot', type: 'circle', source: 'poi', minzoom: 11.8, maxzoom: 14.5, paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1.8, 11, 3, 13, 4.5, 14.5, 6.5], 'circle-color': mt,
     'circle-stroke-color': '#ffffff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.8, 14, 1.6], 'circle-opacity': 0.95 } });
   // ساختمان‌های ساخته‌شده برای مکان‌هایی که در داده‌ی نقشه ساختمان ندارند (مدرسه، مسجد، بیمارستان و ...)
@@ -1205,6 +1219,54 @@ function hasBuilding(o) {          // زیر خودِ مکان ساختمان و
     return centre >= 2 || all / tot >= 0.5;
   } catch (e) { return true; }     // اگر نتوانستیم بررسی کنیم، چیزی نساز
 }
+const ROAD_HALF = [3.5, 4.5, 5.5, 6.5, 8];
+function roadGeo(o) {          // نزدیک‌ترین جاده: جهت، فاصله تا لبه‌ی جاده و جهتِ دور شدن از آن
+  const R = { ang: 0, d: 1e9, ox: 0, oy: 0 };
+  try {
+    const pt = map.project([o.lon, o.lat]), kx = 111320 * Math.cos(o.lat * Math.PI / 180);
+    const fs = map.queryRenderedFeatures([[pt.x - 60, pt.y - 60], [pt.x + 60, pt.y + 60]], { layers: ['rf0', 'rf1', 'rf2', 'rf3', 'rf4'] });
+    let best = 1e18;
+    for (const f of fs) {
+      const half = ROAD_HALF[+String(f.layer.id).slice(2)] || 4, g = f.geometry, lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+      for (const ln of lines) for (let i = 0; i < ln.length - 1; i++) {
+        const ax = (ln[i][0] - o.lon) * kx, ay = (ln[i][1] - o.lat) * 111320, dx = (ln[i + 1][0] - o.lon) * kx - ax, dy = (ln[i + 1][1] - o.lat) * 111320 - ay, l = dx * dx + dy * dy || 1e-9;
+        const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)), px = ax + t * dx, py = ay + t * dy, dd = Math.hypot(px, py), d = dd - half;
+        if (d < best) { best = d; const ln2 = Math.hypot(dx, dy) || 1; R.ang = Math.atan2(dy, dx); R.d = d; R.ox = dd > 0.5 ? -px / dd : -dy / ln2; R.oy = dd > 0.5 ? -py / dd : dx / ln2; }
+      }
+    }
+  } catch (e) { /* رد شو */ }
+  return R;
+}
+function shiftOffRoad(o, size) {      // اگر مکان روی جاده یا خیلی نزدیک آن است، ساختمان را کمی به کنار می‌بریم
+  const g = roadGeo(o); if (g.d >= size) return { o, ang: g.ang };
+  const m = size - g.d + 0.5, kx = 111320 * Math.cos(o.lat * Math.PI / 180);
+  return { o: { ...o, lon: o.lon + g.ox * m / kx, lat: o.lat + g.oy * m / 111320 }, ang: g.ang };
+}
+function buildRoadIdx(w, e, so, no) {
+  const idx = new Map(), C = 0.0004, HW = { motorway: 8, trunk: 8, primary: 6.5, secondary: 5.5, tertiary: 4.5, minor: 3.5, service: 3, track: 2.5 };
+  let fs; try { fs = map.querySourceFeatures('om', { sourceLayer: 'transportation', filter: ['in', ['get', 'class'], ['literal', Object.keys(HW)]] }); } catch (er) { return idx; }
+  for (const f of fs) {
+    const g = f.geometry, lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [], half = HW[f.properties.class] || 3.5;
+    for (const ln of lines) for (let i = 0; i < ln.length - 1; i++) {
+      const a = ln[i], b = ln[i + 1];
+      if (Math.max(a[0], b[0]) < w - C || Math.min(a[0], b[0]) > e + C || Math.max(a[1], b[1]) < so - C || Math.min(a[1], b[1]) > no + C) continue;
+      const seg = [a[0], a[1], b[0], b[1], half];
+      for (let ci = Math.floor(Math.min(a[0], b[0]) / C); ci <= Math.floor(Math.max(a[0], b[0]) / C); ci++) for (let cj = Math.floor(Math.min(a[1], b[1]) / C); cj <= Math.floor(Math.max(a[1], b[1]) / C); cj++) { const key = ci + ',' + cj; let arr = idx.get(key); if (!arr) { arr = []; idx.set(key, arr); } arr.push(seg); }
+    }
+  }
+  return idx;
+}
+function nearRoad(idx, lon, lat, pad) {
+  const C = 0.0004, ci = Math.floor(lon / C), cj = Math.floor(lat / C), kx = 111320 * Math.cos(lat * Math.PI / 180);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+    const sg = idx.get((ci + a) + ',' + (cj + b)); if (!sg) continue;
+    for (const [ax, ay, bx, by, half] of sg) {
+      const x0 = (ax - lon) * kx, y0 = (ay - lat) * 111320, dx = (bx - ax) * kx, dy = (by - ay) * 111320, l = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, -(x0 * dx + y0 * dy) / l));
+      if (Math.hypot(x0 + t * dx, y0 + t * dy) < half + pad) return true;
+    }
+  }
+  return false;
+}
 function roadAngle(o) {            // جهت نزدیک‌ترین خیابان؛ ساختمان هم‌راستای آن ساخته می‌شود
   try {
     const pt = map.project([o.lon, o.lat]), kx = Math.cos(o.lat * Math.PI / 180);
@@ -1275,7 +1337,7 @@ function plantTrees() {       // درخت‌ها درون شکل واقعی پا
   const b = map.getBounds(), w = b.getWest(), e = b.getEast(), so = b.getSouth(), no = b.getNorth(), lat0 = (so + no) / 2;
   const dLon = 16 / (111320 * Math.cos(lat0 * Math.PI / 180)), dLat = 16 / 111320;
   const SRC = [['park', null], ['landcover', ['all', ['==', ['get', 'class'], 'grass'], ['in', ['get', 'subclass'], ['literal', ['park', 'garden', 'village_green', 'recreation_ground']]]]], ['landuse', ['in', ['get', 'class'], ['literal', GREEN_LU]]]];
-  let added = 0;
+  let added = 0, ridx = null;
   outer: for (const [sl, flt] of SRC) {
     let fs; try { fs = map.querySourceFeatures('om', flt ? { sourceLayer: sl, filter: flt } : { sourceLayer: sl }); } catch (er) { continue; }
     for (const f of fs) {
@@ -1288,6 +1350,8 @@ function plantTrees() {       // درخت‌ها درون شکل واقعی پا
         const key = ix + ',' + iy; if (treeSeen.has(key)) continue;
         const lon = (ix + 0.15 + 0.7 * rh(ix, iy, 1)) * dLon, lat = (iy + 0.15 + 0.7 * rh(ix, iy, 2)) * dLat;
         if (!inPoly([lon, lat], g)) continue;
+        if (!ridx) ridx = buildRoadIdx(w, e, so, no);
+        if (nearRoad(ridx, lon, lat, 1.9)) { treeSeen.add(key); continue; }      // درخت روی جاده نمی‌افتد
         treeSeen.add(key);
         if (rh(ix, iy, 3) > 0.7) continue;
         treeMap.set(key, treeFeats(lon, lat, 1.7 + rh(ix, iy, 4) * 1.0, 4.2 + rh(ix, iy, 5) * 2.4, ix + iy)); treeN++; added++;
@@ -1305,10 +1369,10 @@ function updatePB() {
   for (const [k, o] of poiStore) {
     if (o.lon < w || o.lon > e || o.lat < s || o.lat > n || (!PB[o.c] && o.c !== 'park') || pbMap.has(k)) continue;
     if (++cnt > (weakDev ? 14 : 40)) { more = true; break; }
-    if (o.c === 'park') { const g = hasGreenShape(o) ? null : makePark(o); pbMap.set(k, g); if (g) ch = true; continue; }
+    if (o.c === 'park') { const g = hasGreenShape(o) ? null : makePark(shiftOffRoad(o, 27).o); pbMap.set(k, g); if (g) ch = true; continue; }
     if (famCover(o)) { pbMap.set(k, null); continue; }
     if (hasBuilding(o)) { pbMap.set(k, null); continue; }
-    pbMap.set(k, makeBuilding(o, roadAngle(o))); ch = true;
+    { const sh = shiftOffRoad(o, 13); pbMap.set(k, makeBuilding(sh.o, sh.ang)); ch = true; }
   }
   if (ch) { pbPush(); updateFlags(); }
   plantSoon();
@@ -1467,7 +1531,7 @@ async function mapShow(p) {
     useProto();
     try { const hc = navigator.hardwareConcurrency || 4; maplibregl.workerCount = hc >= 8 ? 4 : hc >= 6 ? 3 : 2; } catch (e) { /* رد شو */ }      // پردازش هم‌زمانِ بیشتر کاشی‌ها روی گوشی
     map = new maplibregl.Map({ container: 'map', style: buildStyle(p),
-      ...(flat() ? camera(p) : { ...camera(p), zoom: 13.2, pitch: 0, bearing: 0 }), maxPitch: 60, attributionControl: { compact: true },
+      ...(flat() ? camera(p) : { ...camera(p), zoom: 13.2, pitch: 0, bearing: 0 }), maxPitch: 60, minZoom: 9, attributionControl: { compact: true },
       pixelRatio: Math.min(window.devicePixelRatio || 1, lite || weakDev ? 1.1 : 1.75), fadeDuration: weakDev ? 120 : 200, antialias: !weakDev, renderWorldCopies: false, refreshExpiredTiles: false, maxTileCacheSize: weakDev ? 140 : 320, crossSourceCollisions: false });
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-left');
     map.on('style.load', onStyle);
@@ -1589,7 +1653,26 @@ function poiQueries(p) {          // چند درخواست کوچک و جدا (�
     ['kg', Q('nwr["amenity"="kindergarten"]' + A + ';nwr["building"~"^(school|kindergarten)$"]' + A + ';', 20000, 60), 70000],
     // ساختمان‌ها و سازه‌های نام‌دار: کاخ، برج، ساختمان عمومی، پایانه و بناهای شاخص ثبت‌شده در OSM
     // فقط بناها و سازه‌های واقعاً شاخص (با ویکی‌پدیا/ویکی‌داده، برج، پل، پایانه)؛ بعد از دریافت، ۱۵ مورد برتر نگه داشته می‌شود
+    ['mosque2', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"][!"name"]' + A + ';nwr["building"="mosque"]' + A + ';', 1800, 40), 45000],
+    ['wiki', '', 0]      // مکان‌های شاخصِ ویکی‌پدیا (مسجد، بنای تاریخی، موزه، پارک و ...)
   ];
+}
+const wikiC = new Map();
+function wikiTags(t) {      // نوع مکان از روی نام مقاله‌ی ویکی‌پدیا
+  if (/^(محله|شهرستان|استان|بخش|دهستان|منطقه|حوزه|ایستگاه|فهرست|خیابان|بزرگراه|بلوار|کوچه|راه ?آهن|شهر )/.test(t)) return null;
+  if (/مسجد|مصلی|حسینیه|امامزاده|امام زاده|بقعه|زیارتگاه/.test(t)) return { tags: { amenity: 'place_of_worship', religion: 'muslim' }, lbl: 'مسجد و زیارتگاه' };
+  if (/دانشگاه|دانشکده|دبیرستان|مدرسه|آموزشگاه|کتابخانه/.test(t)) return { tags: { amenity: 'university' }, lbl: 'مرکز آموزشی' };
+  if (/بیمارستان/.test(t)) return { tags: { amenity: 'hospital' }, lbl: 'بیمارستان' };
+  if (/پارک|باغ|بوستان/.test(t)) return { tags: { leisure: 'park' }, lbl: 'پارک' };
+  if (/موزه|نگارخانه|گالری/.test(t)) return { tags: { tourism: 'museum' }, lbl: 'موزه' };
+  if (/ارگ|قلعه|کاخ|برج|دروازه|آرامگاه|مقبره|بازار|کاروانسرا|حمام|تکیه|پل |آتشکده|سرای|عمارت|خانه/.test(t)) return { tags: { historic: 'monument' }, lbl: 'بنای تاریخی' };
+  return { tags: { tourism: 'attraction' }, lbl: 'مکان دیدنی' };
+}
+async function wikiGeo(lat, lon, r, n) {
+  const key = lat.toFixed(3) + ',' + lon.toFixed(3) + ',' + r; if (wikiC.has(key)) return wikiC.get(key);
+  const d = await getJSON('https://fa.wikipedia.org/w/api.php?action=query&list=geosearch&format=json&origin=*&gsradius=' + r + '&gslimit=' + n + '&gscoord=' + lat + '%7C' + lon, 9000);
+  const out = []; for (const g of (d.query && d.query.geosearch) || []) { const w = wikiTags(g.title); if (w) out.push({ name: g.title, lat: g.lat, lon: g.lon, tags: w.tags, lbl: w.lbl }); }
+  wikiC.set(key, out); return out;
 }
 const ovQ = [], ovFly = new Map(); let ovRun = 0;
 function overpass(q, ms) {          // حداکثر ۲ درخواست هم‌زمان در کل برنامه؛ درخواست یکسان فقط یک‌بار فرستاده می‌شود
@@ -1620,8 +1703,9 @@ function elToPOI(el) {
   const ek = EDU_K.includes(t.amenity) ? t.amenity : ['school', 'kindergarten', 'university', 'college'].includes(t.building) ? t.building : '';
   if (ek) { c = 'education'; sub = EDU_S[ek]; if (!name) name = sub; }
   else {
+    if (!name && (t.building === 'mosque' || (t.amenity === 'place_of_worship' && t.religion === 'muslim'))) name = 'مسجد';
     if (!name) return null;
-    if (t.amenity === 'place_of_worship') c = 'mosque';
+    if (t.amenity === 'place_of_worship' || t.building === 'mosque') c = 'mosque';
     else if (t.amenity === 'hospital') c = 'hospital';
     else if (t.leisure === 'park') c = 'park';
     else if (t.tourism === 'museum' || t.tourism === 'gallery') c = 'museum';
@@ -1657,7 +1741,7 @@ async function cityPOIs(p) {
       while (i < todo.length) {
         const g = todo[i++];
         try {
-          const d = await overpass(g[1], g[2]);
+          const d = g[0] === 'wiki' ? { elements: (await wikiGeo(p.lat, p.lon, 10000, 200)).map((w) => ({ lat: w.lat, lon: w.lon, tags: { name: w.name, ...w.tags } })) } : await overpass(g[1], g[2]);
           if (place !== p) return;
           for (const el of (g[0] === 'land' ? rankLand(d.elements, p) : d.elements)) { const o = elToPOI(el); if (o && addPOI(o)) acc.push(pack(o)); }
           done.add(g[0]); syncPOI(); save();
@@ -2480,20 +2564,30 @@ async function aAttr(q, c) {
   return { ...lst, text: head + (lst.points ? '\n' + lst.text.replace(/^🏛️[^\n]*:\s*/, '').trim() : '\n' + lst.text), chips: ['امروز در ' + c.name + ' هوا چطوره؟', 'بهترین زمان سفر به ' + c.name, '۱۰ تا مکان شاخص ' + c.name] };
 }
 async function aPlan(q, c) {
-  const days = Math.max(1, Math.min(5, q.days || 2)), per = 4;
+  const days = Math.max(1, Math.min(5, q.days || 2));
   const { list, partial } = await cityCands(c, GEN_CATS, true);
   list.sort((a, b) => b.w - a.w);
-  let pool = list.slice(0, Math.min(list.length, days * per + 4));
+  let pool = list.slice(0, Math.min(list.length, days * 6 + 6));
   if (!pool.length) return { text: 'برای ' + c.name + ' هنوز مکان کافی برای برنامه‌ریزی پیدا نکردم' + (partial ? '؛ چند ثانیه بعد دوباره بپرس.' : '.'), city: c };
-  const plan = [];
+  const DUR = { museum: 90, historic: 60, park: 60, tourism: 50, landmark: 40, mosque: 40 }, hm = (m) => toFa(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+  let n = 0; const pts = [], L = ['🗓️ برنامه‌ی پیشنهادیِ ' + fa(days) + ' روزه برای ' + c.name + ' (ساعت‌بندی تقریبی؛ مکان‌های هر روز نزدیک هم‌اند):'];
   for (let d = 0; d < days && pool.length; d++) {
-    const day = [pool.shift()];
-    while (day.length < per && pool.length) { const last = day[day.length - 1]; let bi = 0, bd = 1e12; pool.forEach((o, i) => { const dd = havM(o.lat, o.lon, last.lat, last.lon); if (dd < bd) { bd = dd; bi = i; } }); day.push(pool.splice(bi, 1)[0]); }
-    plan.push(day);
+    L.push('', '📅 روز ' + fa(d + 1) + ':');
+    let t = 9 * 60, last = null, lunch = false, k = 0;
+    while (pool.length && k < 6) {
+      let bi = 0; if (last) { let bd = 1e12; pool.forEach((o, i) => { const dd = havM(o.lat, o.lon, last.lat, last.lon); if (dd < bd) { bd = dd; bi = i; } }); }
+      const o = pool[bi], travel = last ? Math.max(10, Math.round(havM(o.lat, o.lon, last.lat, last.lon) * 1.3 / 420)) : 0, dur = DUR[o.c] || 45;
+      if (last) t += travel;
+      if (!lunch && t >= 13 * 60) { L.push('🍽️ ' + hm(t) + ' تا ' + hm(t + 60) + ' — ناهار و استراحت'); t += 60; lunch = true; }
+      if (t + dur > 19 * 60 && k >= 2) break;
+      pool.splice(bi, 1); n++; k++;
+      L.push((last ? '   🚗 حدود ' + fa(travel) + ' دقیقه راه تا مکان بعدی\n' : '') + '⏰ ' + hm(t) + ' تا ' + hm(t + dur) + ' — ' + o.name + ' (' + (CATS[o.c] ? CATS[o.c][1] : 'مکان') + ')');
+      pts.push({ name: o.name, lat: o.lat, lon: o.lon, sub: 'روز ' + fa(d + 1) + ' · ' + hm(t) + ' · ' + catLbl(o) });
+      t += dur; last = o;
+    }
   }
-  let n = 0; const pts = [], L = ['🗓️ برنامه‌ی پیشنهادیِ ' + fa(days) + ' روزه برای ' + c.name + ' (هر روز مکان‌های نزدیک به هم، تا رفت‌وآمد کم شود):'];
-  plan.forEach((day, i) => { L.push('', 'روز ' + fa(i + 1) + ':'); day.forEach((o) => { n++; L.push(fa(n) + '. ' + o.name + ' (' + (CATS[o.c] ? CATS[o.c][1] : 'مکان') + ')'); pts.push({ name: o.name, lat: o.lat, lon: o.lon, sub: 'روز ' + fa(i + 1) + ' · ' + catLbl(o) }); }); });
-  if (partial) L.push('', '(داده‌ی شهر هنوز کامل نیست؛ بعداً دوباره بپرس تا کامل‌تر شود.)');
+  L.push('', 'ℹ️ ساعت کار مکان‌ها را قبل از رفتن چک کن؛ زمان‌ها تقریبی‌اند.');
+  if (partial) L.push('(داده‌ی شهر هنوز کامل نیست؛ بعداً دوباره بپرس تا کامل‌تر شود.)');
   return { text: L.join('\n'), points: pts, city: c, show: true, chips: ['بهترین زمان سفر به ' + c.name, 'هوای ' + c.name + ' چطوره؟'] };
 }
 const osrm = async (a, b) => {
@@ -2686,8 +2780,29 @@ async function aRank(q) {
   return { text, points: top.slice(0, 3).map((x) => ({ name: x.name, lat: x.lat, lon: x.lon, sub: row(x).split(': ')[1] })), city: top[0], show: true, chips: ['امروز در ' + top[0].name + ' هوا چطوره؟', 'کدام شهر هوای پاک‌تری دارد؟'] };
 }
 const WHERE_STOP = /کجاست|کجا هست|کجا قرار دارد|کجا قرار داره|کجای|کجا|نشانم بده|نشونم بده|نشان بده|نشون بده|روی نقشه|پیدا کن|لطفا|موقعیتش|موقعیت|مکان|آدرس|می خوام|میخوام|بگو|ببینم|رو |را | من | به | در |نقشه/g;
+const PLACE_W = /(مسجد|مدرسه|دانشگاه|دانشکده|بیمارستان|پارک|موزه|برج|ارگ|بازار|کاخ|قلعه|حرم|امامزاده|میدان|دروازه|باغ|آرامگاه|مقبره|پل|کتابخانه|هتل|حمام|کاروانسرا|تکیه|حسینیه|مصلی)/;
+function bestHits(hits, nm) {      // دقیق‌ترین نام اول؛ اگر چند مورد هم‌نام بود، نزدیک‌ترین به مرکز شهر
+  const sc = (o) => { const n = normT(o.name); return n === nm ? 3 : n.includes(nm) ? 2 : nm.split(' ').every((w) => n.includes(w)) ? 1 : 0; };
+  const top = Math.max(...hits.map(sc)); return { list: hits.filter((o) => sc(o) === top), score: top };
+}
+async function aWherePlace(nm, c) {
+  let best = null, same = 0;
+  if (place && havM(place.lat, place.lon, c.lat, c.lon) < 15000) {
+    const hits = []; for (const o of poiStore.values()) if (!o.un && normT(o.name).includes(nm.split(' ')[0])) hits.push({ ...o, d: havM(o.lat, o.lon, c.lat, c.lon) });
+    if (hits.length) { const r = bestHits(hits, nm); if (r.score >= 1) { r.list.sort((a, b) => a.d - b.d); best = r.list[0]; same = r.list.length; } }
+  }
+  if (!best) {
+    const dy = 0.13, dx = 0.15;
+    const d = await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=fa&bounded=1&viewbox=' + [c.lon - dx, c.lat + dy, c.lon + dx, c.lat - dy].join(',') + '&q=' + encodeURIComponent(nm), 9000).catch(() => []);
+    const r = (d || [])[0]; if (r) { best = { name: r.name || String(r.display_name).split(/[,،]/)[0], lat: +r.lat, lon: +r.lon }; same = (d || []).filter((x) => normT(x.name || '') === normT(best.name)).length; }
+  }
+  if (!best) return null;
+  return { text: '📍 ' + best.name + (c.name ? ' (' + c.name + ')' : '') + ' را روی نقشه نشانت دادم.' + (same > 1 ? '\n' + fa(same) + ' مورد هم‌نام هست؛ نزدیک‌ترین به مرکز شهر را نشان دادم. اگر منظورت جای دیگری بود، اسم محله یا خیابانش را هم بگو.' : ''), points: [{ name: best.name, lat: best.lat, lon: best.lon, zoom: 16.3 }], city: c, show: true };
+}
 async function aWhere(q, text) {
   if (q.cities.length) {
+    const c0 = CO(q.cities[0]), rest0 = normT(text).replace(WHERE_STOP, ' ').split(normT(c0.name)).join(' ').replace(/\s+/g, ' ').trim();
+    if (rest0.length >= 3 && PLACE_W.test(rest0)) { const r0 = await aWherePlace(rest0, c0); if (r0) return r0; }
     const c = CO(q.cities[0]);
     return { text: '📍 ' + c.name + ' را روی نقشه نشانت دادم.\nجمعیت تقریبی: حدود ' + fa(c.pop) + ' نفر.', points: [{ name: c.name, lat: c.lat, lon: c.lon, zoom: 11.3 }], city: c, show: true, chips: ['هوای ' + c.name + ' چطوره؟', 'برای گردش در ' + c.name + ' کجا برم؟'] };
   }
@@ -2697,7 +2812,7 @@ async function aWhere(q, text) {
   if (place && nm.length >= 3) {
     const hits = []; for (const o of poiStore.values()) if (!o.un && normT(o.name).includes(nm)) hits.push({ ...o, d: havM(o.lat, o.lon, place.lat, place.lon) });
     hits.sort((a, b) => a.d - b.d);
-    if (hits.length) { const h = hits.slice(0, 3); return { text: '📍 ' + (h.length > 1 ? 'چند مورد پیدا کردم و روی نقشه نشانت دادم:' : h[0].name + ' را روی نقشه نشانت دادم.'), points: h.map((o) => ({ name: o.name, lat: o.lat, lon: o.lon, sub: CATS[o.c] ? CATS[o.c][1] : '' })), city: curCity(), show: true }; }
+    if (hits.length) { const bh = bestHits(hits, nm), h = bh.score >= 2 ? [bh.list[0]] : hits.slice(0, 3); return { text: '📍 ' + (h.length > 1 ? 'چند مورد پیدا کردم و روی نقشه نشانت دادم:' : h[0].name + ' را روی نقشه نشانت دادم.'), points: h.map((o) => ({ name: o.name, lat: o.lat, lon: o.lon, sub: CATS[o.c] ? CATS[o.c][1] : '' })), city: curCity(), show: true }; }
   }
   const d = await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&addressdetails=1&accept-language=fa&q=' + encodeURIComponent(nm), 9000);
   const r = (d || []).find((x) => GEO_OK.includes(x.category));
