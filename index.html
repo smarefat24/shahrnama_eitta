@@ -383,6 +383,13 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
     <button class="chip" style="--i:0" id="b-fav" type="button" aria-pressed="false">☆ افزودن به موردعلاقه‌ها</button>
     <button class="chip" style="--i:1" id="b-share" type="button">📤 اشتراک‌گذاری</button>
   </div>
+  <div class="mapbar" id="haram-bar" hidden>
+    <button class="chip pop" style="--i:0" id="hb-orbit" type="button">🎥 چرخش دور حرم</button>
+    <button class="chip pop" style="--i:1" id="hb-dome" type="button">🕌 نمای گنبد</button>
+    <button class="chip pop" style="--i:2" id="hb-all" type="button">🗺️ نمای کلی مجموعه</button>
+    <button class="chip pop" style="--i:3" id="hb-info" type="button">📖 درباره‌ی حرم</button>
+  </div>
+  <p id="haram-info" class="gpsbox" hidden></p>
   <div id="chips" class="mapbar"></div>
   <p id="poi-note" class="small"></p>
   <p id="diag" class="small"></p>
@@ -1077,7 +1084,8 @@ function buildStyle(pl) {
       // ساختمان‌ها با نزدیک‌شدن دوربین از زمین «بالا می‌آیند»، نه اینکه یکدفعه ظاهر شوند
       'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['coalesce', ['get', 'render_height'], 9]],
       'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.5, ['coalesce', ['get', 'render_min_height'], 0]],
-      'fill-extrusion-color': ['coalesce', ['get', 'colour'], fallbackBuildingColor],
+      'fill-extrusion-color': (() => { const C = (h) => ['to-color', h], fb = ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 5], 0, C('#eadfce'), 8, C('#e5d4bd'), 18, C('#d5bda3'), 35, C('#c4b5a5'), 65, C('#aeb8c2'), 120, C('#91a5ba')];
+      return ['let', 'cc', ['to-color', ['get', 'colour'], fb], ['case', ['<', ['+', ['at', 0, ['to-rgba', ['var', 'cc']]], ['at', 1, ['to-rgba', ['var', 'cc']]], ['at', 2, ['to-rgba', ['var', 'cc']]]], 240], fb, ['var', 'cc']]]; })(),      // رنگ‌های خیلی تیره‌ی ثبت‌شده در OSM (مثلاً «black») کنار گذاشته می‌شود
       'fill-extrusion-opacity': 0.98,
       'fill-extrusion-vertical-gradient': true
     } }));
@@ -1296,8 +1304,14 @@ function makeBuilding(o, ang) {
   o.bh = PB[o.c][0][5];            // ارتفاع بدنه، برای نشاندن پرچم روی بام مدرسه
   return out;
 }
-function famCover(o) {      // اگر نزدیک یک مدل ویژه‌ی دستی (مثل سردر ارگ) باشد، بنای مصنوعی و برچسب تکراری نمی‌سازیم
-  try { if (['mosque', 'park', 'hospital', 'education'].includes(o.c)) return false; for (const f of FAMOUS) { const p = famPos.get(f.id); if (p && havM(o.lat, o.lon, p.lat, p.lon) < 85) return true; } } catch (e) { /* هنوز آماده نیست */ }
+function famCover(o) {      // اطراف مدل‌های ویژه، ساختمان مصنوعی و برچسب تکراریِ مکان‌ها ساخته نمی‌شود (برای حرم تا ۴۳۰ متر)
+  try {
+    for (const f of FAMOUS) {
+      const p = famPos.get(f.id); if (!p) continue;
+      if (!f.cover && ['mosque', 'park', 'hospital', 'education'].includes(o.c)) continue;
+      if (havM(o.lat, o.lon, p.lat, p.lon) < (f.cover ? f.cover.r : 85)) return true;
+    }
+  } catch (e) { /* هنوز آماده نیست */ }
   return false;
 }
 const GREEN_LU = ['park', 'garden', 'village_green', 'recreation_ground', 'playground'];
@@ -1327,13 +1341,24 @@ function makePark(o) {      // فقط برای پارکِ بدون هیچ چند
   return out;
 }
 const treeSeen = new Set(), treeMap = new Map(); let treeN = 0, plantT = 0;
-const treePush = () => { try { const sc = map && map.getSource('trees'); if (sc) sc.setData({ type: 'FeatureCollection', features: [...treeMap.values()].flat() }); } catch (e) { /* رد شو */ } };
+let treeLast = 0, treeTm = 0;
+const treePush = (force) => {      // به‌روزرسانی پشت‌سرهم باعث چشمک می‌شد؛ حداکثر هر ۴۰۰–۷۰۰ میلی‌ثانیه یک‌بار
+  const now = performance.now(), gap = weakDev ? 700 : 400;
+  if (!force && now - treeLast < gap) { clearTimeout(treeTm); treeTm = setTimeout(() => treePush(true), gap); return; }
+  clearTimeout(treeTm); treeLast = now;
+  try { const sc = map && map.getSource('trees'); if (sc) sc.setData({ type: 'FeatureCollection', features: [...treeMap.values()].flat() }); } catch (e) { /* رد شو */ }
+};
 const plantSoon = (ms) => { clearTimeout(plantT); plantT = setTimeout(plantTrees, ms == null ? (weakDev ? 140 : 60) : ms); };
 const rh = (a, b, c) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + c * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function plantTrees() {       // درخت‌ها درون شکل واقعی پارک‌ها (مستطیل، L شکل، ...) کاشته می‌شوند؛ تعدادشان به مساحت بستگی دارد
   if (!map || rasterMode || flat() || map.getZoom() < 15) return;
   if (map.isMoving()) { plantSoon(250); return; }
-  const cap = weakDev ? 500 : 1500; if (treeN >= cap) { treeSeen.clear(); treeMap.clear(); treeN = 0; treePush(); }
+  const cap = weakDev ? 800 : 2200;
+  if (treeN >= cap) {      // فقط درخت‌های دور از صفحه پاک می‌شوند، نه همه (پاک‌کردن همه باعث رفت‌وآمد درخت‌ها می‌شد)
+    const bx = map.getBounds(), m = 0.004;
+    for (const [k, v] of [...treeMap]) { const c0 = v[0].geometry.coordinates[0][0]; if (c0[0] < bx.getWest() - m || c0[0] > bx.getEast() + m || c0[1] < bx.getSouth() - m || c0[1] > bx.getNorth() + m) { treeMap.delete(k); treeSeen.delete(k); treeN--; } }
+    treePush(true); if (treeN >= cap) return;
+  }
   const b = map.getBounds(), w = b.getWest(), e = b.getEast(), so = b.getSouth(), no = b.getNorth(), lat0 = (so + no) / 2;
   const dLon = 16 / (111320 * Math.cos(lat0 * Math.PI / 180)), dLat = 16 / 111320;
   const SRC = [['park', null], ['landcover', ['all', ['==', ['get', 'class'], 'grass'], ['in', ['get', 'subclass'], ['literal', ['park', 'garden', 'village_green', 'recreation_ground']]]]], ['landuse', ['in', ['get', 'class'], ['literal', GREEN_LU]]]];
@@ -1359,7 +1384,7 @@ function plantTrees() {       // درخت‌ها درون شکل واقعی پا
       }
     }
   }
-  if (added) { treePush(); plantSoon(weakDev ? 160 : 50); }
+  if (added) { treePush(); plantSoon(weakDev ? 160 : 50); } else treePush(true);
 }
 function updatePB() {
   if (!map || !place || rasterMode || !map.getSource('pb') || map.getZoom() < 14.2 || !map.areTilesLoaded()) return;
@@ -1539,7 +1564,7 @@ async function mapShow(p) {
       const lite2 = (on) => { if (!weakDev || !map) return; for (const id of ['lane', 'lane2', 'b3d-outline', 'path']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'none' : (id === 'b3d-outline' && flat() ? 'none' : (lowFx && id !== 'path' ? 'none' : 'visible'))); };
       map.on('movestart', (e) => { wrap.classList.add('moving'); document.body.classList.add('mm'); if (e && e.originalEvent) { clearTimeout(fxT); lite2(true); } });
       map.on('moveend', () => { wrap.classList.remove('moving'); document.body.classList.remove('mm'); clearTimeout(fxT); fxT = setTimeout(() => lite2(false), 180); }); }
-    map.on('moveend', () => plantSoon()); map.on('idle', () => plantSoon()); map.on('sourcedata', (e) => { if (e.sourceId === 'om' && e.isSourceLoaded) plantSoon(); });
+    map.on('moveend', () => { plantSoon(); haramBar(); }); map.on('movestart', (e) => { if (e.originalEvent && orbitOn) { orbitOn = false; orbitLabel(); } }); map.on('idle', () => plantSoon()); map.on('sourcedata', (e) => { if (e.sourceId === 'om' && e.isSourceLoaded) plantSoon(); });
     if ('IntersectionObserver' in window) new IntersectionObserver((en) => document.body.classList.toggle('hdr-off', !en[0].isIntersecting)).observe($('#top'));
     let it; map.on('idle', () => { clearTimeout(it); it = setTimeout(updatePB, 250); }); fxWatch(map);
     let rt; map.on('moveend', () => { clearTimeout(rt); rt = setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { refreshCity(); updateFlags(); }), 500); });
@@ -2360,11 +2385,16 @@ function qoqnusParts() {
     [-8, 0, 30, 20, 66, 72, '#c3ced8'], ['c', -8, 0, 7, 72, 80, '#e8c968', 12], ['c', 26, 0, 9, 17, 24, '#c9a46a', 14]];
 }
 // re: نام ثبت‌شده در OSM؛ fixed: مختصات مطمئن؛ cc: مرکز شهر؛ ang: جهت (درجه، ۰ = شرق، ۹۰ = شمال)
-function haramParts() {
-  const P = [[0, 0, 38, 38, 0, 20, '#eadfc0'], [0, -21, 18, 5, 0, 24, '#d9b44a'], [0, 21, 18, 5, 0, 24, '#d9b44a'],
-    [0, -62, 120, 5, 0, 9, '#e0d3b0'], [0, 62, 120, 5, 0, 9, '#e0d3b0'], [-60, 0, 5, 119, 0, 9, '#e0d3b0'], [60, 0, 5, 119, 0, 9, '#e0d3b0']];
-  [[13, 20, 24, '#d4a62a'], [11.5, 24, 28, '#dcae30'], [9, 28, 31.5, '#e3b838'], [6, 31.5, 35, '#e3b838'], [2.6, 35, 40, '#f0d060']].forEach(([r, b, t, c]) => P.push(['c', 0, 0, r, b, t, c, 20]));
-  [[-24, -24], [24, -24], [-24, 24], [24, 24]].forEach(([x, y]) => P.push(['c', x, y, 2.2, 0, 42, '#d9b44a', 10], ['c', x, y, 2.9, 42, 45, '#c9971f', 10]));
+function haramParts() {      // مدل نمادین و مرتب از مجموعه‌ی حرم؛ همه‌چیز با فاصله و بدون هم‌پوشانی
+  const G = '#d9b44a', G2 = '#c9971f', G3 = '#f0d060', S = '#eadfc0', W = '#e6d8b6', T = '#2f9fb8', P = [];
+  P.push([0, 0, 150, 128, 0, 0.3, '#ece3cb'], [0, 0, 118, 96, 0.3, 0.45, '#f6efdc']);                                   // کف صحن‌ها
+  for (const sy of [-1, 1]) for (const sx of [-1, 1]) P.push([sx * 39, sy * 62, 64, 4, 0, 9, W]);                      // رواق‌ها (شمال و جنوب)
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) P.push([sx * 73, sy * 33.5, 4, 53, 0, 9, W]);                     // رواق‌ها (شرق و غرب)
+  for (const [x, y, w, d] of [[0, -62, 14, 5], [0, 62, 14, 5], [-73, 0, 5, 14], [73, 0, 5, 14]]) { P.push([x, y, w, d, 0, 15, G]); P.push(['c', x, y, 3.8, 15, 19, G3, 12]); }   // چهار دروازه
+  P.push([0, 0, 40, 40, 0, 16, S], [0, -21, 18, 4, 0, 20, G], [0, 21, 18, 4, 0, 20, G], [-21, 0, 4, 18, 0, 20, G], [21, 0, 4, 18, 0, 20, G]);   // حرم مطهر و ایوان‌ها
+  [[14, 16, 21, '#cda23a'], [12.5, 21, 25, '#d6ac34'], [10, 25, 29, '#dfb53a'], [6.5, 29, 33, '#e8c04a'], [2.8, 33, 39, G3]].forEach(([r, b, t, c]) => P.push(['c', 0, 0, r, b, t, c, 24]));   // گنبد طلا
+  for (const [x, y] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) P.push(['c', x, y, 1.9, 0, 40, G, 10], ['c', x, y, 2.8, 38, 40.5, G2, 10], ['c', x, y, 1.5, 40.5, 44, G3, 8]);   // گلدسته‌ها
+  P.push([-48, -34, 24, 24, 0, 12, W], ['c', -48, -34, 8.5, 12, 17, T, 16], ['c', -48, -34, 5.5, 17, 21, '#3ab0c8', 14], ['c', -48, -34, 2, 21, 24, G3, 8], ['c', -56, -44, 1.3, 0, 26, T, 8], ['c', -40, -44, 1.3, 0, 26, T, 8]);   // مسجد گوهرشاد
   return P;
 }
 const FAMOUS = [
@@ -2372,7 +2402,7 @@ const FAMOUS = [
   { id: 'azadi', al: 'میدان آزادی آزادی تاور شهیاد', city: 'تهران', name: 'برج آزادی', lat: 35.6997, lon: 51.338, cc: [35.6892, 51.389], re: /^برج آزادی$|azadi tower/i, parts: azadiParts, ang: 0, q: 'برج آزادی تهران', info: 'نماد تهران؛ ساخته‌ی سال ۱۳۴۹' },
   { id: 'sio', al: 'سی و سه پل سی‌وسه‌پل پل الله وردی خان زاینده رود', city: 'اصفهان', name: 'سی‌وسه‌پل', lat: 32.6447, lon: 51.6691, cc: [32.6546, 51.668], re: /سی ?و ?سه ?پل|پل الله ?وردی ?خان|si-?o-?se-?pol/i, parts: sioParts, ang: 90, q: 'سی و سه پل اصفهان', info: 'پل ۲۹۸ متری با ۳۳ دهانه روی زاینده‌رود' },
   { id: 'imam', al: 'مسجد شاه مسجد جامع عباسی میدان نقش جهان مسجد امام', city: 'اصفهان', name: 'مسجد امام اصفهان', lat: 32.6574, lon: 51.6776, cc: [32.6546, 51.668], re: null, parts: imamParts, ang: 0, info: 'شاهکار معماری صفوی در میدان نقش جهان' },
-  { id: 'haram', al: 'حرم مطهر رضوی حرم امام رضا آستان قدس حرم', city: 'مشهد', name: 'حرم امام رضا', lat: 36.2881, lon: 59.6158, cc: [36.2972, 59.6067], re: /حرم (مطهر )?(امام رضا|رضوی)|آستان قدس|^حرم مطهر$/, parts: haramParts, ang: 0, q: 'حرم امام رضا مشهد', info: 'بزرگ‌ترین مجموعه‌ی زیارتی ایران' },
+  { id: 'haram', cover: { r: 430, all: true }, labels: [{ n: 'مسجد گوهرشاد', x: -48, y: -34 }], al: 'حرم مطهر رضوی حرم امام رضا آستان قدس حرم', city: 'مشهد', name: 'حرم امام رضا', lat: 36.2881, lon: 59.6158, cc: [36.2972, 59.6067], re: /حرم (مطهر )?(امام رضا|رضوی)|آستان قدس|^حرم مطهر$/, parts: haramParts, ang: 0, q: 'حرم امام رضا مشهد', info: 'بزرگ‌ترین مجموعه‌ی زیارتی ایران' },
   { id: 'arg', al: 'ارگ سمنان دروازه ارگ', city: 'سمنان', name: 'دروازه ارگ سمنان', cc: [35.5769, 53.3971], re: /دروازه ارگ|ارگ سمنان/, parts: argParts, ang: 0, q: 'دروازه ارگ سمنان', info: 'دروازه‌ی قاجاری؛ تنها بازمانده‌ی ارگ قدیم سمنان' },
   { id: 'qoqnus', al: 'ققنوس برج ققنوس', city: 'سمنان', name: 'مجتمع ققنوس سمنان', cc: [35.5769, 53.3971], re: /ققنوس/, parts: qoqnusParts, ang: 0, q: 'ققنوس سمنان', info: 'بزرگ‌ترین مجتمع تجاری-گردشگری استان' }
 ];
@@ -2383,7 +2413,7 @@ function famPush() {
   try {
     { const a = famPos.get('arg'), q = famPos.get('qoqnus'); if (a && q && havM(a.lat, a.lon, q.lat, q.lon) < 90) famPos.set('qoqnus', { lat: q.lat, lon: q.lon + 110 / (111320 * Math.cos(q.lat * Math.PI / 180)) }); }
     const fs = [], ps = [];
-    for (const f of FAMOUS) { const p = famPos.get(f.id); if (!p) continue; fs.push(...partsToFeatures(f.parts(), p.lon, p.lat, f.ang * Math.PI / 180)); ps.push({ type: 'Feature', properties: { name: f.name }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }); }
+    for (const f of FAMOUS) { const p = famPos.get(f.id); if (!p) continue; fs.push(...partsToFeatures(f.parts(), p.lon, p.lat, f.ang * Math.PI / 180)); ps.push({ type: 'Feature', properties: { name: f.name }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }); for (const lb of f.labels || []) ps.push({ type: 'Feature', properties: { name: lb.n, sub: 1 }, geometry: { type: 'Point', coordinates: [p.lon + lb.x / (111320 * Math.cos(p.lat * Math.PI / 180)), p.lat + lb.y / 111320] } }); }
     const a = map && map.getSource('fm'), b = map && map.getSource('fmp');
     if (a) a.setData({ type: 'FeatureCollection', features: fs }); if (b) b.setData({ type: 'FeatureCollection', features: ps });
   } catch (e) { /* رد شو */ }
@@ -2413,6 +2443,24 @@ async function famNet() {    // اگر در فهرست مکان‌ها نبود�
     }
   } finally { famBusy = false; }
 }
+const HARAM = () => { const p = famPos.get('haram'); return p ? [p.lon, p.lat] : [59.6158, 36.2881]; };
+let orbitOn = false;
+function orbitLabel() { const b = $('#hb-orbit'); if (b) b.textContent = orbitOn ? '⏹️ توقف چرخش' : '🎥 چرخش دور حرم'; }
+function orbitStep() { if (!orbitOn || !map) return; map.easeTo({ center: HARAM(), bearing: map.getBearing() + 70, pitch: 60, zoom: 17, duration: 7000, easing: (t) => t }); map.once('moveend', () => { if (orbitOn) orbitStep(); }); }
+function haramBar() {      // وقتی نقشه نزدیک حرم است، قابلیت‌های ویژه‌اش نمایان می‌شود
+  const bar = $('#haram-bar'); if (!bar || !map) return;
+  const c = map.getCenter(), h = HARAM(), near = havM(c.lat, c.lng, h[1], h[0]) < 900 && map.getZoom() >= 14.5;
+  if (bar.hidden === near) bar.hidden = !near;
+  if (!near) { if (orbitOn) { orbitOn = false; orbitLabel(); } const i = $('#haram-info'); if (i) i.hidden = true; }
+}
+$('#hb-orbit').addEventListener('click', () => { orbitOn = !orbitOn; orbitLabel(); if (orbitOn) { setTimeout(orbitStep, 50); } else if (map) map.stop(); });
+$('#hb-dome').addEventListener('click', () => { orbitOn = false; orbitLabel(); if (map) map.flyTo({ center: HARAM(), zoom: 18.3, pitch: 66, bearing: -25, duration: 2200, essential: true }); });
+$('#hb-all').addEventListener('click', () => { orbitOn = false; orbitLabel(); if (map) map.flyTo({ center: HARAM(), zoom: 16.1, pitch: 52, bearing: -17, duration: 2200, essential: true }); });
+$('#hb-info').addEventListener('click', async () => {
+  const box = $('#haram-info'); box.hidden = false; box.textContent = 'در حال دریافت توضیح…';
+  try { const pg = await wikiGet('حرم امام رضا'); if (!pg) throw new Error('x'); box.textContent = '📖 ' + pg.title + '\n' + (pg.extract.length > 700 ? pg.extract.slice(0, 700).replace(/\S*$/, '') + '…' : pg.extract) + '\n(منبع: ویکی‌پدیا)'; box.style.whiteSpace = 'pre-line'; }
+  catch (e) { box.textContent = 'الان نتوانستم توضیح را بگیرم؛ دوباره امتحان کن.'; }
+});
 function addExtraLayers() {
   if (!map || map.getSource('fm')) return;
   const E = { type: 'FeatureCollection', features: [] };
@@ -2421,7 +2469,8 @@ function addExtraLayers() {
   map.addLayer({ id: 'fm3d', type: 'fill-extrusion', source: 'fm', minzoom: 11.5, paint: { 'fill-extrusion-color': ['get', 'col'],
     'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 13.2, ['get', 'base']], 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 11.5, 0, 13.2, ['get', 'top']],
     'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
-  map.addLayer({ id: 'fm-lbl', type: 'symbol', source: 'fmp', minzoom: 12.5, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-anchor': 'bottom', 'text-offset': [0, -0.4], 'text-max-width': 8 },
+  map.addLayer({ id: 'fm-sub', type: 'symbol', source: 'fmp', minzoom: 16.2, filter: ['==', ['get', 'sub'], 1], layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 0.6], 'text-max-width': 7 }, paint: { 'text-color': '#1d6f7e', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } });
+  map.addLayer({ id: 'fm-lbl', type: 'symbol', source: 'fmp', minzoom: 12.5, filter: ['!=', ['get', 'sub'], 1], layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-anchor': 'bottom', 'text-offset': [0, -0.4], 'text-max-width': 8 },
     paint: { 'text-color': '#7a1f1f', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } });
   map.addSource('ai', { type: 'geojson', data: E });
   map.addLayer({ id: 'ai-halo', type: 'circle', source: 'ai', paint: { 'circle-radius': 17, 'circle-color': ['case', ['==', ['get', 'k'], 'me'], '#1f6fe0', '#ff8a00'], 'circle-opacity': 0.25 } });
@@ -2900,7 +2949,42 @@ async function aCur(c) {
     return { text: '🌡️ ' + c.name + ' الان: دما ' + r(k.temperature_2m) + '° (احساس‌شده ' + r(k.apparent_temperature) + '°)، رطوبت ' + r(k.relative_humidity_2m) + '٪ و سرعت باد ' + r(k.wind_speed_10m) + ' کیلومتر بر ساعت.', chips: OFF_CHIPS };
   } catch (e) { return { text: 'الان نتوانستم وضعیت لحظه‌ای را بگیرم؛ دوباره امتحان کن.' }; }
 }
+let stI = 0;
+const stC = (x) => String(x).replace(/(.)\1+/g, '$1');
+const stRe = (ws) => new RegExp(' (?:' + ws.map(stC).join('|') + ')[^ ]{0,3} ');
+const ST = {
+  bye: stRe(['خداحافظ', 'خدافظ', 'خدانگهدار', 'فعلا', 'بای', 'bye', 'شب بخیر', 'روز خوش', 'تا بعد', 'به امید دیدار']),
+  thanks: stRe(['ممنون', 'مرسی', 'مرسا', 'مرچی', 'تشکر', 'متشکر', 'سپاس', 'مچکر', 'دمت گرم', 'دمتو', 'دستت درد نکنه', 'دست مریزاد', 'خدا خیرت بده', 'خسته نباشی', 'لطف کردی', 'لطف داری', 'تنکس', 'تانکس', 'thanks', 'thank', 'thx', 'قربونت', 'قربانت', 'فدات']),
+  how: stRe(['چطوری', 'چطور هستی', 'حالت خوبه', 'حالت چطوره', 'حالت چطور', 'خوبی', 'خوبین', 'چه خبر', 'چخبر', 'چیکار میکنی', 'چی کار میکنی', 'چه میکنی', 'احوال', 'how are', 'whats up', 'خوش میگذره']),
+  sorry: stRe(['ببخشید', 'ببخشین', 'شرمنده', 'معذرت', 'عذر میخوام', 'sorry']),
+  praise: stRe(['آفرین', 'عالی', 'ایول', 'خفن', 'باحال', 'نایس', 'nice', 'great', 'بسیار خوب', 'کارت درسته', 'حرفه ای', 'بی نظیر', 'فوق العاده', 'باهوش', 'دوستت دارم', 'عاشقتم'])
+};
+const ACKW = new Set(['باشه', 'اوکی', 'اوکیه', 'اوک', 'ok', 'okay', 'حله', 'چشم', 'فهمیدم', 'آها', 'اها', 'متوجه', 'شدم', 'خب', 'خوب', 'آره', 'اره', 'بله', 'هوم', 'درسته', 'حتما', 'البته', 'عالیه', 'نه', 'ممنون', 'مرسی'].map(stC));
+const STR = {
+  thanks: ['خواهش می‌کنم 🌹 هر وقت سؤالی داشتی بپرس.', 'قابلی نداشت! 😊 خوشحالم که کمکت کردم.', 'نوش جان! 🌟 اگه شهر یا مکان دیگه‌ای مدنظرته بگو.', 'لطف داری 🙏 من همیشه همین‌جام؛ سؤال بعدی؟'],
+  how: ['من عالی‌ام، ممنون که پرسیدی 😊 تو چطوری؟ بگو امروز کدوم شهر رو بگردیم؟', 'خوبم و آماده‌ی کمک! 🤖 تو چطوری؟ هوای کدوم شهر رو ببینیم؟', 'عالی‌ام! 🌞 مثل همیشه سرحال برای گشتن توی شهرها. تو چه خبر؟'],
+  bye: ['خداحافظ 👋 سفر خوبی داشته باشی!', 'به امید دیدار! 🌹 هر وقت خواستی برگرد.'],
+  sorry: ['اشکالی نداره! 😄 بگو چه کمکی از دستم برمیاد.', 'دشمنت شرمنده 😊 سؤالت رو بپرس.'],
+  praise: ['لطف داری 😊 خوشحالم که خوشت اومد!', 'مرسی، دلگرم شدم! 🌟 بگو بعدی چی بگردیم.', 'نظر لطفته 🙏 آماده‌ی سؤال بعدیم.'],
+  laugh: ['😄 خوشحالم سرگرمت کردم! بریم سراغ یه شهر یا مکان دیگه؟', 'هه هه 😂 خب بگو بعدی کجا؟'],
+  ack: ['باشه 👍 هر وقت خواستی بپرس.', 'عالی! 😊 اگه سؤال دیگه‌ای داری، من اینجام.', 'خوبه 🌿 بریم سراغ یه شهر یا مکان دیگه؟']
+};
+function smallTalk(text) {
+  const raw = String(text).trim(); if (!raw || raw.length > 48) return null;
+  const sn = ' ' + normT(raw).replace(/[^\u0600-\u06FFa-z0-9 ]/gi, ' ').replace(/(.)\1+/g, '$1').replace(/\s+/g, ' ').trim() + ' ';
+  if (/ (هوا|کیفیت|دما|شهر|مکان|پارک|مسجد|مدرسه|بیمارستان|برنامه|سفر|کجا|نقشه|فاصله|باران|برف|آلودگی|گردش|دیدنی|موزه|دانشگاه)/.test(sn)) return null;
+  const pick = (k) => ({ text: STR[k][stI++ % STR[k].length], chips: ['هوای تهران الان چگونه است؟', 'برای گردش کجا برم؟'] });
+  if (ST.bye.test(sn)) return pick('bye');
+  if (ST.thanks.test(sn)) return pick('thanks');
+  if (ST.how.test(sn)) return pick('how');
+  if (ST.sorry.test(sn)) return pick('sorry');
+  if (ST.praise.test(sn)) return pick('praise');
+  if (/^[\sهخحج😂🤣😅😆😄]+$/.test(raw) && raw.replace(/\s/g, '').length >= 2) return pick('laugh');
+  const ws = sn.trim().split(' '); if (ws.length <= 3 && ws.every((w) => ACKW.has(w))) return pick('ack');
+  return null;
+}
 async function aiOne(text) {
+  { const st = smallTalk(text); if (st) return st; }
   const t = normT(text), fc = findCities(t), q = parseQ(t, fc);
   let city = fc.idx.length ? CO(fc.idx[0]) : null, intent = q.intent;
   const NEEDS = ['weather', 'attr', 'air', 'besttime', 'info', 'list', 'plan', 'rainwhen', 'activity', 'bestday', 'uv', 'sun', 'cur'];
