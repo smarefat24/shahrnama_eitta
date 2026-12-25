@@ -313,6 +313,7 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
 .ri{flex:0 0 auto;width:20px;height:20px;border-radius:7px;display:grid;place-items:center;background:#dcefed;color:#13766e}
 .ri.p{background:#e2e9f4;color:#233a63}
 .rt{display:block;min-width:0}
+.mapbar[hidden],#haram-info[hidden],.gpsbox[hidden]{display:none !important}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -466,7 +467,7 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
       <div class="ab-card" style="--i:0"><span class="ic">🏙️</span><div><b>نقشه‌ی سه‌بعدی</b><p>خیابان‌ها، پارک‌ها و ساختمان‌های شهرهای ایران و پایتخت کشورها سه‌بعدی نمایش داده می‌شوند. نقشه را بکش، بزرگ و کوچک کن و با دو انگشت بچرخان.</p></div></div>
         <div class="ab-card" style="--i:1"><span class="ic">🌦️</span><div><b>آب‌وهوای لحظه‌ای</b><p>دما، رطوبت، باد، احتمال بارش، ساعت طلوع و غروب و پیش‌بینی چند روز آینده.</p></div></div>
         <div class="ab-card" style="--i:2"><span class="ic">🍃</span><div><b>کیفیت هوا</b><p>شاخص کیفیت هوا با یک عدد و توضیح ساده، تا بدانی بیرون رفتن مشکلی دارد یا نه.</p></div></div>
-        <div class="ab-card" style="--i:3"><span class="ic">📍</span><div><b>مکان‌های مهم</b><p>مسجد، بیمارستان، پارک، موزه، مرکز آموزشی، ایستگاه و جاذبه‌های گردشگری روی نقشه نشانه‌گذاری شده‌اند؛ روی هر نشانه بزن تا اطلاعاتش را ببینی.</p></div></div>
+        <div class="ab-card" style="--i:3"><span class="ic">📍</span><div><b>مکان‌های مهم</b><p>مسجد، بیمارستان، پارک، موزه، مرکز آموزشی و جاذبه‌های گردشگری روی نقشه نشانه‌گذاری شده‌اند؛ روی هر نشانه بزن تا اطلاعاتش را ببینی.</p></div></div>
         <div class="ab-card" style="--i:4"><span class="ic">🕒</span><div><b>ساعت و اطلاعات شهر</b><p>ساعت محلی، منطقه‌ی زمانی، ارتفاع از سطح دریا و جمعیت تقریبی شهر.</p></div></div>
         <div class="ab-card" style="--i:5"><span class="ic">🧭</span><div><b>موقعیت من</b><p>با یک لمس، شهر فعلی‌ات پیدا می‌شود و نقشه همان‌جا باز می‌شود.</p></div></div>
         <div class="ab-card" style="--i:6"><span class="ic">🪶</span><div><b>حالت سبک</b><p>اگر گوشی‌ات کند است، حالت سبک نقشه را ساده‌تر می‌کند تا روان‌تر کار کند.</p></div></div>
@@ -501,6 +502,27 @@ const digitsFa = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d
 
 /* ---------- SDK ایتا (در مرورگر معمولی وجود ندارد و برنامه همچنان کار می‌کند) ---------- */
 // نام دقیق شیء SDK باید با مستندات رسمی تطبیق داده شود.
+const CONFIG = { AUTH_URL: '' };      // آدرس سرور اعتبارسنجی initData (فایل eitaa-auth-worker.js)؛ تا خالی است برنامه بدون سرور کار می‌کند
+let eitaaUser = null;
+const NAV = [];                        // صفحه‌های داخلی بازشده (مثل دستیار و معرفی)؛ خالی = صفحه‌ی اصلی
+let navSkip = 0;
+function bbSync() { try { if (eitaa && eitaa.BackButton) { NAV.length ? eitaa.BackButton.show() : eitaa.BackButton.hide(); } } catch (e) { /* رد شو */ } }
+function navOpen(name, closeFn) {
+  if (NAV.some((x) => x.name === name)) return;
+  NAV.push({ name, closeFn });
+  try { history.pushState({ sn: name }, '', location.pathname + location.search + '#' + name); } catch (e) { /* رد شو */ }
+  bbSync();
+}
+function navDone(name) {               // بسته‌شدن با دکمه‌ی خودِ برنامه (نه با بازگشت)
+  const i = NAV.findIndex((x) => x.name === name); if (i < 0) return;
+  NAV.splice(i, 1); bbSync();
+  navSkip++; try { history.back(); } catch (e) { navSkip--; }
+}
+window.addEventListener('popstate', () => {
+  if (navSkip) { navSkip--; return; }
+  const top = NAV.pop(); if (top) { try { top.closeFn(true); } catch (e) { /* رد شو */ } }
+  bbSync();
+});
 let eitaa = null, sdkDone = false;
 function initSDK() {            // هم همین‌جا، هم وقتی فایل SDK دیرتر رسید
   if (sdkDone) return;
@@ -509,8 +531,18 @@ function initSDK() {            // هم همین‌جا، هم وقتی فایل
   sdkDone = true;
   try { eitaa.ready && eitaa.ready(); eitaa.expand && eitaa.expand(); }
   catch (e) { console.warn('[شهرنما] خطا در راه‌اندازی SDK', e); }
+  try { if (eitaa.BackButton) { eitaa.BackButton.onClick(() => { if (NAV.length) history.back(); else if (eitaa.close) eitaa.close(); }); bbSync(); } } catch (e) { /* رد شو */ }
+  try { const u = eitaa.initDataUnsafe && eitaa.initDataUnsafe.user; if (u) eitaaUser = u; } catch (e) { /* رد شو */ }      // فقط برای نمایش نام؛ تصمیم امنیتی با آن گرفته نمی‌شود
+  eitaaLogin();
 }
 window.__sdk = initSDK; initSDK();
+async function eitaaLogin() {          // ورود فقط با initData؛ اعتبارسنجی امضا (hash) باید سمت سرور انجام شود
+  if (!eitaa || !eitaa.initData || !CONFIG.AUTH_URL) return;
+  try {
+    const r = await fetch(CONFIG.AUTH_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData: eitaa.initData }) });
+    const j = await r.json(); if (j && j.ok && j.user) eitaaUser = j.user;
+  } catch (e) { console.warn('[شهرنما] اعتبارسنجی ورود انجام نشد', e); }
+}
 function haptic() {             // بازخورد لمسی؛ اگر SDK یا گوشی پشتیبانی نکند بی‌صدا نادیده گرفته می‌شود
   try { if (eitaa && eitaa.HapticFeedback && eitaa.HapticFeedback.impactOccurred) eitaa.HapticFeedback.impactOccurred('light'); else if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* رد شو */ }
 }
@@ -769,7 +801,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && $(
 let place = null, clockTimer;
 
 async function choose(p) {
-  place = p; say(''); updateStar(); $('#w-actions').hidden = false;
+  place = p; say(''); updateStar(); $('#w-actions').hidden = false; haramBar();
   { const pc = proOf(p); if (pc) warmCity(pc, false); }
   mapP = mapShow(p); loadAir(p); loadPOIs(p);
   const wBox = $('#weather');
@@ -1678,7 +1710,7 @@ function poiQueries(p) {          // چند درخواست کوچک و جدا (�
     ['kg', Q('nwr["amenity"="kindergarten"]' + A + ';nwr["building"~"^(school|kindergarten)$"]' + A + ';', 20000, 60), 70000],
     // ساختمان‌ها و سازه‌های نام‌دار: کاخ، برج، ساختمان عمومی، پایانه و بناهای شاخص ثبت‌شده در OSM
     // فقط بناها و سازه‌های واقعاً شاخص (با ویکی‌پدیا/ویکی‌داده، برج، پل، پایانه)؛ بعد از دریافت، ۱۵ مورد برتر نگه داشته می‌شود
-    ['mosque2', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"][!"name"]' + A + ';nwr["building"="mosque"]' + A + ';', 1800, 40), 45000],
+    ['mosque2', Q('nwr["amenity"="place_of_worship"]["religion"="muslim"][!"name"]' + A + ';nwr["building"="mosque"]' + A + ';', weakDev ? 600 : 1800, 40), 45000],
     ['wiki', '', 0]      // مکان‌های شاخصِ ویکی‌پدیا (مسجد، بنای تاریخی، موزه، پارک و ...)
   ];
 }
@@ -1766,7 +1798,7 @@ async function cityPOIs(p) {
       while (i < todo.length) {
         const g = todo[i++];
         try {
-          const d = g[0] === 'wiki' ? { elements: (await wikiGeo(p.lat, p.lon, 10000, 200)).map((w) => ({ lat: w.lat, lon: w.lon, tags: { name: w.name, ...w.tags } })) } : await overpass(g[1], g[2]);
+          const d = g[0] === 'wiki' ? { elements: (await wikiGeo(p.lat, p.lon, 10000, weakDev ? 80 : 200)).map((w) => ({ lat: w.lat, lon: w.lon, tags: { name: w.name, ...w.tags } })) } : await overpass(g[1], g[2]);
           if (place !== p) return;
           for (const el of (g[0] === 'land' ? rankLand(d.elements, p) : d.elements)) { const o = elToPOI(el); if (o && addPOI(o)) acc.push(pack(o)); }
           done.add(g[0]); syncPOI(); save();
@@ -2130,13 +2162,13 @@ function openAbout() {
   if (abOpen) return; abOpen = true; clearTimeout(abT);
   about.hidden = false; void about.offsetWidth; about.classList.add('open');
   topBar.setAttribute('aria-expanded', 'true'); document.body.classList.add('noscroll');
-  try { if (eitaa && eitaa.BackButton) { eitaa.BackButton.onClick(closeAbout); eitaa.BackButton.show(); } } catch (e) { /* ادامه */ }
+  navOpen('about', closeAbout);
   setTimeout(() => { if (abOpen) $('#ab-x').focus({ preventScroll: true }); }, 400);
 }
-function closeAbout() {
+function closeAbout(byBack) {
   if (!abOpen) return; abOpen = false;
   about.classList.remove('open'); topBar.setAttribute('aria-expanded', 'false'); document.body.classList.remove('noscroll');
-  try { if (eitaa && eitaa.BackButton) { eitaa.BackButton.offClick(closeAbout); eitaa.BackButton.hide(); } } catch (e) { /* ادامه */ }
+  if (byBack !== true) navDone('about');
   abT = setTimeout(() => { about.hidden = true; }, 600);
   topBar.focus({ preventScroll: true });
 }
@@ -2447,11 +2479,11 @@ const HARAM = () => { const p = famPos.get('haram'); return p ? [p.lon, p.lat] :
 let orbitOn = false;
 function orbitLabel() { const b = $('#hb-orbit'); if (b) b.textContent = orbitOn ? '⏹️ توقف چرخش' : '🎥 چرخش دور حرم'; }
 function orbitStep() { if (!orbitOn || !map) return; map.easeTo({ center: HARAM(), bearing: map.getBearing() + 70, pitch: 60, zoom: 17, duration: 7000, easing: (t) => t }); map.once('moveend', () => { if (orbitOn) orbitStep(); }); }
-function haramBar() {      // وقتی نقشه نزدیک حرم است، قابلیت‌های ویژه‌اش نمایان می‌شود
-  const bar = $('#haram-bar'); if (!bar || !map) return;
-  const c = map.getCenter(), h = HARAM(), near = havM(c.lat, c.lng, h[1], h[0]) < 900 && map.getZoom() >= 14.5;
-  if (bar.hidden === near) bar.hidden = !near;
-  if (!near) { if (orbitOn) { orbitOn = false; orbitLabel(); } const i = $('#haram-info'); if (i) i.hidden = true; }
+function haramBar() {      // گزینه‌های حرم فقط وقتی شهرِ انتخاب‌شده مشهد است دیده می‌شوند
+  const bar = $('#haram-bar'); if (!bar) return;
+  const h = HARAM(), on = !!(place && havM(place.lat, place.lon, h[1], h[0]) < 30000);
+  if (bar.hidden === on) bar.hidden = !on;
+  if (!on) { if (orbitOn) { orbitOn = false; orbitLabel(); if (map) map.stop(); } const i = $('#haram-info'); if (i) i.hidden = true; }
 }
 $('#hb-orbit').addEventListener('click', () => { orbitOn = !orbitOn; orbitLabel(); if (orbitOn) { setTimeout(orbitStep, 50); } else if (map) map.stop(); });
 $('#hb-dome').addEventListener('click', () => { orbitOn = false; orbitLabel(); if (map) map.flyTo({ center: HARAM(), zoom: 18.3, pitch: 66, bearing: -25, duration: 2200, essential: true }); });
@@ -2806,6 +2838,7 @@ async function gpsPlace(lat, lon) {
   try { const r = await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=fa&latitude=' + lat + '&longitude=' + lon, 6000); name = r.city || r.locality || r.principalSubdivision || name; country = r.countryName || ''; cc = r.countryCode || ''; } catch (e) { /* ادامه */ }
   return { name, country, lat, lon, cc };
 }
+const aiHello = () => (eitaaUser && eitaaUser.first_name ? AI_HELP.replace('سلام!', 'سلام ' + String(eitaaUser.first_name).slice(0, 30) + '!') : AI_HELP);
 const AI_HELP = 'سلام! من دستیار شهرنما هستم 🤖\nدرباره‌ی هوا، کیفیت هوا، شهرها، مکان‌ها و کار با همین برنامه هر چی بخوای بپرس؛ پیشنهادها رو روی نقشه هم نشونت می‌دم. مثلاً:\n• هوای تهران الان چگونه است؟\n• برای گردش کجا برم؟\n• نزدیک‌ترین پارک به من کجاست؟\n• برنامه‌ی سفر ۲ روزه‌ی اصفهان بچین';
 const aiCtx = { city: null, pending: null };
 const OFF = ['سؤالت به شهرنما مربوط نیست 🙂 من فقط درباره‌ی آب‌وهوا، کیفیت هوا، شهرها، مکان‌ها و کار با نقشه‌ی همین برنامه جواب می‌دهم.', 'این یکی از دایره‌ی کار من بیرون است 😅 من فقط درباره‌ی هوا، شهرها، مکان‌ها و نقشه‌ی شهرنما کمک می‌کنم.', 'متأسفم، این سؤال ربطی به شهرنما ندارد. درباره‌ی هوای شهرها، جاهای دیدنی، نزدیک‌ترین مکان‌ها یا نقشه بپرس تا کمکت کنم.'];
@@ -3012,7 +3045,7 @@ async function aiOne(text) {
       else return { text: OFF[offI++ % OFF.length], chips: OFF_CHIPS };
     }
   }
-  if (intent === 'hello' || intent === 'help') return { text: AI_HELP };
+  if (intent === 'hello' || intent === 'help') return { text: aiHello() };
   if (intent === 'thanks') return { text: 'خواهش می‌کنم 🌹 اگر سؤال دیگری درباره‌ی هوا یا شهرها داری بپرس.', chips: OFF_CHIPS };
   if (intent === 'who') return { text: 'من دستیار داخل شهرنما هستم 🤖 با داده‌های واقعی هوا، کیفیت هوا و مکان‌های همین برنامه جواب می‌دهم و پیشنهادها را روی نقشه نشان می‌دهم. یک مدل زبانیِ عمومی نیستم، برای همین فقط درباره‌ی موضوع‌های شهرنما کمک می‌کنم.', chips: OFF_CHIPS };
   if (intent === 'faq') return { text: FAQ[q.faq][1], chips: OFF_CHIPS };
@@ -3042,7 +3075,7 @@ async function aiOne(text) {
   if (intent === 'count') return aCount(q, city);
   if (intent === 'aircmp') return aAirCmp(q, aiCtx.city || curCity());
   if (intent === 'nearest') return aNearest(q, city);
-  return { text: AI_HELP };
+  return { text: aiHello() };
 }
 
 /* ---------- رابط گفت‌وگو ---------- */
@@ -3081,11 +3114,12 @@ async function aiAsk(text) {
   aiBusy = false;
 }
 function aiOpen() {
+  navOpen('ai', aiClose);
   aiEl.hidden = false; aiFab.classList.add('off'); void aiEl.offsetWidth; aiEl.classList.add('open'); aiMin(false);
-  if (!aiGreeted) { aiGreeted = true; aiMsg('bot', AI_HELP); aiChips(['هوای تهران الان چگونه است؟', 'برای گردش کجا برم؟', 'نزدیک‌ترین پارک به من کجاست؟', 'برنامه‌ی سفر ۲ روزه‌ی اصفهان بچین']); }
+  if (!aiGreeted) { aiGreeted = true; aiMsg('bot', aiHello()); aiChips(['هوای تهران الان چگونه است؟', 'برای گردش کجا برم؟', 'نزدیک‌ترین پارک به من کجاست؟', 'برنامه‌ی سفر ۲ روزه‌ی اصفهان بچین']); }
   setTimeout(() => aiIn.focus({ preventScroll: true }), 400);
 }
-function aiClose() { aiEl.classList.remove('open', 'min'); aiFab.classList.remove('off'); setTimeout(() => { if (!aiEl.classList.contains('open')) aiEl.hidden = true; }, 400); }
+function aiClose(byBack) { if (byBack !== true) navDone('ai'); aiEl.classList.remove('open', 'min'); aiFab.classList.remove('off'); setTimeout(() => { if (!aiEl.classList.contains('open')) aiEl.hidden = true; }, 400); }
 aiFab.addEventListener('click', aiOpen);
 $('#ai-x').addEventListener('click', (e) => { e.stopPropagation(); aiClose(); });
 $('#ai-min').addEventListener('click', (e) => { e.stopPropagation(); aiMin(!aiEl.classList.contains('min')); });

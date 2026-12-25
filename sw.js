@@ -1,64 +1,45 @@
-/* شهرنما — Service Worker
-   این فایل باید کنار فایل صفحه (همان پوشه‌ی گیت‌هاب) با نام sw.js قرار بگیرد.
-   کارش: نگه‌داشتن خود صفحه، کتابخانه‌های نقشه و کاشی‌های نقشه‌ی مناطق دیده‌شده، تا بدون اینترنت هم باز شوند. */
-const V = 'shahrnama-v1';
-const APP = V + '-app', LIB = V + '-lib', TILE = V + '-tile';
-const LIB_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com'];
-const TILE_HOST = 'tiles.openfreemap.org';
-const TILE_MAX = 500;                       // حداکثر تعداد کاشی ذخیره‌شده (قدیمی‌ترها پاک می‌شوند)
+// eitaa-auth-worker.js — سرور کوچک (Cloudflare Worker) برای دو الزام ایتا:
+//   ۱) اعتبارسنجی initData سمت سرور   ۲) پیام خوش‌آمدگویی در اولین ورود
+// تنظیمات لازم در Cloudflare:
+//   Secret: EITAA_BOT_TOKEN  = توکن برنامک/ربات شما در ایتا
+//   Secret: EITAA_SEND_URL   = آدرس API ارسال پیام، دقیقاً طبق مستند «ارسال پیام به کاربر از طریق برنامه»
+//   Variable: ALLOWED_ORIGIN = آدرس سایت شما (مثلاً https://username.github.io)
+//   KV namespace با نام USERS (برای تشخیص اولین ورود)
+// ⚠️ دو فرض زیر را حتماً با مستندات ایتا تطبیق بده (من به صفحه‌ی مستند دسترسی نداشتم):
+//   الف) روش محاسبه‌ی hash در «احراز هویت با hash» (اینجا مثل تلگرام: HMAC با کلید WebAppData)
+//   ب) نام فیلدهای بدنه‌ی درخواست ارسال پیام (اینجا chat_id و text)
+const enc = new TextEncoder();
+const hmac = async (key, msg) => {
+  const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
+};
+const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (!k.startsWith(V)) await caches.delete(k);
-  await self.clients.claim();
-})()));
-
-const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-async function trim(name, max) {
-  const c = await caches.open(name), ks = await c.keys();
-  for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]);
+async function verifyInitData(initData, token, maxAge = 86400) {
+  const p = new URLSearchParams(initData), hash = p.get('hash'); if (!hash) return null; p.delete('hash');
+  const check = [...p.entries()].map(([k, v]) => k + '=' + v).sort().join('\n');
+  const secret = await hmac(enc.encode('WebAppData'), token);
+  if (!same(hex(await hmac(secret, check)), hash)) return null;
+  const age = Date.now() / 1000 - Number(p.get('auth_date') || 0);
+  if (!(age >= 0 && age < maxAge)) return null;
+  try { return JSON.parse(p.get('user') || 'null'); } catch (e) { return null; }
 }
-async function cacheFirst(req, name, max) {
-  const c = await caches.open(name), hit = await c.match(req);
-  if (hit) return hit;
-  const res = await fetch(req);
-  if (res && res.ok) c.put(req, res.clone()).then(() => max && trim(name, max)).catch(() => {});
-  return res;
+async function welcome(env, user) {
+  if (!env.EITAA_SEND_URL) return false;
+  const r = await fetch(env.EITAA_SEND_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: user.id, text: 'سلام ' + (user.first_name || '') + '! به شهرنما خوش آمدی 🌆\nهوا، کیفیت هوا و نقشه‌ی سه‌بعدی شهرها اینجاست.' }) });
+  return r.ok;
 }
-async function networkFirst(req, name, ms) {
-  const c = await caches.open(name);
-  try {
-    const res = await withTimeout(fetch(req), ms);
-    if (res && res.ok) c.put(req, res.clone()).catch(() => {});
-    return res;
-  } catch (e) {
-    const hit = await c.match(req, { ignoreSearch: true });
-    if (hit) return hit;
-    throw e;
+export default {
+  async fetch(req, env, ctx) {
+    const cors = { 'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
+    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
+    if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
+    let body; try { body = await req.json(); } catch (e) { return new Response('{"ok":false}', { status: 400, headers: cors }); }
+    const user = await verifyInitData(String(body.initData || ''), env.EITAA_BOT_TOKEN);
+    if (!user) return new Response('{"ok":false}', { status: 401, headers: { ...cors, 'Content-Type': 'application/json' } });
+    if (env.USERS && !(await env.USERS.get('u:' + user.id))) ctx.waitUntil(welcome(env, user).then((ok) => ok && env.USERS.put('u:' + user.id, '1')));
+    return new Response(JSON.stringify({ ok: true, user: { id: user.id, first_name: user.first_name, username: user.username } }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   }
-}
-async function navigate(req) {
-  const c = await caches.open(APP), key = new Request(req.url.split('#')[0]);
-  try {
-    const res = await withTimeout(fetch(req), 4000);
-    if (res && res.ok) c.put(key, res.clone()).catch(() => {});
-    return res;
-  } catch (e) {
-    const hit = (await c.match(key, { ignoreSearch: true })) || (await c.match(new Request(new URL('./', req.url).href), { ignoreSearch: true }));
-    if (hit) return hit;
-    return new Response('<meta charset="utf-8"><body dir="rtl" style="font:16px sans-serif;padding:2rem">اینترنت قطع است و این صفحه هنوز روی گوشی ذخیره نشده. یک‌بار با اینترنت باز کن.</body>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
-  }
-}
-
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const u = new URL(req.url);
-  if (req.mode === 'navigate') return e.respondWith(navigate(req));
-  if (u.origin === location.origin) { if (/\/vendor\//.test(u.pathname)) e.respondWith(cacheFirst(req, LIB)); return; }
-  if (LIB_HOSTS.includes(u.hostname)) return e.respondWith(cacheFirst(req, LIB));
-  if (u.hostname === TILE_HOST) {
-    if (u.pathname === '/planet') return e.respondWith(networkFirst(req, TILE, 6000));   // فایل توصیف کاشی‌ها
-    return e.respondWith(cacheFirst(req, TILE, TILE_MAX));                                // کاشی‌ها و فونت‌ها
-  }
-});
+};
