@@ -442,7 +442,7 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
       <div class="sc" style="--c:#e0483a"><b>۱۵۱–۲۰۰</b>ناسالم</div><div class="sc" style="--c:#9b3fc0"><b>۲۰۱–۳۰۰</b>خیلی بد</div><div class="sc" style="--c:#7a1f35"><b>۳۰۰+</b>خطرناک</div>
     </div>
     <p id="a-tip" class="aqtip" hidden></p>
-    <div class="aqpol" id="a-pol"></div>
+    <div class="aqpol" id="a-pol" hidden></div>
     <details class="aqmore"><summary>این عدد یعنی چه؟</summary>
     <div class="aqx">
       <p>عدد بالا «شاخص کیفیت هوا» است. <b>هرچه عدد کمتر باشد هوا پاک‌تر و بهتر است</b> و هرچه بالاتر برود هوا آلوده‌تر و برای سلامتی بدتر است.</p>
@@ -1262,9 +1262,9 @@ function addPoiLayers() {
   map.addSource('poi', { type: 'geojson', data: poiFC });
   const mt = ['match', ['get', 'c']]; for (const k in CATS) mt.push(k, CATS[k][2]); mt.push('#666666');
   // از بالا همه‌ی مکان‌ها به‌صورت نقطه‌ی رنگی دیده می‌شوند؛ با نزدیک شدن به نشانه‌ی کامل تبدیل می‌شوند
-  map.addLayer({ id: 'poi-dot', type: 'circle', source: 'poi', minzoom: 11.8, maxzoom: 14.5, paint: {
-    'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1.8, 11, 3, 13, 4.5, 14.5, 6.5], 'circle-color': mt,
-    'circle-stroke-color': '#ffffff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.8, 14, 1.6], 'circle-opacity': 0.95 } });
+  map.addLayer({ id: 'poi-dot', type: 'circle', source: 'poi', maxzoom: 14.5, paint: {
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 1.3, 11, 2.2, 13, 3.8, 14.5, 6.5], 'circle-color': mt,
+    'circle-stroke-color': '#ffffff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 0, 12, 0.6, 14, 1.6], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.6, 12, 0.92] } });
   // ساختمان‌های ساخته‌شده برای مکان‌هایی که در داده‌ی نقشه ساختمان ندارند (مدرسه، مسجد، بیمارستان و ...)
   map.addSource('pb', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0.15, buffer: 32 });
   map.addLayer({ id: 'pb2d', type: 'fill', source: 'pb', minzoom: 13.6, filter: ['==', ['get', 'g'], 1], paint: { 'fill-color': ['get', 'col'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13.6, 0, 14.4, 1] } });
@@ -1301,6 +1301,19 @@ function addPoiLayers() {
 // پرچم سه‌بعدی ایران بالای مراکز آموزشیِ نزدیک (فقط وقتی زوم نزدیک است؛ حداکثر ۲۵۰ تا، تا گوشی کند نشود)
 function setLM(features) { try { const src = map && map.getSource('lm'); if (src) src.setData({ type: 'FeatureCollection', features }); } catch (e) { /* رد شو */ } }
 let lmCount = 0;
+const FLAGS = { _: 'h 5b92e5 ffffff 5b92e5', IR: 'h 239f40 ffffff da0000', TR: 'h e30a17 disc:ffffff', IQ: 'h ce1126 ffffff 000000', AF: 'v 000000 d32011 007a36', PK: 'v ffffff 01411c 01411c 01411c', SA: 'h 006c35', AE: 'h 00732f ffffff 000000 hoist:ff0000', EG: 'h ce1126 ffffff 000000', JO: 'h 000000 ffffff 007a3d hoist:ce1126', SY: 'h ce1126 ffffff 000000', LB: 'h ed1c24 ffffff ed1c24', KW: 'h 007a3d ffffff ce1126 hoist:000000', QA: 'v ffffff 8d1b3d 8d1b3d 8d1b3d', BH: 'v ffffff ce1126 ce1126 ce1126', OM: 'h ffffff db161b 008000 hoist:db161b', YE: 'h ce1126 ffffff 000000', IL: 'h ffffff 0038b8 ffffff', RU: 'h ffffff 0039a6 d52b1e', UA: 'h 0057b7 ffd700', BY: 'h c8313e 4aa657', DE: 'h 000000 dd0000 ffce00', FR: 'v 0055a4 ffffff ef4135', IT: 'v 009246 ffffff ce2b37', ES: 'h aa151b f1bf00 f1bf00 aa151b', PT: 'v 046a38 046a38 da291c da291c da291c', NL: 'h ae1c28 ffffff 21468b', BE: 'v 000000 fae042 ed2939', GB: 'h 012169 ffffff c8102e ffffff 012169', US: 'h b22234 ffffff b22234 ffffff b22234 ffffff b22234 canton:3c3b6e', CA: 'v d52b1e ffffff ffffff d52b1e', MX: 'v 006847 ffffff ce1126', BR: 'h 009c3b disc:ffdf00', AR: 'h 74acdf ffffff 74acdf', CN: 'h de2910 canton:ffde00', JP: 'h ffffff disc:bc002d', KR: 'h ffffff disc:cd2e3a', IN: 'h ff9933 ffffff 138808', BD: 'h 006a4e disc:f42a41', ID: 'h ce1126 ffffff', TH: 'h a51931 f4f5f8 2d2a4a f4f5f8 a51931', VN: 'h da251d disc:ffff00', AZ: 'h 00b5e2 ef3340 509e2f', AM: 'h d90012 0033a0 f2a800', GE: 'h ffffff ff0000 ffffff', KZ: 'h 00afca disc:fec50c', UZ: 'h 0099b5 ffffff 1eb53a', TJ: 'h cc0000 ffffff 006600', TM: 'h 00843d', GR: 'h 0d5eaf ffffff 0d5eaf ffffff 0d5eaf ffffff 0d5eaf ffffff 0d5eaf canton:0d5eaf', PL: 'h ffffff dc143c', CZ: 'h ffffff d7141a hoist:11457e', SK: 'h ffffff 0b4ea2 ee1c25', HU: 'h ce2939 ffffff 477050', RO: 'v 002b7f fcd116 ce1126', BG: 'h ffffff 00966e d62612', RS: 'h c6363c 0c4076 ffffff', AT: 'h ed2939 ffffff ed2939', CH: 'h ff0000 disc:ffffff', SE: 'h 006aa7 fecc00 006aa7', NO: 'h ba0c2f ffffff 00205b ffffff ba0c2f', DK: 'h c60c30 ffffff c60c30', FI: 'h ffffff 003580 ffffff', IE: 'v 169b62 ffffff ff883e', ZA: 'h e03c31 ffffff 007749 ffffff e03c31', NG: 'v 008751 ffffff 008751', MA: 'h c1272d disc:006233', DZ: 'v 006233 ffffff', TN: 'h e70013 disc:ffffff', LY: 'h e70013 000000 239e46', ET: 'h 078930 fcdd09 da121a', AU: 'h 012169 canton:c8102e', NZ: 'h 00247d canton:cc142b' };
+function flagSpec(cc) {      // پرچم کشورِ همان شهر (طرح ساده‌شده‌ی نواری؛ برای کشورهای ناشناخته پرچم آبی عمومی)
+  const raw = (FLAGS[cc] || FLAGS._).split(' '), o = { d: raw[0], b: [], x: {} };
+  for (const t of raw.slice(1)) { const m = /^(canton|disc|hoist):(\w{6})$/.exec(t); if (m) o.x[m[1]] = '#' + m[2]; else o.b.push('#' + t); }
+  return o;
+}
+function flagAdd(F, add, rect, T) {
+  const n = F.b.length;
+  F.b.forEach((c, i) => { if (F.d === 'h') add(rect(0.4, 6, -0.15, 0.15), c, T - 3.6 * (i + 1) / n, T - 3.6 * i / n); else { const w = 5.6 / n; add(rect(0.4 + i * w, 0.4 + (i + 1) * w, -0.15, 0.15), c, T - 3.6, T); } });
+  if (F.x.hoist) add(rect(0.4, 1.9, -0.2, 0.2), F.x.hoist, T - 3.6, T);
+  if (F.x.canton) add(rect(0.4, 3, -0.2, 0.2), F.x.canton, T - 2, T);
+  if (F.x.disc) add(rect(2.4, 3.6, -0.2, 0.2), F.x.disc, T - 2.4, T - 1.2);
+}
 function updateFlags() {
   if (!map || !map.getSource('lm')) return;
   if (map.getZoom() < 15.5 || flat() || rasterMode || !active.has('education')) { if (lmCount) { setLM([]); lmCount = 0; } return; }
@@ -1308,16 +1321,14 @@ function updateFlags() {
   if (place && havM(c.lat, c.lng, place.lat, place.lon) > POI_R(place) * 1.6) return;
   for (const [k, o] of poiStore) if (o.c === 'education' && pbMap.has(k) && !o._fade && bnd.contains([o.lon, o.lat]) && !famCover(o)) list.push(o);
   list.sort((a, b) => ((a.lon - c.lng) ** 2 + (a.lat - c.lat) ** 2) - ((b.lon - c.lng) ** 2 + (b.lat - c.lat) ** 2)); list.length = Math.min(list.length, weakDev ? 90 : 250);
-  const feats = [];
+  const feats = [], FL = flagSpec(String((place && place.cc) || 'IR').toUpperCase());
   for (const o of list) {
     let h = o.bh || 0;                       // ارتفاع ساختمان زیر نشانه، برای نشاندن میله روی بام
     if (!h && !o._hq) { o._hq = 1; try { const pt = map.project([o.lon, o.lat]); for (const f of map.queryRenderedFeatures([[pt.x - 4, pt.y - 4], [pt.x + 4, pt.y + 4]], { layers: ['b3d'] })) h = Math.max(h, Number(f.properties.render_height) || 0); if (h) o.bh = h; } catch (e) { /* رد شو */ } }
     const kx = 111320 * Math.cos(o.lat * Math.PI / 180), rect = (x0, x1, y0, y1) => [[[o.lon + x0 / kx, o.lat + y0 / 111320], [o.lon + x1 / kx, o.lat + y0 / 111320], [o.lon + x1 / kx, o.lat + y1 / 111320], [o.lon + x0 / kx, o.lat + y1 / 111320], [o.lon + x0 / kx, o.lat + y0 / 111320]]];
     const T = h + 10, add = (g, col, base, top) => feats.push({ type: 'Feature', properties: { col, base, h: top }, geometry: { type: 'Polygon', coordinates: g } });
     add(rect(-0.4, 0.4, -0.4, 0.4), '#8a8f98', h, T);                      // میله
-    add(rect(0.4, 6, -0.15, 0.15), '#239f40', T - 1.2, T);                // سبز
-    add(rect(0.4, 6, -0.15, 0.15), '#ffffff', T - 2.4, T - 1.2);          // سفید
-    add(rect(0.4, 6, -0.15, 0.15), '#da0000', T - 3.6, T - 2.4);          // قرمز
+    flagAdd(FL, add, rect, T);
   }
   lmCount = feats.length; setLM(feats);
 }
@@ -1800,7 +1811,7 @@ function addPOI(o) {
 let poiState = 'loading';
 function setPoiNote() {
   const t = $('#poi-note');
-  if (poiState === 'loading') { t.textContent = 'در حال دریافت همه‌ی مکان‌های مهم شهر…'; return; }
+  if (poiState === 'loading') { t.textContent = 'در حال دریافت همه‌ی مکان‌های مهم…'; return; }
   const landmarks = pois.filter((o) => o.c === 'landmark').length;
   t.textContent = (pois.length ? 'روی هر نشانه بزن تا اطلاعاتش را ببینی.' : 'مکان مهمی ثبت نشده است.') +
     (landmarks ? ' ساختمان‌ها و سازه‌های نام‌دار پیدا‌شده: ' + fa(landmarks) + '.' : '') +
@@ -2292,13 +2303,6 @@ function renderAirUI(cur) {
   const v = Math.round(cur.us_aqi), idx = aqIdx(v);
   document.querySelectorAll('#a-scale .sc').forEach((e, i) => e.classList.toggle('on', i === idx));
   const tip = $('#a-tip'); tip.hidden = false; tip.textContent = AQ_TIP[idx];
-  const box = $('#a-pol'); box.replaceChildren();
-  POLS.forEach(([k, nm, , br], i) => {
-    if (cur[k] == null) return;
-    const d = document.createElement('div'), b = document.createElement('b'), t = document.createElement('span'); d.className = 'pl pop'; d.style.setProperty('--i', i);
-    d.style.setProperty('--c', AQ_COL[Math.min(5, polIdx(cur[k], br))]); b.textContent = fa(Math.round(cur[k])); t.textContent = nm + ' (µg/m³)'; d.append(b, t); box.append(d);
-    d.addEventListener('animationend', () => d.classList.remove('pop'), { once: true });
-  });
 }
 async function loadAir(p) {
   $('#air').hidden = false;
@@ -2405,6 +2409,9 @@ function isDomain(t) {
   return t.includes('اب و هوا');
 }
 const FAQ = [
+  [/(اسم|نام) (این )?(سایت|برنامه|برنامک|اپ|اپلیکیشن)|(سایت|برنامه|برنامک|اپ) (اسمش|نامش)/, 'اسم این برنامه «شهرنما» است؛ اطلس سه‌بعدی شهرها 🌆 هوا، کیفیت هوا، مکان‌های مهم و نقشه‌ی سه‌بعدی شهرها رو اینجا می‌بینی.'],
+  [/(این )?(سایت|برنامه|برنامک)( .*)? (چیه|چیست|چی هست|برای چیه|به چه درد)|(سایت|برنامه|برنامک) چیکار می ?کنه/, 'شهرنما یک اطلس سه‌بعدی شهرهاست: هوا و کیفیت هوا، مکان‌های مهم (مسجد، پارک، مدرسه، بیمارستان، موزه و ...) و نقشه‌ی سه‌بعدی. من هم دستیارش هستم و به سؤال‌هات با داده‌ی واقعی جواب می‌دم 🤖'],
+  [/(کی|چه کسی) .*(سایت|برنامه|برنامک)?.*(ساخته|ساخت|نوشته)/, 'شهرنما توسط تیم توسعه‌دهنده‌اش برای مسابقه‌ی برنامک‌های ایتا ساخته شده است 🛠️'],
   [/(سه ?بعدی|حالت سبک|نمای کلی).*(چیه|چیست|چطور|چی|فرق)/, 'نمای سه‌بعدی ساختمان‌ها را برجسته می‌کند؛ «نمای کلی شهر» کل شهر را یک‌جا نشان می‌دهد؛ «حالت سبک» جلوه‌ها را کم می‌کند تا روی گوشی‌های ضعیف روان‌تر شود.'],
   [/(جستجو|سرچ|پیدا کردن).*(مکان|دیدنی|بنا|ارگ|برج)|(مکان|دیدنی).*(سرچ|جستجو)/, 'در کادر جست‌وجو نام شهر یا مکان دیدنی را بنویس (مثلاً «شیراز» یا «ارگ سمنان»)؛ نقشه روی همان‌جا می‌رود.'],
   [/(داده|اطلاعات).*(از کجا|منبع|دقیق)|منبع/, 'نقشه و ساختمان‌ها از OpenStreetMap و OpenFreeMap، آب‌وهوا و کیفیت هوا از Open-Meteo، و توضیح مکان‌ها از ویکی‌پدیا می‌آید.'],
@@ -3127,12 +3134,14 @@ async function wikiGet(title) {
   const r = await getJSON(u, 9000), pg = r.query && Object.values(r.query.pages)[0];
   return pg && pg.extract ? pg : null;
 }
-async function aWiki(t) {      // درباره‌ی هر شهر یا مکان: خلاصه‌ی ویکی‌پدیا + نمایش روی نقشه
+const SITE_RE = /(سایت|برنامه|برنامک|اپلیکیشن| اپ |شهرنما|دستیار|ایتا)/;
+async function aWiki(t, strict) {      // درباره‌ی هر شهر یا مکان: خلاصه‌ی ویکی‌پدیا + نمایش روی نقشه
   const STOP = new Set(['تاریخچه', 'تاریخ', 'درباره', 'معرفی', 'چیست', 'چیه', 'کیست', 'کی', 'بود', 'چی', 'هست', 'چه', 'جایی', 'بگو', 'بنویس', 'بهم', 'برام', 'لطفا', 'میشه', 'را', 'رو', 'ی', 'از', 'یه', 'یک']);
   const ent = t.split(' ').filter((w) => w && !STOP.has(w)).join(' ');
   if (ent.length < 2) return { text: 'درباره‌ی کدام شهر یا مکان بپرسم؟ مثلاً «درباره‌ی ارگ سمنان بگو».', chips: ['درباره‌ی ارگ سمنان بگو', 'تاریخچه‌ی شیراز', 'برج میلاد چیه؟'] };
   try {
     const pg = await wikiGet(ent); if (!pg) throw new Error('no');
+    if (strict && !(pg.coordinates && pg.coordinates.length)) return { text: 'این سؤال به شهرنما (هوا، شهرها، مکان‌ها و نقشه) مربوط نیست 🙂 درباره‌ی شهرها و مکان‌های دیدنی هر چی بخوای بپرس.', chips: OFF_CHIPS };
     const ex = pg.extract.length > 650 ? pg.extract.slice(0, 650).replace(/\S*$/, '') + '…' : pg.extract, co = pg.coordinates && pg.coordinates[0];
     const out = { text: '📖 ' + pg.title + '\n' + ex + '\n(منبع: ویکی‌پدیا)' };
     if (co) out.points = [{ name: pg.title, lat: co.lat, lon: co.lon, zoom: 14.8, sub: 'ویکی‌پدیا' }];
@@ -3152,12 +3161,14 @@ async function aCur(c) {
   } catch (e) { return { text: 'الان نتوانستم وضعیت لحظه‌ای را بگیرم؛ دوباره امتحان کن.' }; }
 }
 const stC = (x) => String(x).replace(/(.)\1+/g, '$1');
+const stRe0 = (ws) => new RegExp(' (?:' + ws.map(stC).join('|') + ') ');
 const stRe = (ws) => new RegExp(' (?:' + ws.map(stC).join('|') + ')[^ ]{0,3} ');
 const ST = {
-  hello: stRe(['سلام', 'درود', 'هلو', 'hi', 'hello', 'hey', 'وقت بخیر', 'صبح بخیر', 'ظهر بخیر', 'عصر بخیر']),
+  meta: stRe(['چرا دوباره سلام', 'چرا باز سلام', 'چرا هی سلام', 'چرا دوباره معرفی', 'چرا تکراری', 'چرا دوباره همین']),
+  hello: stRe0(['سلام', 'درود', 'هلو', 'hi', 'hello', 'hey', 'وقت بخیر', 'صبح بخیر', 'ظهر بخیر', 'عصر بخیر']),
   bye: stRe(['خداحافظ', 'خدافظ', 'خدانگهدار', 'فعلا', 'بای', 'bye', 'شب بخیر', 'روز خوش', 'تا بعد', 'به امید دیدار']),
-  thanks: stRe(['ممنون', 'مرسی', 'مرسا', 'مرچی', 'تشکر', 'متشکر', 'سپاس', 'مچکر', 'دمت گرم', 'دمتو', 'دستت درد نکنه', 'دست مریزاد', 'خدا خیرت بده', 'خسته نباشی', 'لطف کردی', 'لطف داری', 'تنکس', 'تانکس', 'thanks', 'thank', 'thx', 'قربونت', 'قربانت', 'فدات']),
-  how: stRe(['چطوری', 'چطور هستی', 'حالت خوبه', 'حالت چطوره', 'حالت چطور', 'خوبی', 'خوبین', 'چه خبر', 'چخبر', 'چیکار میکنی', 'چی کار میکنی', 'چه میکنی', 'احوال', 'how are', 'whats up', 'خوش میگذره', 'سرحالی']),
+  thanks: stRe(['ممنون', 'مرسی', 'مرسا', 'مرچی', 'تشکر', 'متشکر', 'سپاس', 'مچکر', 'دمت گرم', 'دمتو', 'دستت درد نکنه', 'دست مریزاد', 'خدا خیرت بده', 'خسته نباشی', 'لطف کردی', 'لطف داری', 'تنکس', 'تانکس', 'thanks', 'thank', 'thx', 'قربونت', 'قربانت', 'فدات', 'سلامت باشی', 'سلامت باشید']),
+  how: stRe(['چطوری', 'چطور هستی', 'حالت خوبه', 'حالت چطوره', 'حالت چطور', 'خوبی', 'خوبین', 'چه خبر', 'چخبر', 'چیکار میکنی', 'چی کار میکنی', 'چه میکنی', 'احوال', 'how are', 'whats up', 'خوش میگذره', 'سرحالی', 'سلامتی']),
   sorry: stRe(['ببخشید', 'ببخشین', 'شرمنده', 'معذرت', 'عذر میخوام', 'sorry']),
   praise: stRe(['آفرین', 'عالی', 'ایول', 'خفن', 'باحال', 'نایس', 'nice', 'great', 'بسیار خوب', 'کارت درسته', 'حرفه ای', 'بی نظیر', 'فوق العاده', 'باهوش', 'دوستت دارم', 'عاشقتم']),
   who: stRe(['تو کی هستی', 'تو کی', 'کی هستی', 'اسمت چیه', 'اسم تو چیه', 'چی کاره', 'چه کاره', 'خودتو معرفی کن', 'معرفی کن']),
@@ -3189,6 +3200,7 @@ const STR = {
   sorry: ['اشکالی نداره! 😄 بگو چه کمکی از دستم برمیاد.', 'دشمنت شرمنده 😊 سؤالت رو بپرس.', 'مهم نیست، من که ناراحت نشدم 🌿 بفرما.'],
   laugh: ['😄 خوشحالم سرگرمت کردم! بریم سراغ یه شهر یا مکان دیگه؟', 'هه هه 😂 خب بگو بعدی کجا؟', '😅 خنده‌ات قشنگه! سؤال بعدی؟'],
   ack: ['باشه 👍 هر وقت خواستی بپرس.', 'عالی! 😊 اگه سؤال دیگه‌ای داری، من اینجام.', 'خوبه 🌿 بریم سراغ یه شهر یا مکان دیگه؟', 'حله! ✌️ بگو بعدی چیه.'],
+  meta: ['ببخشید 😅 یه لحظه فکر کردم تازه رسیدی! دیگه حواسم هست.', 'اوه، تکراری شد؟ 🙈 حق با توئه؛ بریم سراغ سؤال بعدی.', 'عادت بدی دارم 😄 حواسم رو جمع می‌کنم!'],
   who: ['من «دستیار شهرنما» هستم 🤖 درباره‌ی هوا، کیفیت هوا، شهرها، مکان‌ها و نقشه کمکت می‌کنم.', 'اسمم دستیار شهرنماست 😊 با داده‌ی واقعی هوا و نقشه جواب می‌دم و پیشنهادها رو روی نقشه نشونت می‌دم.'],
   joke: ['می‌گن مسافر از راهنما پرسید: «این شهر چقدر گرمه؟» گفت: «تا وقتی بستنی دستته، هیچی!» 🍦', 'جغرافی‌دان رفت سفر، گفتن: «چطور بود؟» گفت: «نقشه عالی بود، فقط خودم گم شدم!» 🗺️😄', 'به قطب‌نما گفتن چرا همیشه شمال رو نشون می‌دی؟ گفت: «چون می‌خوام همیشه جهتم درست باشه!» 🧭']
 };
@@ -3202,6 +3214,7 @@ function stKinds(raw) {      // چه نوع حرف‌های روزمره‌ای 
   raw = String(raw).trim(); if (!raw || raw.length > 70) return [];
   const sn = ' ' + cleanT(raw).replace(/(.)\1+/g, '$1') + ' ';
   if (ST_DOM.test(sn) && !nameIntro(raw)) return [];
+  if (ST.meta.test(sn)) return ['meta'];
   const ks = [];
   if (ST.hello.test(sn)) ks.push('hello');
   if (nameIntro(raw)) ks.push('name');
@@ -3218,6 +3231,7 @@ function stKinds(raw) {      // چه نوع حرف‌های روزمره‌ای 
   return ks;
 }
 function stCompose(ks, raw) {
+  ks = ['hello', 'name', 'myname', 'who', 'meta', 'how', 'thanks', 'praise', 'sorry', 'joke', 'laugh', 'bye', 'ack'].filter((k) => ks.includes(k));
   if (ks.length > 1) ks = ks.filter((k) => k !== 'ack');
   const nm = raw ? nameIntro(raw) : null; if (nm) aiCtx.userName = nm;
   const n = aiCtx.userName || '';
@@ -3386,7 +3400,7 @@ async function aiOne(text) {
     const T = ' ' + t + ' '; let cm = aCmd(T); if (cm) return cm;
     if (/طلوع|غروب|اذان/.test(T) && ['unknown', 'weather', 'info', 'uv'].includes(intent)) intent = 'sun';
     else if (/رطوبت|سرعت باد|باد چقدر|دمای احساس|احساس دما|احساس میشه|چقدر سرده|چقدر گرمه/.test(T) && ['unknown', 'weather', 'info'].includes(intent)) intent = 'cur';
-    else if (/ تاریخچه| درباره| معرفی| چیست | چیه | کیست | کی بود| چی هست| چه جایی/.test(T) && ['unknown', 'info', 'where'].includes(intent)) return aWiki(t);
+    else if (/ تاریخچه| درباره| معرفی| چیست | چیه | کیست | کی بود| چی هست| چه جایی/.test(T) && ['unknown', 'info', 'where'].includes(intent) && !SITE_RE.test(T)) return aWiki(t, true);
   }
   if (/ (چرا|دلیل|علت) /.test(' ' + t + ' ') && WHY_RE.test(t)) {
     const wc = city || aiCtx.city || curCity();
