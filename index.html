@@ -329,6 +329,7 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
 .aqpol .pl::after{content:'';position:absolute;inset:auto 0 0 0;height:4px;background:var(--c,#cfd8df)}
 .aqtip{margin:.5rem 0 0;padding:.55rem .7rem;border-radius:12px;background:#eef6ff;font-size:.88rem}
 .aqmore{margin-top:.5rem;font-size:.82rem;color:#52626f}.aqmore summary{cursor:pointer;font-weight:700}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){.ai-fab{width:80px;height:80px;left:1.6rem;bottom:1.6rem}.ai-fab svg{width:42px;height:42px}.ai-fab::after{inset:-7px}}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1188,7 +1189,8 @@ function buildStyle(pl) {
     { id: 'bg', type: 'background', paint: { 'background-color': '#ece6d6' } },
     src('landcover', 'landcover', 'fill', { paint: { 'fill-color': ['match', T, 'wood', '#7fc46c', 'grass', '#a9dc8c', 'farmland', '#e1e7bd', 'sand', '#f1e3b5', 'ice', '#eef6f8', '#e2dfd2'] } }),
     src('landuse', 'landuse', 'fill', { paint: { 'fill-color': ['match', T, 'residential', '#e7e0d0', 'commercial', '#eadac5', 'industrial', '#d9d4c7', 'cemetery', '#bfd9b0', 'hospital', '#f5d6d6', 'school', '#f0e4ca', 'pitch', '#9fd49b', 'playground', '#b9e0a8', 'stadium', '#cfe5c0', '#e9e4d7'] } }),
-    src('park', 'park', 'fill', { paint: { 'fill-color': '#96d886', 'fill-opacity': 0.92 } }),
+    src('park', 'park', 'fill', { paint: { 'fill-color': ['interpolate', ['linear'], ['zoom'], 12, '#a6df96', 16, '#8fd47f'], 'fill-opacity': 0.93 } }),
+    src('park-edge', 'park', 'line', { minzoom: 13, paint: { 'line-color': '#62b255', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.3, 16, 1.5, 19, 3], 'line-opacity': 0.85 } }),
     src('water', 'water', 'fill', { paint: { 'fill-color': '#6bb8ea' } }),
     src('waterway', 'waterway', 'line', { paint: { 'line-color': '#6bb8ea', 'line-width': wd(0.5, 2, 6) } })
   ];
@@ -1278,10 +1280,10 @@ function addPoiLayers() {
     map.addLayer({ id: 'pbn3d' + id, type: 'fill-extrusion', source: 'pbn' + id, minzoom: 13.6, filter: ['>', ['get', 'top'], 0], paint: { 'fill-extrusion-color': ['get', 'col'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'], 'fill-extrusion-opacity': 0, 'fill-extrusion-vertical-gradient': true } });
   }
   map.addSource('trees', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, buffer: 0, tolerance: 0.4 });
-  map.addLayer({ id: 'tr3d', type: 'fill-extrusion', source: 'trees', minzoom: 14.8, paint: { 'fill-extrusion-color': ['get', 'col'],
-    'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.8, ['get', 'base']],
-    'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.8, ['get', 'top']],
-    'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.8, 0, 15.4, 0.97], 'fill-extrusion-vertical-gradient': true } });
+  map.addLayer({ id: 'tr3d', type: 'fill-extrusion', source: 'trees', minzoom: 14.4, paint: { 'fill-extrusion-color': ['get', 'col'],
+    'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 14.4, 0, 15.3, ['get', 'base']],
+    'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.4, 0, 15.3, ['get', 'top']],
+    'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.4, 0, 14.9, 0.97], 'fill-extrusion-vertical-gradient': true } });
   if (flat()) for (const id of ['pb3d', 'tr3d', 'pbn3dA', 'pbn3dB']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none');
   map.addSource('lm', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'lm', type: 'fill-extrusion', source: 'lm', minzoom: 15.5, paint: { 'fill-extrusion-color': ['get', 'col'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 1 } });
@@ -1511,13 +1513,16 @@ function hasGreenShape(o) {      // آیا برای این پارک، چندضل
       || map.queryRenderedFeatures(bx, { layers: ['landuse'], filter: ['in', ['get', 'class'], ['literal', GREEN_LU]] }).length > 0;
   } catch (e) { return false; }
 }
-function treeFeats(lon, lat, r, h, i) {     // یک درخت: تنه‌ی باریک + تاج مخروطیِ پله‌ای
-  const kx = 111320 * Math.cos(lat * Math.PI / 180), out = [];
-  const ring = (rr, n) => { const a = []; for (let j = 0; j <= n; j++) { const t = j / n * 6.2832; a.push([lon + rr * Math.cos(t) / kx, lat + rr * Math.sin(t) / 111320]); } return a; };
-  const f = (rr, base, top, col, n) => out.push({ type: 'Feature', properties: { col, base, top, g: 0 }, geometry: { type: 'Polygon', coordinates: [ring(rr, n)] } });
+function treeFeats(lon, lat, r, h, i) {      // سه نوع درخت: مخروطی، گرد (پهن‌برگ) و باریک بلند (مثل سرو)؛ گاهی یک بوته‌ی کنارش
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), out = [], ty = i % 3;
+  const ring = (rr, n, dx, dy) => { const a = []; for (let j = 0; j <= n; j++) { const t = j / n * 6.2832; a.push([lon + ((dx || 0) + rr * Math.cos(t)) / kx, lat + ((dy || 0) + rr * Math.sin(t)) / 111320]); } return a; };
+  const f = (rr, base, top, col, n, dx, dy) => out.push({ type: 'Feature', properties: { col, base, top, g: 0 }, geometry: { type: 'Polygon', coordinates: [ring(rr, n, dx, dy)] } });
+  const tones = [['#2f7d32', '#3f9a3a', '#62bd57'], ['#3d8f3a', '#4fae48', '#74c868'], ['#2c6e35', '#3a8a40', '#58b05a']][(i >> 1) % 3];
   f(0.32, 0.01, 2.2, '#7a5a34', 6);
-  f(r, 1.9, 1.9 + h * 0.45, i % 3 ? '#2f7d32' : '#3d8f3a', 9); f(r * 0.7, 1.9 + h * 0.45, 1.9 + h * 0.8, i % 3 ? '#3f9a3a' : '#4fae48', 9);
-  if (!weakDev) f(r * 0.38, 1.9 + h * 0.8, 1.9 + h, '#62bd57', 8);
+  if (ty === 1) { f(r * 1.25, 1.9, 1.9 + h * 0.5, tones[1], 10); f(r * 0.85, 1.9 + h * 0.5, 1.9 + h * 0.85, tones[2], 9); }
+  else if (ty === 2) { f(r * 0.7, 1.6, 1.6 + h * 0.5, tones[0], 8); f(r * 0.5, 1.6 + h * 0.5, 1.6 + h * 1.05, tones[1], 8); if (!weakDev) f(r * 0.28, 1.6 + h * 1.05, 1.6 + h * 1.4, tones[2], 7); }
+  else { f(r, 1.9, 1.9 + h * 0.45, tones[0], 9); f(r * 0.7, 1.9 + h * 0.45, 1.9 + h * 0.8, tones[1], 9); if (!weakDev) f(r * 0.38, 1.9 + h * 0.8, 1.9 + h, tones[2], 8); }
+  if (i % 2 === 0) f(0.9 + (i % 3) * 0.25, 0.01, 1.1, '#4c9a43', 7, r + 1.1, 0.6);      // بوته
   return out;
 }
 function makePark(o) {      // فقط برای پارکِ بدون هیچ چندضلعی: یک لکه‌ی سبز کوچک با چند درخت
@@ -1531,15 +1536,15 @@ function makePark(o) {      // فقط برای پارکِ بدون هیچ چند
 const treeSeen = new Set(), treeMap = new Map(); let treeN = 0, plantT = 0, treeDirty = true, treeSig = '';
 let treeLast = 0, treeTm = 0;
 const treePush = (force) => {      // به‌روزرسانی پشت‌سرهم باعث چشمک می‌شد؛ حداکثر هر ۴۰۰–۷۰۰ میلی‌ثانیه یک‌بار
-  const now = performance.now(), gap = weakDev ? 700 : 400;
+  const now = performance.now(), gap = weakDev ? 450 : 220;
   if (!force && now - treeLast < gap) { clearTimeout(treeTm); treeTm = setTimeout(() => treePush(true), gap); return; }
   clearTimeout(treeTm); treeLast = now;
   try { const sc = map && map.getSource('trees'); if (sc) sc.setData({ type: 'FeatureCollection', features: [...treeMap.values()].flat() }); } catch (e) { /* رد شو */ }
 };
-const plantSoon = (ms) => { clearTimeout(plantT); plantT = setTimeout(plantTrees, ms == null ? (weakDev ? 140 : 60) : ms); };
+const plantSoon = (ms) => { clearTimeout(plantT); plantT = setTimeout(plantTrees, ms == null ? (weakDev ? 90 : 30) : ms); };
 const rh = (a, b, c) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + c * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function plantTrees() {       // درخت‌ها درون شکل واقعی پارک‌ها (مستطیل، L شکل، ...) کاشته می‌شوند؛ تعدادشان به مساحت بستگی دارد
-  if (!map || rasterMode || flat() || map.getZoom() < 15) return;
+  if (!map || rasterMode || flat() || map.getZoom() < 14.6) return;
   if (map.isMoving()) { plantSoon(250); return; }
   { const bb = map.getBounds(); var sig = [bb.getWest().toFixed(4), bb.getSouth().toFixed(4), Math.round(map.getZoom() * 4)].join(); if (!treeDirty && sig === treeSig) return; treeDirty = false; }
   const cap = weakDev ? 800 : 2200;
@@ -1569,11 +1574,11 @@ function plantTrees() {       // درخت‌ها درون شکل واقعی پا
         treeSeen.add(key);
         if (rh(ix, iy, 3) > 0.7) continue;
         treeMap.set(key, treeFeats(lon, lat, 1.7 + rh(ix, iy, 4) * 1.0, 4.2 + rh(ix, iy, 5) * 2.4, ix + iy)); treeN++; added++;
-        if (added >= (weakDev ? 170 : 320) || treeN >= cap) break outer;
+        if (added >= (weakDev ? 240 : 420) || treeN >= cap) break outer;
       }
     }
   }
-  if (added) { treeDirty = true; treePush(); plantSoon(weakDev ? 160 : 50); } else { treeSig = sig; treePush(true); }
+  if (added) { treeDirty = true; treePush(treeMap.size <= added); plantSoon(weakDev ? 90 : 20); } else { treeSig = sig; treePush(true); }
 }
 function updatePB() {
   if (!map || !place || rasterMode || !map.getSource('pb') || map.getZoom() < 14.2 || !map.areTilesLoaded()) return;
@@ -1753,7 +1758,7 @@ async function mapShow(p) {
       const lite2 = () => { /* هر تغییر layout روی لایه‌ی برداری، همه‌ی کاشی‌ها را دوباره پردازش می‌کند؛ پس هنگام حرکت دست نمی‌زنیم */ };
       map.on('movestart', (e) => { wrap.classList.add('moving'); document.body.classList.add('mm'); if (e && e.originalEvent) { clearTimeout(fxT); lite2(true); } });
       map.on('moveend', () => { wrap.classList.remove('moving'); document.body.classList.remove('mm'); clearTimeout(fxT); fxT = setTimeout(() => lite2(false), 180); }); }
-    map.on('moveend', () => { plantSoon(); haramBar(); }); map.on('movestart', (e) => { if (e.originalEvent && orbitOn) { orbitOn = false; orbitLabel(); } }); map.on('idle', () => plantSoon()); map.on('sourcedata', (e) => { if (e.sourceId === 'om' && e.isSourceLoaded) { treeDirty = true; plantSoon(); } });
+    map.on('moveend', () => { plantSoon(); haramBar(); }); map.on('movestart', (e) => { if (e.originalEvent && orbitOn) { orbitOn = false; orbitLabel(); } }); map.on('idle', () => plantSoon()); map.on('sourcedata', (e) => { if (e.sourceId === 'om' && (e.isSourceLoaded || e.tile)) { treeDirty = true; plantSoon(); } });
     if ('IntersectionObserver' in window) new IntersectionObserver((en) => document.body.classList.toggle('hdr-off', !en[0].isIntersecting)).observe($('#top'));
     let it; map.on('idle', () => { clearTimeout(it); it = setTimeout(updatePB, 250); }); fxWatch(map);
     let rt; map.on('moveend', () => { clearTimeout(rt); rt = setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 0)))(() => { refreshCity(); updateFlags(); }), 500); });
@@ -3380,7 +3385,33 @@ async function aWhy(t, c) {
   L.push('دلیل‌ها:\n• ' + why.slice(0, 4).join('\n• '));
   return { text: L.join('\n'), chips };
 }
+const CAPS_RAW = 'افغانستان:کابل:آسیا;ارمنستان:ایروان:آسیا;آذربایجان:باکو:آسیا;بحرین:منامه:آسیا;بنگلادش:داکا:آسیا;بوتان:تیمپو:آسیا;برونئی:بندر سری بگاوان:آسیا;کامبوج:پنوم پن:آسیا;چین:پکن:آسیا;گرجستان:تفلیس:آسیا;هند:دهلی نو:آسیا;اندونزی:جاکارتا:آسیا;ایران:تهران:آسیا;عراق:بغداد:آسیا;اسرائیل:اورشلیم (قدس):آسیا;ژاپن:توکیو:آسیا;اردن:عمان:آسیا;قزاقستان:آستانه:آسیا;کویت:کویت:آسیا;قرقیزستان:بیشکک:آسیا;لائوس:وینتیان:آسیا;لبنان:بیروت:آسیا;مالزی:کوالالامپور:آسیا;مالدیو:مالـه:آسیا;مغولستان:اولان‌باتور:آسیا;میانمار:نایپیداو:آسیا;نپال:کاتماندو:آسیا;کره شمالی:پیونگ‌یانگ:آسیا;عمان:مسقط:آسیا;پاکستان:اسلام‌آباد:آسیا;فلسطین:قدس (مقر اداری: رام‌الله):آسیا;فیلیپین:مانیل:آسیا;قطر:دوحه:آسیا;عربستان سعودی:ریاض:آسیا;سنگاپور:سنگاپور:آسیا;کره جنوبی:سئول:آسیا;سریلانکا:سری جایاواردنه‌پورا کوته (پایتخت تجاری: کلمبو):آسیا;سوریه:دمشق:آسیا;تاجیکستان:دوشنبه:آسیا;تایلند:بانکوک:آسیا;تیمور شرقی:دیلی:آسیا;ترکیه:آنکارا:آسیا;ترکمنستان:عشق‌آباد:آسیا;امارات متحده عربی:ابوظبی:آسیا;ازبکستان:تاشکند:آسیا;ویتنام:هانوی:آسیا;یمن:صنعا:آسیا;تایوان:تایپه:آسیا;آلبانی:تیرانا:اروپا;آندورا:آندورا لا ولا:اروپا;اتریش:وین:اروپا;بلاروس:مینسک:اروپا;بلژیک:بروکسل:اروپا;بوسنی و هرزگوین:سارایوو:اروپا;بلغارستان:صوفیه:اروپا;کرواسی:زاگرب:اروپا;قبرس:نیکوزیا:اروپا;چک:پراگ:اروپا;دانمارک:کپنهاگ:اروپا;استونی:تالین:اروپا;فنلاند:هلسینکی:اروپا;فرانسه:پاریس:اروپا;آلمان:برلین:اروپا;یونان:آتن:اروپا;مجارستان:بوداپست:اروپا;ایسلند:ریکیاویک:اروپا;ایرلند:دوبلین:اروپا;ایتالیا:رم:اروپا;کوزوو:پریشتینا:اروپا;لتونی:ریگا:اروپا;لیختن‌اشتاین:فادوتس:اروپا;لیتوانی:ویلنیوس:اروپا;لوکزامبورگ:لوکزامبورگ:اروپا;مالت:والتا:اروپا;مولداوی:کیشینف:اروپا;موناکو:موناکو:اروپا;مونته‌نگرو:پودگوریتسا:اروپا;هلند:آمستردام:اروپا;مقدونیه شمالی:اسکوپیه:اروپا;نروژ:اسلو:اروپا;لهستان:ورشو:اروپا;پرتغال:لیسبون:اروپا;رومانی:بخارست:اروپا;روسیه:مسکو:اروپا;سن مارینو:سن مارینو:اروپا;صربستان:بلگراد:اروپا;اسلواکی:براتیسلاوا:اروپا;اسلوونی:لیوبلیانا:اروپا;اسپانیا:مادرید:اروپا;سوئد:استکهلم:اروپا;سوئیس:برن:اروپا;اوکراین:کیف:اروپا;بریتانیا:لندن:اروپا;واتیکان:شهر واتیکان:اروپا;الجزایر:الجزیره:آفریقا;آنگولا:لواندا:آفریقا;بنین:پورتو نوو:آفریقا;بوتسوانا:گابورون:آفریقا;بورکینافاسو:واگادوگو:آفریقا;بوروندی:گیتگا:آفریقا;کامرون:یائونده:آفریقا;کیپ ورد:پرایا:آفریقا;آفریقای مرکزی:بانگی:آفریقا;چاد:انجامنا:آفریقا;کومور:مورونی:آفریقا;کنگو:برازاویل:آفریقا;جمهوری دموکراتیک کنگو:کینشاسا:آفریقا;جیبوتی:جیبوتی:آفریقا;مصر:قاهره:آفریقا;گینه استوایی:مالابو:آفریقا;اریتره:آسمره:آفریقا;اسواتینی:امبابانه:آفریقا;اتیوپی:آدیس‌آبابا:آفریقا;گابن:لیبرویل:آفریقا;گامبیا:بانجول:آفریقا;غنا:آکرا:آفریقا;گینه:کوناکری:آفریقا;گینه بیسائو:بیسائو:آفریقا;ساحل عاج:یاموسوکرو:آفریقا;کنیا:نایروبی:آفریقا;لسوتو:ماسرو:آفریقا;لیبریا:مونروویا:آفریقا;لیبی:طرابلس:آفریقا;ماداگاسکار:آنتاناناریوو:آفریقا;مالاوی:لیلونگوه:آفریقا;مالی:باماکو:آفریقا;موریتانی:نواکشوط:آفریقا;موریس:پورت لوئیس:آفریقا;مراکش:رباط:آفریقا;موزامبیک:ماپوتو:آفریقا;نامیبیا:ویندهوک:آفریقا;نیجر:نیامی:آفریقا;نیجریه:ابوجا:آفریقا;رواندا:کیگالی:آفریقا;سائوتومه و پرنسیپ:سائوتومه:آفریقا;سنگال:داکار:آفریقا;سیشل:ویکتوریا:آفریقا;سیرالئون:فری‌تاون:آفریقا;سومالی:موگادیشو:آفریقا;آفریقای جنوبی:پرتوریا (اجرایی)، کیپ‌تاون (قانون‌گذاری)، بلومفونتین (قضایی):آفریقا;سودان:خارطوم:آفریقا;سودان جنوبی:جوبا:آفریقا;تانزانیا:دودوما:آفریقا;توگو:لومه:آفریقا;تونس:تونس:آفریقا;اوگاندا:کامپالا:آفریقا;زامبیا:لوساکا:آفریقا;زیمبابوه:هراره:آفریقا;آنتیگوا و باربودا:سنت جونز:آمریکا;آرژانتین:بوئنوس آیرس:آمریکا;باهاما:ناسائو:آمریکا;باربادوس:بریج‌تاون:آمریکا;بلیز:بلموپان:آمریکا;بولیوی:سوکره (قانونی) و لاپاز (مقر دولت):آمریکا;برزیل:برازیلیا:آمریکا;کانادا:اتاوا:آمریکا;شیلی:سانتیاگو:آمریکا;کلمبیا:بوگوتا:آمریکا;کاستاریکا:سن‌خوزه:آمریکا;کوبا:هاوانا:آمریکا;دومینیکا:روسو:آمریکا;جمهوری دومینیکن:سانتو دومینگو:آمریکا;اکوادور:کیتو:آمریکا;السالوادور:سن سالوادور:آمریکا;گرنادا:سنت جورجز:آمریکا;گواتمالا:گواتمالا سیتی:آمریکا;گویان:جورج‌تاون:آمریکا;هائیتی:پورتو پرنس:آمریکا;هندوراس:تگوسیگالپا:آمریکا;جامائیکا:کینگستون:آمریکا;مکزیک:مکزیکو سیتی:آمریکا;نیکاراگوئه:ماناگوا:آمریکا;پاناما:پاناما سیتی:آمریکا;پاراگوئه:آسونسیون:آمریکا;پرو:لیما:آمریکا;سنت کیتس و نویس:باستر:آمریکا;سنت لوسیا:کستریز:آمریکا;سنت وینسنت و گرنادین:کینگزتاون:آمریکا;سورینام:پاراماریبو:آمریکا;ترینیداد و توباگو:پورت آو اسپین:آمریکا;ایالات متحده آمریکا:واشینگتن دی‌سی:آمریکا;اروگوئه:مونته‌ویدئو:آمریکا;ونزوئلا:کاراکاس:آمریکا;استرالیا:کانبرا:اقیانوسیه;فیجی:سووا:اقیانوسیه;کیریباتی:تاراوا:اقیانوسیه;جزایر مارشال:مجورو:اقیانوسیه;میکرونزی:پالیکیر:اقیانوسیه;نائورو:یارن (بدون پایتخت رسمی):اقیانوسیه;نیوزیلند:ولینگتون:اقیانوسیه;پالائو:انگروکی:اقیانوسیه;پاپوا گینه نو:پورت مورسبی:اقیانوسیه;ساموآ:آپیا:اقیانوسیه;جزایر سلیمان:هونیارا:اقیانوسیه;تونگا:نوکوالوفا:اقیانوسیه;تووالو:فونافوتی:اقیانوسیه;وانواتو:پورت ویلا:اقیانوسیه';
+const CAPTBL = CAPS_RAW.split(';').map((e) => { const [c, k, r] = e.split(':'); return { c, k, r, cn: faCanon(c), kn: faCanon(k.split(' (')[0].replace(/ـ/g, '')) }; });
+const CAP_AL = { 'آمریکا': 'ایالات متحده آمریکا', 'امریکا': 'ایالات متحده آمریکا', 'ایالات متحده': 'ایالات متحده آمریکا', 'امریکای شمالی': null, 'انگلیس': 'بریتانیا', 'انگلستان': 'بریتانیا', 'امارات': 'امارات متحده عربی', 'عربستان': 'عربستان سعودی', 'مقدونیه': 'مقدونیه شمالی', 'برمه': 'میانمار', 'جمهوری چک': 'چک', 'چکسلواکی': null, 'کره': null, 'فدراسیون روسیه': 'روسیه', 'هلند': 'هلند', 'ترکیه': 'ترکیه' };
+async function aCapital(text) {      // «پایتخت X چیست؟»، «X پایتختش چیه؟»، «توکیو پایتخت کدوم کشوره؟» و پایتخت‌های هر قاره
+  const t = ' ' + faCanon(cleanT(text)) + ' ';
+  if (!/پایتخت/.test(t)) return null;
+  const chips = ['پایتخت ژاپن چیست؟', 'پایتخت برزیل کجاست؟', 'پایتخت‌های کشورهای اروپا'];
+  const cont = / (اسیا|افریقا|اروپا|اقیانوسیه|امریکا) /.exec(t);
+  if (cont && /(همه|فهرست|پایتخت ها|پایتختهای|پایتخت های)/.test(t.replace(/‌/g, ' '))) {
+    const r = { اسیا: 'آسیا', افریقا: 'آفریقا', اروپا: 'اروپا', اقیانوسیه: 'اقیانوسیه', امریکا: 'آمریکا' }[cont[1]], arr = CAPTBL.filter((x) => faCanon(x.r) === faCanon(r));
+    return { text: '🏛️ پایتخت‌های کشورهای ' + r + ' (' + fa(arr.length) + ' کشور):\n' + arr.slice(0, 32).map((x) => x.c + ': ' + x.k).join('\n') + (arr.length > 32 ? '\n… و بقیه (اسم هر کشور را بپرس)' : ''), chips };
+  }
+  const aliasOf = (nm) => (CAP_AL[nm] ? faCanon(CAP_AL[nm]) : faCanon(nm));
+  if (/ (کدوم|کدام|چه) کشور|مال کدوم|پایتخت کدوم/.test(t)) {      // جست‌وجوی معکوس: از روی پایتخت
+    let best = null; for (const x of CAPTBL) if (t.includes(' ' + x.kn + ' ') && (!best || x.kn.length > best.kn.length)) best = x;
+    if (best) return { text: '🏛️ ' + best.k + ' پایتخت ' + best.c + ' است.', chips };
+  }
+  let hit = null;
+  for (const x of CAPTBL) if (t.includes(' ' + x.cn + ' ') && (!hit || x.cn.length > hit.cn.length)) hit = x;
+  for (const [al, tg] of Object.entries(CAP_AL)) { if (tg && t.includes(' ' + faCanon(al) + ' ')) { const x = CAPTBL.find((y) => y.cn === aliasOf(al)); if (x && (!hit || faCanon(al).length > hit.cn.length)) hit = x; } }
+  if (!hit) return null;
+  const out = { text: '🏛️ پایتخت ' + hit.c + (/[()]/.test(hit.k) || / و /.test(hit.k) ? ': ' : ' ') + hit.k + (/[()]/.test(hit.k) || / و /.test(hit.k) ? '.' : ' است.') + '\n(' + hit.c + ' در ' + (hit.r === 'آمریکا' ? 'قاره‌ی آمریکا' : hit.r) + ' قرار دارد.)', chips };
+  if (!/[()]/.test(hit.k)) { try { const rs = await Promise.race([find(hit.k), new Promise((r) => setTimeout(() => r([]), 2500))]), c = (rs || []).find((r) => r.capital); if (c) { out.points = [{ name: c.name, lat: c.lat, lon: c.lon, zoom: 10.8, sub: 'پایتخت ' + hit.c }]; out.city = c; out.show = true; } } catch (e) { /* فقط متن */ } }
+  return out;
+}
 async function aiOne(text) {
+  { const pc = await aCapital(text).catch(() => null); if (pc) return pc; }
   { const pv = aProv(text); if (pv) return pv; }
   { const cp = await aiCompound(text).catch(() => null); if (cp) return cp; }
   { const g = await aGeo(text).catch(() => null); if (g) return g; }
