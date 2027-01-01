@@ -330,6 +330,33 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
 .aqtip{margin:.5rem 0 0;padding:.55rem .7rem;border-radius:12px;background:#eef6ff;font-size:.88rem}
 .aqmore{margin-top:.5rem;font-size:.82rem;color:#52626f}.aqmore summary{cursor:pointer;font-weight:700}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){.ai-fab{width:80px;height:80px;left:1.6rem;bottom:1.6rem}.ai-fab svg{width:42px;height:42px}.ai-fab::after{inset:-7px}}
+.ai{background:linear-gradient(180deg,#f3f8ff,#fff 45%);box-shadow:0 -12px 44px #0a1f4a55}
+.ai-h{padding:.8rem 1rem;background:linear-gradient(135deg,#0a2350,#17569b 65%,#2a7bd1)}
+.ai-h .ai-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#ffffff26;box-shadow:inset 0 0 0 1.5px #ffffff40;font-size:0;flex:none}
+.ai-h small::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#4be08a;margin-inline-end:.4rem;box-shadow:0 0 0 3px #4be08a33;vertical-align:1px}
+.ai-log{gap:.65rem;padding:1rem .85rem .5rem;background:radial-gradient(circle at 15% 8%,#e6f1ff 0,transparent 42%),radial-gradient(circle at 92% 85%,#fff3df 0,transparent 38%)}
+.ai-m{padding:.62rem .95rem;border-radius:20px;box-shadow:0 3px 10px #0a1f3d14;line-height:1.85}
+.ai-m.me{background:linear-gradient(135deg,#1c5fa8,#0e3a78);border-end-start-radius:6px}
+.ai-m.bot{background:#fff;border:1px solid #d9e8f6;border-end-end-radius:6px}
+.ai-m.typing{display:flex;gap:5px;align-items:center;padding:.85rem 1rem}
+.ai-m.typing i{width:7px;height:7px;border-radius:50%;background:#7fa2c6;animation:aiDot 1.1s infinite ease-in-out}
+.ai-m.typing i:nth-child(2){animation-delay:.15s}.ai-m.typing i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-5px);opacity:1}}
+.ai-pt{border-radius:14px;box-shadow:0 2px 8px #0a1f3d12;transition:transform .15s}.ai-pt:active{transform:scale(.97)}
+.ai-sug button{border:1.5px solid #cfe1f3;box-shadow:0 2px 7px #0a1f3d10;transition:transform .15s,background .15s}.ai-sug button:active{transform:scale(.95);background:#eef6ff}
+.ai-form{padding:.3rem .85rem .9rem}
+.ai-form input{border-radius:999px;padding:.7rem 1.1rem;box-shadow:0 3px 12px #0a1f3d14}
+.ai-form input:focus{outline:none;border-color:#2a7bd1;box-shadow:0 0 0 3px #2a7bd133}
+.ai-form button{display:flex;align-items:center;gap:.4rem;border-radius:999px;padding:0 1.15rem;background:linear-gradient(135deg,#ffa12a,#ff7a00);box-shadow:0 5px 14px #ff8a0055;transition:transform .15s}.ai-form button:active{transform:scale(.95)}
+.ab-lang{display:flex;gap:.4rem;justify-content:center;margin:.2rem 0 .8rem}
+.ab-lang button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.35rem 1rem;font:inherit;font-size:.85rem;cursor:pointer;transition:background .2s,color .2s}
+.ab-lang button.on{background:#0c2a55;color:#fff;border-color:#0c2a55}
+.ab-more{margin:.55rem 0;border:1px solid var(--line);border-radius:14px;padding:.55rem .85rem;background:#fff}
+.ab-more summary{cursor:pointer;font-weight:800}
+.ab-more p,.ab-more li{font-size:.88rem;line-height:1.95;color:#34465a}
+.ab-more ul{margin:.3rem 0 .2rem;padding-inline-start:1.2rem}
+.ab-ver{text-align:center;color:#7b8c9b;font-size:.78rem;margin:.6rem 0 0}
+.ab-en{text-align:left}.ab-en .ab-card{direction:ltr}.ab-en .ab-h{margin-top:.2rem}
 </style>
 <!-- SDK رسمی ایتا: طبق مستندات باید از همین آدرس لود شود، نه از فایل محلی -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -489,6 +516,8 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
         <div class="road"><span class="car">🚗</span></div>
       </div>
       <div class="ab-body">
+      <div class="ab-lang" role="tablist"><button type="button" data-l="fa" class="on">فارسی · درباره‌ی ما</button><button type="button" data-l="en">English · About Us</button></div>
+      <div class="ab-fa">
       <div class="ab-card" style="--i:0"><span class="ic">🏙️</span><div><b>نقشه‌ی سه‌بعدی</b><p>خیابان‌ها، پارک‌ها و ساختمان‌های شهرهای ایران و پایتخت کشورها سه‌بعدی نمایش داده می‌شوند. نقشه را بکش، بزرگ و کوچک کن و با دو انگشت بچرخان.</p></div></div>
         <div class="ab-card" style="--i:1"><span class="ic">🌦️</span><div><b>آب‌وهوای لحظه‌ای</b><p>دما، رطوبت، باد، احتمال بارش، ساعت طلوع و غروب و پیش‌بینی چند روز آینده.</p></div></div>
         <div class="ab-card" style="--i:2"><span class="ic">🍃</span><div><b>کیفیت هوا</b><p>شاخص کیفیت هوا با یک عدد و توضیح ساده، تا بدانی بیرون رفتن مشکلی دارد یا نه.</p></div></div>
@@ -496,12 +525,35 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
         <div class="ab-card" style="--i:4"><span class="ic">🕒</span><div><b>ساعت و اطلاعات شهر</b><p>ساعت محلی، منطقه‌ی زمانی، ارتفاع از سطح دریا و جمعیت تقریبی شهر.</p></div></div>
         <div class="ab-card" style="--i:5"><span class="ic">🧭</span><div><b>موقعیت من</b><p>با یک لمس، شهر فعلی‌ات پیدا می‌شود و نقشه همان‌جا باز می‌شود.</p></div></div>
         <div class="ab-card" style="--i:6"><span class="ic">🪶</span><div><b>حالت سبک</b><p>اگر گوشی‌ات کند است، حالت سبک نقشه را ساده‌تر می‌کند تا روان‌تر کار کند.</p></div></div>
+        <div class="ab-card" style="--i:7"><span class="ic">🤖</span><div><b>دستیار هوشمند</b><p>به سؤال‌هایت درباره‌ی هوا، کیفیت هوا، شهرها، مکان‌ها، پایتخت کشورها و جمعیت جواب می‌دهد؛ علت‌ها را توضیح می‌دهد («چرا هوا ناسالم است؟») و پیشنهادها را روی نقشه نشان می‌دهد.</p></div></div>
+        <div class="ab-card" style="--i:8"><span class="ic">🕌</span><div><b>ویژگی‌های ویژه‌ی مشهد</b><p>وقتی مشهد را انتخاب می‌کنی، گزینه‌های «چرخش دور حرم»، «نمای گنبد» و «درباره‌ی حرم» هم ظاهر می‌شوند.</p></div></div>
+        <div class="ab-card" style="--i:9"><span class="ic">🌳</span><div><b>پارک‌ها، مدرسه‌ها و درخت‌ها</b><p>درخت‌ها داخل شکل واقعی پارک‌ها کاشته می‌شوند. مدرسه‌ها شکل و رنگ متفاوت دارند و پرچم کشور همان شهر روی‌شان است.</p></div></div>
+        <div class="ab-card" style="--i:10"><span class="ic">⭐</span><div><b>موردعلاقه‌ها و اشتراک‌گذاری</b><p>شهرهای دلخواهت را ذخیره کن و هوا و لینک شهر را برای دوستانت بفرست.</p></div></div>
+        <details class="ab-more" open><summary>درباره‌ی ما</summary><p>شهرنما یک اطلس سه‌بعدی ساده و سریع از شهرهاست. هدف ما این است که هر کسی، بدون نصب برنامه‌ی جدا و بدون ثبت‌نام، بتواند شهرها را ببیند، هوایشان را بداند و مکان‌های مهمشان را پیدا کند. این برنامک برای مسابقه‌ی برنامک‌های ایتا ساخته شده است.</p></details>
+        <details class="ab-more"><summary>منابع داده و سپاس</summary><ul><li>نقشه، ساختمان‌ها و مکان‌ها: مشارکت‌کنندگان OpenStreetMap (مجوز ODbL)</li><li>کاشی‌های برداری: OpenFreeMap و OpenMapTiles</li><li>موتور نقشه: MapLibre GL JS</li><li>آب‌وهوا و کیفیت هوا: Open-Meteo</li><li>توضیح مکان‌ها و جمعیت: ویکی‌پدیا و ویکی‌داده (مجوز CC BY-SA)</li><li>یافتن شهر از روی مختصات: BigDataCloud؛ جست‌وجوی مکان: Nominatim</li><li>اطلاعات کشورها: REST Countries</li></ul></details>
+        <details class="ab-more"><summary>حریم خصوصی</summary><ul><li>برای استفاده نیازی به ثبت‌نام یا شماره‌ی تلفن نیست.</li><li>موقعیتت فقط وقتی «موقعیت من» را بزنی گرفته می‌شود و فقط برای پیدا کردن شهرت استفاده می‌شود.</li><li>موردعلاقه‌ها و شهرهای اخیر فقط روی دستگاه خودت ذخیره می‌شوند.</li><li>در ایتا، ورود فقط بر پایه‌ی داده‌ی امضاشده‌ی خود ایتا (initData) و سمت سرور انجام می‌شود.</li></ul></details>
+        <details class="ab-more"><summary>دقت و محدودیت‌ها</summary><ul><li>داده‌ی نقشه را داوطلبان ثبت می‌کنند؛ ممکن است جایی ناقص یا قدیمی باشد.</li><li>آب‌وهوا و کیفیت هوا مدل‌های پیش‌بینی هستند و با اندازه‌گیری ایستگاه محلی کمی فرق می‌کنند.</li><li>ساختمان‌های مصنوعی و مدل‌هایی مثل حرم نمادین‌اند، نه نقشه‌ی دقیق.</li><li>جمعیت شهرها تقریبی و مربوط به آخرین سال ثبت‌شده است؛ جمعیت استان‌ها طبق جدول ۱۴۰۵.</li><li>برای هشدارهای رسمی (آلودگی، سیل، طوفان) به اعلام‌های رسمی مراجعه کن.</li></ul></details>
+        <p class="ab-ver">نسخه‌ی ۱٫۰ · دی ۱۴۰۵</p>
         <p class="ab-h">شروع کار</p>
         <div class="ab-steps">
           <span style="--i:0">✍️ نام شهر یا مکان دیدنی را بنویس</span>
           <span style="--i:1">👆 «انتخاب شهر» را بزن</span>
           <span style="--i:2">🔭 نقشه را بچرخان</span>
         </div>
+      </div>
+      <div class="ab-en" hidden lang="en" dir="ltr">
+        <p class="ab-h">About Shahrnama</p>
+        <div class="ab-card" style="--i:0"><span class="ic">🏙️</span><div><b>3D city atlas</b><p>Explore streets, parks and buildings of cities in 3D. Drag, zoom and rotate with two fingers.</p></div></div>
+        <div class="ab-card" style="--i:1"><span class="ic">🌦️</span><div><b>Live weather & air quality</b><p>Temperature, humidity, wind, rain chance, sunrise and sunset, a multi-day forecast, and an easy-to-read air quality index.</p></div></div>
+        <div class="ab-card" style="--i:2"><span class="ic">📍</span><div><b>Places that matter</b><p>Mosques, schools, hospitals, parks, museums and attractions are marked on the map; tap a marker for details.</p></div></div>
+        <div class="ab-card" style="--i:3"><span class="ic">🤖</span><div><b>Smart assistant</b><p>Ask about weather, air quality, cities, places, capitals and populations. It explains the "why" with real data and shows results on the map.</p></div></div>
+        <div class="ab-card" style="--i:4"><span class="ic">🧭</span><div><b>My location & favorites</b><p>Find your city with one tap, save favorite cities and share them with friends.</p></div></div>
+        <details class="ab-more" open><summary>About us</summary><p>Shahrnama is a simple, fast 3D atlas of cities. Our goal is that anyone can, without installing another app or signing up, explore a city, check its weather and find its important places. It was built for the Eitaa mini-app contest.</p></details>
+        <details class="ab-more"><summary>Data sources & credits</summary><ul><li>Map, buildings and places: © OpenStreetMap contributors (ODbL)</li><li>Vector tiles: OpenFreeMap and OpenMapTiles</li><li>Map engine: MapLibre GL JS</li><li>Weather and air quality: Open-Meteo</li><li>Place descriptions and population: Wikipedia and Wikidata (CC BY-SA)</li><li>Reverse geocoding: BigDataCloud; place search: Nominatim</li><li>Country facts: REST Countries</li></ul></details>
+        <details class="ab-more"><summary>Privacy</summary><ul><li>No sign-up and no phone number are needed.</li><li>Your location is requested only when you press "My location" and is used only to find your city.</li><li>Favorites and recent cities are stored on your device only.</li><li>Inside Eitaa, sign-in uses only Eitaa's signed initData, validated on the server side.</li></ul></details>
+        <details class="ab-more"><summary>Accuracy & limits</summary><ul><li>Map data is volunteer-made and may be incomplete or outdated.</li><li>Weather and air quality come from forecast models and can differ slightly from local stations.</li><li>Generated buildings and landmark models (such as the shrine in Mashhad) are symbolic, not exact plans.</li><li>City populations are approximate (latest recorded year); provincial figures follow the 1405 table.</li><li>For official warnings (pollution, floods, storms) please follow official announcements.</li></ul></details>
+        <p class="ab-ver">Version 1.0 · Dey 1405 (Jan 2027)</p>
+      </div>
         <button class="ab-go" id="ab-go" type="button"><span>🚀</span> شروع گشت‌وگذار</button>
       </div>
     </div>
@@ -510,10 +562,10 @@ body.mm *,body.hdr-off .top,body.hdr-off .top *{animation-play-state:paused !imp
 
 <button id="ai-fab" class="ai-fab" type="button" aria-label="دستیار هوشمند شهرنما" title="دستیار"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v6a3.5 3.5 0 0 1-3.5 3.5H11l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A3.5 3.5 0 0 1 4 12.5z"/><path d="M12 6.2l.95 2.05 2.05.95-2.05.95L12 12.2l-.95-2.05-2.05-.95 2.05-.95z" fill="#ffd86b" stroke="none"/></svg></button>
 <section id="ai" class="ai" hidden role="dialog" aria-label="دستیار هوشمند شهرنما">
-  <header id="ai-h" class="ai-h"><span class="ai-ic">🤖</span><div><strong>دستیار شهرنما</strong><small>با داده‌های واقعی هوا، کیفیت هوا و مکان‌ها جواب می‌دهد و روی نقشه نشان می‌دهد</small></div><button id="ai-min" type="button" aria-label="کوچک‌کردن">▾</button><button id="ai-x" type="button" aria-label="بستن">✕</button></header>
+  <header id="ai-h" class="ai-h"><span class="ai-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v6a3.5 3.5 0 0 1-3.5 3.5H11l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A3.5 3.5 0 0 1 4 12.5z"/><path d="M12 6.2l.95 2.05 2.05.95-2.05.95L12 12.2l-.95-2.05-2.05-.95 2.05-.95z" fill="#ffd86b" stroke="none"/></svg></span><div><strong>دستیار شهرنما</strong><small>با داده‌های واقعی هوا، کیفیت هوا و مکان‌ها جواب می‌دهد و روی نقشه نشان می‌دهد</small></div><button id="ai-min" type="button" aria-label="کوچک‌کردن">▾</button><button id="ai-x" type="button" aria-label="بستن">✕</button></header>
   <div id="ai-log" class="ai-log" aria-live="polite"></div>
   <div id="ai-sug" class="ai-sug"></div>
-  <form id="ai-form" class="ai-form"><input id="ai-in" type="text" autocomplete="off" enterkeyhint="send" placeholder="بپرس: هوای تهران الان چگونه است؟"><button type="submit">ارسال</button></form>
+  <form id="ai-form" class="ai-form"><input id="ai-in" type="text" autocomplete="off" enterkeyhint="send" placeholder="بپرس: هوای تهران الان چگونه است؟"><button type="submit" aria-label="ارسال"><span>ارسال</span><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true" style="transform:scaleX(-1)"><path d="M3 11.5 21 3l-7 18-3.2-7.3z"/></svg></button></form>
 </section>
 
 <script>document.addEventListener('DOMContentLoaded', () => {
@@ -2353,6 +2405,7 @@ topBar.addEventListener('click', openAbout);
 topBar.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAbout(); } });
 $('#ab-back').addEventListener('click', closeAbout);
 $('#ab-x').addEventListener('click', closeAbout);
+document.querySelectorAll('.ab-lang button').forEach((bt) => bt.addEventListener('click', () => { const l = bt.dataset.l; document.querySelectorAll('.ab-lang button').forEach((x) => x.classList.toggle('on', x === bt)); document.querySelector('.ab-fa').hidden = l !== 'fa'; document.querySelector('.ab-en').hidden = l !== 'en'; }));
 $('#ab-go').addEventListener('click', closeAbout);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAbout(); });
 let gy = null, gd = 0;                     // کشیدن لبه‌ی صفحه به پایین هم آن را می‌بندد
@@ -3210,7 +3263,18 @@ const STR = {
   joke: ['می‌گن مسافر از راهنما پرسید: «این شهر چقدر گرمه؟» گفت: «تا وقتی بستنی دستته، هیچی!» 🍦', 'جغرافی‌دان رفت سفر، گفتن: «چطور بود؟» گفت: «نقشه عالی بود، فقط خودم گم شدم!» 🗺️😄', 'به قطب‌نما گفتن چرا همیشه شمال رو نشون می‌دی؟ گفت: «چون می‌خوام همیشه جهتم درست باشه!» 🧭']
 };
 const stLast = {};
+const COMBO = {
+  thanks: [['خواهش می‌کنم', 'قابلی نداشت', 'نوش جان', 'لطف داری', 'وظیفه‌ست', 'خواهش می‌کنم عزیز', 'ای جان', 'چاکریم', 'دشمنت شرمنده', 'فدای تو'], ['🌹 هر وقت سؤالی داشتی بپرس.', '😊 خوشحالم که کمکت کردم.', '🌟 بگو بعدی کجا بریم.', '🙏 من همیشه همین‌جام.', '🌷 سؤال بعدی؟', '😄 اگه شهر دیگه‌ای مدنظرته بگو.', '✨ هوا یا مکان، هر چی خواستی.', '🌿 خوشحالم به کارت اومد.', '👍 ادامه بدیم؟', '🤝 با تو کار کردن لذت‌بخشه!']],
+  how: [['من عالی‌ام', 'خوبم', 'سرحالم', 'همه‌چیز روبه‌راهه', 'عالی‌ام، ممنون', 'دمت گرم، خوبم', 'مثل همیشه آماده‌ام', 'حالم توپه', 'خوبم، شکر', 'سلامتم'], ['😊 تو چطوری؟', '🌞 تو چه خبر؟ بگو کجا بریم.', '🤖 تو خوبی؟ هوای کدوم شهر رو ببینیم؟', '🌿 امروز چه برنامه‌ای داری؟', '😄 بگو ببینم چی کار می‌کنی؟', '✨ آماده‌ی سؤال‌های تو هستم.', '🗺️ می‌خوای یه شهر رو بگردیم؟', '☀️ تو چطوری؟ هوا رو برات چک کنم؟', '🌍 کجا رو می‌خوای ببینی؟', '💬 تو بگو، گوش می‌دم!']],
+  bye: [['خداحافظ', 'به امید دیدار', 'برو به سلامت', 'روز خوبی داشته باشی', 'بدرود', 'تا بعد', 'فعلاً خداحافظ', 'مراقب خودت باش', 'خدانگهدار', 'موفق باشی'], ['👋 سفر خوبی داشته باشی!', '🌹 هر وقت خواستی برگرد.', '✨ اگه سؤالی شد، من همین‌جام.', '🌤️ هوات همیشه خوب!', '🗺️ شهرهای قشنگ منتظرتن.', '😊 خوش گذشت.', '🌿 به امید دیدار.', '🚗 راه سبز!', '🌙 شبت خوش (اگه شبه)!', '🤝 ممنون که سر زدی.']],
+  praise: [['لطف داری', 'مرسی، دلگرم شدم', 'نظر لطفته', 'وای، ذوق کردم', 'چه حرف قشنگی', 'ممنون از انرژی‌ت', 'تو هم عالی‌ای', 'خیلی خوشحالم کردی', 'این حرفت به من انگیزه می‌ده', 'قربون مهربونیت'], ['😊 ادامه بدیم؟', '🌟 بگو بعدی چی بگردیم.', '🙏 آماده‌ی سؤال بعدیم.', '😄 بریم سراغ یه شهر دیگه؟', '🌷 هر چی لازم داشتی بپرس.', '✨ تلاشم رو می‌کنم بهتر هم بشم.', '🗺️ کجا رو ببینیم؟', '🤝 با هم خوب پیش می‌ریم.', '🚀 بریم؟', '💙 واقعاً ممنون.']],
+  sorry: [['اشکالی نداره', 'دشمنت شرمنده', 'مهم نیست', 'من که ناراحت نشدم', 'خواهش می‌کنم', 'اصلاً مسئله‌ای نیست', 'این چه حرفیه', 'نگران نباش', 'همه اشتباه می‌کنن', 'بی‌خیال'], ['😄 بگو چه کمکی از دستم برمیاد.', '😊 سؤالت رو بپرس.', '🌿 بفرما.', '🤝 ادامه بدیم.', '✨ من همین‌جام.', '🌷 بریم سراغ سؤال بعدی.', '😅 بگو ببینم کجا رو می‌خوای.', '🙏 لطفاً ادامه بده.', '🌟 من آماده‌ام.', '🗺️ هوای کدوم شهر رو ببینیم؟']],
+  laugh: [['😄 خوشحالم سرگرمت کردم', 'هه هه 😂', '😅 خنده‌ات قشنگه', '🤣 این یکی خوب بود', 'خنده‌دار بود 😄', 'وای، منم خندیدم 😂', 'عالیه که می‌خندی 😊', 'بخند که دنیا قشنگه 🌈', '😆 لذت بردم', 'چه حال خوبی 😁'], ['بریم سراغ یه شهر دیگه؟', 'بگو بعدی کجا؟', 'سؤال بعدی؟', 'یه هوای دیگه چک کنیم؟', 'ادامه بدیم؟', 'هر چی خواستی بپرس.', 'کجا رو بگردیم؟', 'نقشه منتظره 🗺️', 'من آماده‌ام!', 'بگو!']],
+  ack: [['باشه', 'عالی', 'خوبه', 'حله', 'اوکی', 'چشم', 'هر چی تو بگی', 'درسته', 'موافقم', 'پس قرارمون همینه'], ['👍 هر وقت خواستی بپرس.', '😊 اگه سؤال دیگه‌ای داری، من اینجام.', '🌿 بریم سراغ یه شهر یا مکان دیگه؟', '✌️ بگو بعدی چیه.', '🗺️ نقشه آماده‌ست.', '🌤️ هوای کدوم شهر رو ببینیم؟', '✨ منتظر سؤالت هستم.', '🤝 ادامه بدیم.', '😄 بفرما.', '🌟 آماده‌ام.']],
+  name: [['خوشبختم {n}', '{n} جان، خیلی خوشحال شدم', 'چه اسم قشنگی، {n}', 'سلام {n}! خوش اومدی', 'افتخار آشنایی، {n}', '{n} عزیز، خوش اومدی', 'اسم قشنگیه {n}', 'درود بر {n}', 'خوشحالم که آشنا شدیم {n}', '{n} جان، از این به بعد با اسم صدات می‌کنم'], ['😊 من دستیار شهرنما هستم.', '🌟 بگو امروز کجا رو بگردیم؟', '🌷 هر سؤالی داشتی بپرس.', '🤝 درباره‌ی هوا و شهرها کمکت می‌کنم.', '✨ آماده‌ی سؤال‌های تو هستم.', '🌍 بریم یه شهر رو ببینیم؟', '😄 هوای کدوم شهر رو می‌خوای؟', '🗺️ مکان‌های دیدنی هم پیشنهاد می‌دم.', '👋 من این‌جام!', '🌤️ می‌خوای هوای شهرت رو ببینیم؟']]
+};
 function stPick(k, n) {
+  if (COMBO[k]) { const [A, B] = COMBO[k]; return (pickNR('a' + k, A) + ' ' + pickNR('b' + k, B)).replace(/\{n\}/g, n || ''); }
   const a = STR[k]; let i = (Math.random() * a.length) | 0; if (i === stLast[k]) i = (i + 1) % a.length; stLast[k] = i;
   return a[i].replace(/\{n\}/g, n || '');
 }
@@ -3265,6 +3329,16 @@ async function aiCompound(text) {      // چند جمله یا سؤال در ی�
   const head = stCompose(ks.filter((k) => k !== 'ack'), raw); r.text = (head ? head + '\n\n' : '') + (r.text || ''); return r;
 }
 const cleanT = (x) => normT(x).replace(/[؟،؛!?.,:;«»()\-_"'…\u200f\u200e]/g, ' ').replace(/[^\u0600-\u06FFa-z0-9 ]/gi, ' ').replace(/\s+/g, ' ').trim();
+const pnLast = {};
+const pickNR = (key, arr) => { let i = (Math.random() * arr.length) | 0; if (i === pnLast[key]) i = (i + 1) % arr.length; pnLast[key] = i; return arr[i]; };
+const VARY = {
+  fact: { o: ['بفرما 👇', 'این هم جواب:', 'خب، این رو پیدا کردم:', 'حتماً!', 'الان برات می‌گم:', 'یه نگاه انداختم:', 'بذار بگم:', 'با کمال میل 😊', 'جواب سؤالت:', 'اطلاعاتش اینه:', 'بگم برات…', 'این‌جوریه:', 'آماده‌ی جواب بودم 😄', 'سریع چک کردم:', 'بفرما، اینم از این:', 'خدمت شما:', 'اینم جوابش:', 'راستش این‌طوره:', 'طبق اطلاعات من:', 'ببین چی پیدا کردم:'],
+    c: ['اگه خواستی بیشتر بگم، بپرس 🙂', 'سؤال دیگه‌ای هم داری؟', 'بگو تا روی نقشه نشونت بدم 🗺️', 'کمکی از دستم برمیاد دیگه؟', 'بپرس، من همین‌جام 🌟', 'اگه جای دیگه‌ای مدنظرته بگو.', 'می‌خوای یه شهر دیگه رو هم ببینیم؟', 'هر وقت خواستی ادامه بدیم 😊', 'جزئیات بیشتر هم دارم.', 'بریم سراغ سؤال بعدی؟', 'این‌جا هستم برای هر چی بخوای.', 'مطمئن نشدی؟ دوباره بپرس ✌️', 'اگه اسم جا رو بگی، بیشتر می‌گم.', 'دوست داری هوای همون‌جا رو هم ببینی؟', 'یه سؤال دیگه؟ بفرما.', 'خوشحال می‌شم باز هم بپرسی.', 'اگه نقشه می‌خوای، بگو.', 'بقیه‌اش با تو 😄', 'اگه لازم بود، دقیق‌ترش می‌کنم.', 'در خدمتم!'] },
+  wx: { o: ['بذار نگاهی به آسمان بندازم 🌤️', 'الان برات چک کردم 👀', 'داده‌ی تازه رو گرفتم:', 'طبق آخرین داده‌های هواشناسی:', 'یه نگاه به داده‌های زنده انداختم:', 'چشم، همین الان بررسی کردم ☁️', 'این رو از داده‌ی واقعی گرفتم:', 'خب، وضعیت الان این‌طوره:', 'سریع از ایستگاه‌ها پرسیدم 😄', 'با داده‌ی لحظه‌ای جواب می‌دم:', 'بفرما، گزارش تازه:', 'هم‌اکنون این‌جوریه:', 'نتیجه‌ی بررسی:', 'جواب از روی آخرین اندازه‌گیری:', 'دقیقاً چک کردم 🔍', 'خبر تازه‌ی هوا:', 'این‌ها عددهای همین الان‌اند:', 'برات خلاصه‌اش می‌کنم:', 'نگاه کن چی دراومد:', 'آماده‌ام، بفرما:'],
+    c: ['عددها هر چند دقیقه تازه می‌شن ⏱️', 'اگه شهر دیگه‌ای مدنظره بگو.', 'می‌خوای روی نقشه ببینیش؟', 'پیش‌بینی روزهای بعد هم دارم.', 'اگه سفر داری، بپرس چه لباسی ببری 🧳', 'برای جاهای دیگه هم می‌گم.', 'کیفیت هواش رو هم ببینم؟', 'بگو تا مقایسه‌اش کنم.', 'هر وقت خواستی دوباره بپرس.', 'داده‌ها از Open-Meteo می‌آد 🌐', 'سؤال بعدی؟', 'مراقب خودت باش 🌿', 'اگه لازم بود، علتش رو هم توضیح می‌دم.', 'می‌تونی شهر دیگه‌ای رو هم امتحان کنی.', 'این‌ها تقریبی‌ان و ممکنه کمی فرق کنن.', 'نقشه‌ش آماده‌ست، اگه خواستی.', 'برنامه‌ی سفر هم می‌چینم 🗓️', 'با کمال میل ادامه می‌دیم.', 'بپرس، جواب دارم 😊', 'روز خوبی داشته باشی ☀️'] }
+};
+const vary = (kind, text) => { const v = VARY[kind] || VARY.fact; return pickNR('o' + kind, v.o) + '\n' + text + (Math.random() < 0.55 ? '\n\n' + pickNR('c' + kind, v.c) : ''); };
+const varied = (kind) => (r) => { if (r && r.text) r.text = vary(kind, r.text); return r; };
 let CTRY = null;
 const REG_FA = { Asia: 'آسیا', Europe: 'اروپا', Africa: 'آفریقا', Americas: 'قاره‌ی آمریکا', Oceania: 'اقیانوسیه', Antarctic: 'جنوبگان' };
 const CTRY_AL = { 'آمریکا': 'ایالات متحده آمریکا', 'امریکا': 'ایالات متحده آمریکا', 'ایالات متحده': 'ایالات متحده آمریکا', 'انگلیس': 'بریتانیا', 'انگلستان': 'بریتانیا', 'امارات': 'امارات متحده عربی', 'عربستان': 'عربستان سعودی', 'کره جنوبی': 'کره جنوبی', 'کره شمالی': 'کره شمالی' };
@@ -3406,15 +3480,60 @@ async function aCapital(text) {      // «پایتخت X چیست؟»، «X پا
   for (const x of CAPTBL) if (t.includes(' ' + x.cn + ' ') && (!hit || x.cn.length > hit.cn.length)) hit = x;
   for (const [al, tg] of Object.entries(CAP_AL)) { if (tg && t.includes(' ' + faCanon(al) + ' ')) { const x = CAPTBL.find((y) => y.cn === aliasOf(al)); if (x && (!hit || faCanon(al).length > hit.cn.length)) hit = x; } }
   if (!hit) return null;
-  const out = { text: '🏛️ پایتخت ' + hit.c + (/[()]/.test(hit.k) || / و /.test(hit.k) ? ': ' : ' ') + hit.k + (/[()]/.test(hit.k) || / و /.test(hit.k) ? '.' : ' است.') + '\n(' + hit.c + ' در ' + (hit.r === 'آمریکا' ? 'قاره‌ی آمریکا' : hit.r) + ' قرار دارد.)', chips };
+  const plain = !(/[()]/.test(hit.k) || / و /.test(hit.k)), CT = ['پایتخت {c} «{k}» است.', '{k} پایتخت {c} است.', 'اگه بخوای بدونی: پایتخت {c} شهر {k} هست 😊', 'پایتخت {c}؟ {k}!', 'مرکز حکومتی {c} شهر {k} است.', 'تصمیم‌های مهم کشور {c} توی {k} گرفته می‌شه؛ یعنی {k} پایتخته.', 'پایتخت کشور {c}، {k} نام دارد.', 'جواب کوتاه: {k}.', '{c} پایتختش {k} است.', 'شهر {k} پایتخت {c} است و مرکز سیاسی کشور حساب می‌شه.', 'درسته، پایتخت {c} همون {k} است.', 'اسم پایتخت {c}: {k} 🏛️', 'وقتی از {c} حرف می‌زنیم، پایتختش {k} است.', '{k}؛ همون شهری که پایتخت {c} است.', 'پایتخت {c} چیه؟ {k}!', 'در {c} پایتخت {k} است.', 'اگه به {c} سفر کنی، مرکز اصلی کشور شهر {k} است.', 'شهر {k} مرکز و پایتخت {c} است.', 'پایتخت رسمی {c}، {k} است.', '{c} و پایتختش {k} 🌍'];
+  const core = plain ? pickNR('cap', CT).replace(/\{c\}/g, hit.c).replace(/\{k\}/g, hit.k) : 'پایتخت ' + hit.c + ': ' + hit.k + '.';
+  const out = { text: '🏛️ ' + core + (Math.random() < 0.5 ? '\n(' + hit.c + ' در ' + (hit.r === 'آمریکا' ? 'قاره‌ی آمریکا' : hit.r) + ' قرار دارد.)' : ''), chips };
   if (!/[()]/.test(hit.k)) { try { const rs = await Promise.race([find(hit.k), new Promise((r) => setTimeout(() => r([]), 2500))]), c = (rs || []).find((r) => r.capital); if (c) { out.points = [{ name: c.name, lat: c.lat, lon: c.lon, zoom: 10.8, sub: 'پایتخت ' + hit.c }]; out.city = c; out.show = true; } } catch (e) { /* فقط متن */ } }
   return out;
 }
+const WORLD = [['دهلی', 28.61, 77.21], ['بمبئی', 19.08, 72.88], ['کلکته', 22.57, 88.36], ['داکا', 23.81, 90.41], ['کراچی', 24.86, 67.01], ['لاهور', 31.55, 74.34], ['اسلام‌آباد', 33.68, 73.05], ['کابل', 34.53, 69.17], ['تاشکند', 41.3, 69.24], ['بغداد', 33.31, 44.36], ['ریاض', 24.71, 46.68], ['دوبی', 25.2, 55.27], ['دوحه', 25.29, 51.53], ['کویت', 29.38, 47.99], ['استانبول', 41.01, 28.98], ['آنکارا', 39.93, 32.86], ['قاهره', 30.04, 31.24], ['باکو', 40.41, 49.87], ['تفلیس', 41.72, 44.79], ['ایروان', 40.18, 44.51], ['مسکو', 55.76, 37.62], ['کیف', 50.45, 30.52], ['ورشو', 52.23, 21.01], ['برلین', 52.52, 13.4], ['پاریس', 48.86, 2.35], ['لندن', 51.51, -0.13], ['مادرید', 40.42, -3.7], ['رم', 41.9, 12.5], ['آتن', 37.98, 23.73], ['وین', 48.21, 16.37], ['پراگ', 50.08, 14.44], ['بوداپست', 47.5, 19.04], ['بخارست', 44.43, 26.1], ['استکهلم', 59.33, 18.07], ['اسلو', 59.91, 10.75], ['هلسینکی', 60.17, 24.94], ['ریکیاویک', 64.15, -21.94], ['آمستردام', 52.37, 4.9], ['بروکسل', 50.85, 4.35], ['لیسبون', 38.72, -9.14], ['زوریخ', 47.38, 8.54], ['نیویورک', 40.71, -74.01], ['لس‌آنجلس', 34.05, -118.24], ['شیکاگو', 41.88, -87.63], ['هیوستون', 29.76, -95.37], ['تورنتو', 43.65, -79.38], ['مکزیکوسیتی', 19.43, -99.13], ['بوگوتا', 4.71, -74.07], ['لیما', -12.05, -77.04], ['سانتیاگو', -33.45, -70.67], ['بوئنوس آیرس', -34.6, -58.38], ['سائوپائولو', -23.55, -46.63], ['ریودوژانیرو', -22.91, -43.17], ['لاگوس', 6.52, 3.38], ['نایروبی', -1.29, 36.82], ['ژوهانسبورگ', -26.2, 28.05], ['کیپ‌تاون', -33.92, 18.42], ['آدیس‌آبابا', 9.03, 38.74], ['کازابلانکا', 33.57, -7.59], ['الجزیره', 36.75, 3.06], ['پکن', 39.9, 116.41], ['شانگهای', 31.23, 121.47], ['گوانگژو', 23.13, 113.26], ['هنگ‌کنگ', 22.32, 114.17], ['توکیو', 35.68, 139.69], ['اوزاکا', 34.69, 135.5], ['سئول', 37.57, 126.98], ['بانکوک', 13.76, 100.5], ['جاکارتا', -6.21, 106.85], ['سنگاپور', 1.35, 103.82], ['کوالالامپور', 3.14, 101.69], ['هانوی', 21.03, 105.85], ['مانیل', 14.6, 120.98], ['سیدنی', -33.87, 151.21], ['ملبورن', -37.81, 144.96], ['اوکلند', -36.85, 174.76], ['مسقط', 23.59, 58.41], ['عمان', 31.95, 35.93], ['بیروت', 33.89, 35.5], ['دمشق', 33.51, 36.29], ['کاتماندو', 27.72, 85.32], ['کلمبو', 6.93, 79.86], ['اولان‌باتور', 47.89, 106.91], ['آلماتی', 43.24, 76.89]];
+const NUMW = { یک: 1, دو: 2, سه: 3, چهار: 4, پنج: 5, شش: 6, هفت: 7, هشت: 8, نه: 9, ده: 10, بیست: 20, سی: 30, چهل: 40, پنجاه: 50, شصت: 60, هفتاد: 70, هشتاد: 80, نود: 90, صد: 100 };
+const fdig = (x) => String(x).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+async function aThresh(text) {      // «دو تا شهر بگو هواش از ۳۰۰ بیشتر باشه»، «۱۰ شهر با دمای بین ۲۰ تا ۳۰»، «۵ شهر رطوبت کمتر از ۳۰»
+  let t = ' ' + fdig(cleanT(text)) + ' ';
+  if (!/ شهر/.test(t)) return null;
+  let n = 5; const mc = / (\d+|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد) ?(تا )?شهر/.exec(t);
+  if (mc) { n = /^\d+$/.test(mc[1]) ? +mc[1] : NUMW[mc[1]]; t = t.replace(mc[0], ' شهر '); }
+  n = Math.max(1, Math.min(n || 5, 120));
+  let cmp = null, a = null, b = null, mm;
+  if (/ زیر صفر /.test(t)) { cmp = 'lt'; a = 0; }
+  else if ((mm = /بین (-?\d+(?:\.\d+)?) (?:و|تا) (-?\d+(?:\.\d+)?)/.exec(t)) || (mm = / (-?\d+(?:\.\d+)?) (?:تا|الی) (-?\d+(?:\.\d+)?) /.exec(t))) { cmp = 'bt'; a = Math.min(+mm[1], +mm[2]); b = Math.max(+mm[1], +mm[2]); }
+  else if ((mm = /(?:بیشتر|بالاتر|بزرگ ?تر|بیش|بالای|بالا) ?(?:باشه |باشد |باشن )?(?:از )?(-?\d+(?:\.\d+)?)/.exec(t)) || (mm = / (-?\d+(?:\.\d+)?) (?:به بالا|و بیشتر|یا بیشتر|و بالاتر)/.exec(t)) || (mm = / از (-?\d+(?:\.\d+)?) (?:بیشتر|بالاتر|بالا|بزرگ ?تر|بیش)/.exec(t))) { cmp = 'gt'; a = +mm[1]; }
+  else if ((mm = /(?:کمتر|پایین ?تر|کوچک ?تر|زیر) ?(?:باشه |باشد |باشن )?(?:از )?(-?\d+(?:\.\d+)?)/.exec(t)) || (mm = / (-?\d+(?:\.\d+)?) (?:به پایین|و کمتر|یا کمتر|و پایین‌تر)/.exec(t)) || (mm = / از (-?\d+(?:\.\d+)?) (?:کمتر|پایین ?تر|پایین|کوچک ?تر)/.exec(t))) { cmp = 'lt'; a = +mm[1]; }
+  else if ((mm = /(?:حدود|نزدیک|دقیقا) ?(?:به )?(-?\d+(?:\.\d+)?)/.exec(t))) { cmp = 'eq'; a = +mm[1]; }
+  if (!cmp) return null;
+  let met = /(دما|گرم|سرد|درجه|سانتی)/.test(t) ? 'temp' : /رطوبت/.test(t) ? 'hum' : /باد/.test(t) ? 'wind' : /(کیفیت|آلودگی|آلوده|شاخص|aqi|پاک|ناسالم)/.test(t) ? 'aqi' : null;
+  if (!met && / هوا/.test(t)) met = (a > 55 || (b != null && b > 55)) ? 'aqi' : 'temp';
+  if (!met) return null;
+  const cands = [...CITY_LIST.map((_, i) => CO(i)), ...WORLD.map(([name, lat, lon]) => ({ name, lat, lon, cc: 'W' }))];
+  const parts = []; for (let i = 0; i < cands.length; i += 40) parts.push(cands.slice(i, i + 40));
+  const res = await Promise.all(parts.map(async (ch, pi) => {
+    const la = ch.map((x) => x.lat).join(','), lo = ch.map((x) => x.lon).join(',');
+    const url = met === 'aqi' ? 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + la + '&longitude=' + lo + '&current=us_aqi&timezone=auto' : 'https://api.open-meteo.com/v1/forecast?latitude=' + la + '&longitude=' + lo + '&current=' + (met === 'temp' ? 'temperature_2m' : met === 'hum' ? 'relative_humidity_2m' : 'wind_speed_10m') + '&wind_speed_unit=kmh&timezone=auto';
+    try { const r = await jsonC(url, 'th:' + met + ':' + pi + ':' + ch.length), arr = Array.isArray(r.d) ? r.d : [r.d]; return ch.map((x, k) => { const c = arr[k] && arr[k].current, v = c ? (met === 'aqi' ? c.us_aqi : met === 'temp' ? c.temperature_2m : met === 'hum' ? c.relative_humidity_2m : c.wind_speed_10m) : null; return v == null ? null : { ...x, v }; }).filter(Boolean); } catch (e) { return []; }
+  }));
+  const rows = res.flat(); if (!rows.length) return { text: 'الان نتوانستم داده‌ی شهرها را بگیرم؛ کمی بعد دوباره بپرس.' };
+  const label = { aqi: 'شاخص کیفیت هوا', temp: 'دما', hum: 'رطوبت', wind: 'سرعت باد' }[met], unit = { aqi: '', temp: '°', hum: '٪', wind: ' کیلومتر بر ساعت' }[met];
+  const cond = cmp === 'gt' ? 'بیشتر از ' + fa(a) : cmp === 'lt' ? 'کمتر از ' + fa(a) : cmp === 'bt' ? 'بین ' + fa(a) + ' تا ' + fa(b) : 'نزدیک ' + fa(a);
+  const ok = (v) => cmp === 'gt' ? v > a : cmp === 'lt' ? v < a : cmp === 'bt' ? v >= a && v <= b : Math.abs(v - a) <= Math.max(2, Math.abs(a) * 0.08);
+  const mid = cmp === 'bt' ? (a + b) / 2 : a, match = rows.filter((x) => ok(x.v)).sort((p, q) => cmp === 'gt' ? q.v - p.v : cmp === 'lt' ? p.v - q.v : Math.abs(p.v - mid) - Math.abs(q.v - mid));
+  const line = (x, i) => fa(i + 1) + '. ' + x.name + (x.cc === 'W' ? ' (جهان)' : '') + ': ' + fa(Math.round(x.v)) + unit + (met === 'aqi' ? ' — ' + aqiLevel(x.v)[0] : '');
+  const chips = ['دو شهر با هوای بالای ۲۰۰', '۵ شهر با دمای کمتر از ۱۰', '۳ شهر با رطوبت بیشتر از ۸۰'];
+  if (!match.length) {
+    const near = rows.slice().sort((p, q) => cmp === 'gt' ? q.v - p.v : cmp === 'lt' ? p.v - q.v : Math.abs(p.v - mid) - Math.abs(q.v - mid)).slice(0, 3);
+    return { text: '🔎 بین ' + fa(rows.length) + ' شهر مهم ایران و جهان، الان هیچ شهری با ' + label + ' ' + cond + ' پیدا نکردم.\nنزدیک‌ترین‌ها:\n' + near.map(line).join('\n'), chips };
+  }
+  const top = match.slice(0, n), short = match.length < n;
+  const out = { text: '🔎 ' + (short ? 'فقط ' + fa(match.length) + ' شهر' : fa(top.length) + ' شهر') + ' با ' + label + ' ' + cond + (short ? ' پیدا شد (از ' + fa(rows.length) + ' شهر بررسی‌شده)' : ' (از ' + fa(rows.length) + ' شهر ایران و جهان)') + ':\n' + top.map(line).join('\n'), chips };
+  if (top.length && top.every((x) => x.cc === 'IR')) { out.points = top.slice(0, 3).map((x) => ({ name: x.name, lat: x.lat, lon: x.lon, sub: fa(Math.round(x.v)) + unit })); out.city = top[0]; out.show = true; }
+  return varied('wx')(out);
+}
 async function aiOne(text) {
   { const pc = await aCapital(text).catch(() => null); if (pc) return pc; }
-  { const pv = aProv(text); if (pv) return pv; }
+  { const th = await aThresh(text).catch(() => null); if (th) return th; }
+  { const pv = aProv(text); if (pv) return varied('fact')(pv); }
   { const cp = await aiCompound(text).catch(() => null); if (cp) return cp; }
-  { const g = await aGeo(text).catch(() => null); if (g) return g; }
+  { const g = await aGeo(text).catch(() => null); if (g) return varied('fact')(g); }
   { const st = smallTalk(text); if (st) return st; }
   const t = normT(text), fc = findCities(t), q = parseQ(t, fc);
   let city = fc.idx.length ? CO(fc.idx[0]) : null, intent = q.intent;
@@ -3435,7 +3554,7 @@ async function aiOne(text) {
   }
   if (/ (چرا|دلیل|علت) /.test(' ' + t + ' ') && WHY_RE.test(t)) {
     const wc = city || aiCtx.city || curCity();
-    if (wc) { aiCtx.city = wc; return aWhy(t, wc); }
+    if (wc) { aiCtx.city = wc; return aWhy(t, wc).then(varied('wx')); }
     return { text: 'برای کدام شهر؟ اسمش را بنویس تا با داده‌ی واقعی دلیلش را بگویم.', chips: CITY_CHIPS };
   }
   if (intent === 'unknown') {
@@ -3454,7 +3573,7 @@ async function aiOne(text) {
   if (intent === 'faq') return { text: FAQ[q.faq][1], chips: OFF_CHIPS };
   if (intent === 'date') return aDate();
   if (intent === 'act') return aAct(q);
-  if (intent === 'rank') return aRank(q);
+  if (intent === 'rank') return aRank(q).then(varied('wx'));
   if (intent === 'dist') return aDist(q, text);
   if (intent === 'where') return aWhere(q, text);
   if (NEEDS.includes(intent)) {
@@ -3462,8 +3581,8 @@ async function aiOne(text) {
     if (!city) { aiCtx.pending = intent; return { text: 'برای کدام شهر؟ اسمش را بنویس یا یکی را انتخاب کن.', chips: CITY_CHIPS }; }
   }
   if (city) aiCtx.city = city;
-  if (intent === 'sun') return aSun(city);
-  if (intent === 'cur') return aCur(city);
+  if (intent === 'sun') return aSun(city).then(varied('wx'));
+  if (intent === 'cur') return aCur(city).then(varied('wx'));
   if (intent === 'weather') return q.cities.length >= 2 ? aWeatherMulti(q) : q.at ? aWeatherAt(q, city) : aWeather(q, city);
   if (intent === 'rainwhen') return aRainWhen(q, city);
   if (intent === 'activity') return aActivity(q, city);
@@ -3509,7 +3628,7 @@ function aiRender(r) {
 function numbered(ps) { let n = 0; return ps.map((p) => (p.k === 'me' ? p : { ...p, n: ++n })); }
 async function aiAsk(text) {
   text = String(text || '').trim(); if (!text || aiBusy) return; aiBusy = true; aiIn.value = ''; aiMin(false);
-  aiMsg('me', text); const ty = aiMsg('bot typing', '…'); aiSug.replaceChildren();
+  aiMsg('me', text); const ty = aiMsg('bot typing', ''); ty.innerHTML = '<i></i><i></i><i></i>'; aiSug.replaceChildren();
   try {
     const r = await aiAnswer(text); ty.remove(); aiRender(r);
     if (r.show && r.points && r.points.length) { aiShow(numbered(r.points), { city: r.city, popup: false }); setTimeout(() => aiMin(true), 700); }
